@@ -28,6 +28,8 @@ hl.on("hyprland.start", function()
   hl.exec_cmd("torii-ctl start")
 end)
 
+dofile("/usr/share/torii-shell/defaults/titlebar.lua")
+
 -- 창을 macOS처럼 자유롭게 띄우기
 hl.window_rule({ match = { class = ".*" }, float = true })
 -- 상단바·Dock·패널 뒤를 흐리게

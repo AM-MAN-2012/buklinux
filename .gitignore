@@ -1,3 +1,4 @@
 /pkg/
 /src/
+/hyprland-plugins/
 *.pkg.tar.*

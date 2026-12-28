@@ -10,6 +10,9 @@ for f in config.json hyprland.lua; do
   [ -e "$conf/torii-shell/$f" ] || install -m644 "$share/defaults/$f" "$conf/torii-shell/$f"
 done
 [ -e "$conf/fcitx5/profile" ] || install -m644 "$share/defaults/fcitx5/profile" "$conf/fcitx5/profile"
+# 예전 버전에서 만든 설정에도 창 버튼 연결
+grep -q 'titlebar.lua' "$conf/torii-shell/hyprland.lua" ||
+  printf '\ndofile("%s/defaults/titlebar.lua")\n' "$share" >> "$conf/torii-shell/hyprland.lua"
 
 export XMODIFIERS=@im=fcitx QT_IM_MODULE=fcitx
 export QT_QPA_PLATFORM="wayland;xcb" QS_ICON_THEME="${QS_ICON_THEME:-Papirus}"

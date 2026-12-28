@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell
 import Quickshell.Wayland
+import Quickshell.Hyprland
 
 PanelWindow {
     id: dock
@@ -36,8 +37,21 @@ PanelWindow {
         return list
     }
 
+    // 최소화된 창(special:minimized)이면 Hyprland 쪽 창 정보를 돌려줌
+    function minimized(win) {
+        return Hyprland.toplevels.values.find(h => h.wayland === win && h.workspace && h.workspace.name === "special:minimized")
+    }
+
     function press(item) {
         if (item.windows.length === 0) { Apps.launch(item.entry); return }
+        // 최소화한 창이 있으면 지금 작업공간으로 먼저 꺼냄
+        for (const w of item.windows) {
+            const h = minimized(w)
+            if (!h || !Hyprland.focusedWorkspace) continue
+            Hyprland.dispatch(`hl.dsp.window.move({ workspace = ${Hyprland.focusedWorkspace.id}, window = "address:0x${h.address}" })`)
+            w.activate()
+            return
+        }
         // 같은 앱의 창이 여러 개면 누를 때마다 다음 창으로
         const now = item.windows.findIndex(w => w.activated)
         item.windows[(now + 1) % item.windows.length].activate()

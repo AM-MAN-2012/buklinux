@@ -1,17 +1,27 @@
 pkgname=torii-shell
-pkgver=0.1.0
+pkgver=0.2.0
 pkgrel=1
 pkgdesc="A macOS-like desktop shell written from scratch with Quickshell"
-arch=('any')
+arch=('x86_64')
 license=('custom')
+options=('!debug')
 depends=('hyprland' 'quickshell' 'qt6-svg' 'qt6-wayland' 'foot' 'thunar' 'nano'
          'networkmanager' 'upower' 'brightnessctl' 'wireplumber' 'pipewire-pulse'
          'fcitx5' 'fcitx5-hangul' 'fcitx5-gtk' 'fcitx5-qt'
          'noto-fonts-cjk' 'papirus-icon-theme' 'xdg-desktop-portal-hyprland')
+makedepends=('git' 'gcc' 'make' 'pkgconf')
+# 창 버튼용 공식 플러그인. Hyprland 0.57.2에 맞춘 커밋으로 고정
+source=("hyprland-plugins::git+https://github.com/hyprwm/hyprland-plugins.git#commit=2e03a09a92ba8b0adcd2840a69d84ffc2174b886")
+sha256sums=('SKIP')
 optdepends=('firefox: web browser pinned to the dock'
             'fcitx5-configtool: input method settings')
 
+build() {
+  make -C "$srcdir/hyprland-plugins/hyprbars"
+}
+
 package() {
+  install -Dm755 "$srcdir/hyprland-plugins/hyprbars/hyprbars.so" "$pkgdir/usr/lib/torii-shell/hyprbars.so"
   local share="$pkgdir/usr/share/torii-shell"
   install -d "$share"
   cp -r --no-preserve=ownership "$startdir/shell" "$startdir/defaults" "$share/"
