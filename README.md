@@ -1,0 +1,38 @@
+# torii-shell
+
+Arch Linux CLI에서 설치하는 데스크톱 셸. 상단바, Dock, 앱 검색, 토리이 메뉴, 제어 센터를 QML로 직접 만들었습니다. 창 관리는 Hyprland가 맡습니다.
+
+## 설치
+
+Arch를 Minimal로 설치하고 일반 사용자로 로그인한 뒤, 이 폴더에서:
+
+    sudo pacman -Syu --needed base-devel
+    makepkg -si
+    torii-session
+
+## 단축키
+
+| 키 | 동작 |
+|---|---|
+| Super+Space | 앱 검색 |
+| Super+Enter | 터미널 |
+| Super+E | 파일 |
+| Super+Q | 창 닫기 |
+| Super+왼쪽/오른쪽 드래그 | 창 이동 / 크기 조절 |
+| Super+1~5 | 작업 공간 이동 (Shift: 창 보내기) |
+| 오른쪽 Alt | 한/영 |
+| Super+Shift+E | 로그아웃 |
+
+## 꾸미기
+
+`~/.config/torii-shell/config.json`에서 색, 배경화면(절대 경로), Dock 앱을 바꿉니다. 저장하면 바로 반영됩니다. 창 테두리와 단축키는 같은 폴더의 `hyprland.lua`에 있습니다.
+
+## 문제가 생기면
+
+- 셸만 다시 시작: `torii-ctl restart`
+- 셸 오류 보기: 터미널에서 `torii-ctl start`
+- Hyprland 설정 오류: `hyprctl configerrors`
+
+## 아직 없는 것
+
+알림, 잠금화면, 창 제목 버튼, 자체 컴포지터.

@@ -1,0 +1,16 @@
+#!/bin/sh
+# torii-shell 로그인 세션을 시작합니다.
+set -eu
+share=/usr/share/torii-shell
+conf="${XDG_CONFIG_HOME:-$HOME/.config}"
+
+mkdir -p "$conf/torii-shell" "$conf/fcitx5"
+# 이미 있는 설정은 덮어쓰지 않음
+for f in config.json hyprland.lua; do
+  [ -e "$conf/torii-shell/$f" ] || install -m644 "$share/defaults/$f" "$conf/torii-shell/$f"
+done
+[ -e "$conf/fcitx5/profile" ] || install -m644 "$share/defaults/fcitx5/profile" "$conf/fcitx5/profile"
+
+export XMODIFIERS=@im=fcitx QT_IM_MODULE=fcitx
+export QT_QPA_PLATFORM="wayland;xcb" QS_ICON_THEME="${QS_ICON_THEME:-Papirus}"
+exec start-hyprland -- --config "$conf/torii-shell/hyprland.lua"

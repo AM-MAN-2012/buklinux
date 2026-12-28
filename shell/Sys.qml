@@ -1,0 +1,53 @@
+pragma Singleton
+import QtQuick
+import Quickshell
+import Quickshell.Io
+
+// 와이파이·소리·밝기·한영 상태
+Singleton {
+    id: root
+    property string wifi: ""
+    property real volume: 0
+    property bool muted: false
+    property real brightness: -1   // -1: 밝기 조절 장치 없음
+    property bool hangul: false
+
+    function refresh() { if (!status.running) status.running = true }
+    function setVolume(v) {
+        volume = v; muted = false
+        Quickshell.execDetached(["sh", "-c", "wpctl set-mute @DEFAULT_AUDIO_SINK@ 0; wpctl set-volume @DEFAULT_AUDIO_SINK@ " + v.toFixed(2)])
+    }
+    function setBrightness(v) {
+        brightness = Math.max(0.05, v)
+        Quickshell.execDetached(["brightnessctl", "-q", "set", Math.round(brightness * 100) + "%"])
+    }
+    function parse(out) {
+        wifi = ""; brightness = -1
+        for (const row of out.split("\n")) {
+            const i = row.indexOf("=")
+            const key = row.slice(0, i), value = row.slice(i + 1)
+            if (key === "wifi") wifi = value
+            else if (key === "light" && value) brightness = parseInt(value) / 100
+            else if (key === "volume" && value) {
+                muted = value.includes("MUTED")
+                volume = parseFloat(value.replace("Volume: ", "")) || 0
+            }
+        }
+    }
+
+    Process {
+        id: status
+        command: ["sh", "-c",
+            "echo \"wifi=$(LC_ALL=C nmcli -t -f ACTIVE,SSID device wifi list --rescan no 2>/dev/null | sed -n 's/^yes://p' | head -n1)\";" +
+            "echo \"volume=$(LC_ALL=C wpctl get-volume @DEFAULT_AUDIO_SINK@ 2>/dev/null)\";" +
+            "echo \"light=$(brightnessctl -m -c backlight 2>/dev/null | head -n1 | cut -d, -f4)\""]
+        stdout: StdioCollector { onStreamFinished: root.parse(text) }
+    }
+    Process {
+        id: ime
+        command: ["fcitx5-remote"]
+        stdout: StdioCollector { onStreamFinished: root.hangul = text.trim() === "2" }
+    }
+    Timer { interval: 5000; running: true; repeat: true; triggeredOnStart: true; onTriggered: root.refresh() }
+    Timer { interval: 1000; running: true; repeat: true; triggeredOnStart: true; onTriggered: if (!ime.running) ime.running = true }
+}

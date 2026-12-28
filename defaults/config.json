@@ -1,0 +1,12 @@
+{
+    "accent": "#a78bfa",
+    "text": "#f7f4ff",
+    "background": "#1d1830",
+    "panelOpacity": 0.72,
+    "wallpaper": "",
+    "wallpaperTop": "#2b2350",
+    "wallpaperBottom": "#b79af0",
+    "font": "Noto Sans CJK KR",
+    "dockIconSize": 48,
+    "pinned": ["foot", "thunar", "firefox"]
+}

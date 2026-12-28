@@ -1,0 +1,9 @@
+#!/bin/sh
+# torii-ctl start | restart | launcher | menu | control
+shell=/usr/share/torii-shell/shell
+case "${1:-}" in
+  start)   exec qs -p "$shell" ;;
+  restart) qs -p "$shell" kill 2>/dev/null; exec qs -p "$shell" -d ;;
+  launcher|menu|control) exec qs -p "$shell" ipc call ui toggle "$1" ;;
+  *) echo "사용법: torii-ctl start|restart|launcher|menu|control" >&2; exit 2 ;;
+esac
