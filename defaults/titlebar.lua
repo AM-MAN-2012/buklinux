@@ -217,6 +217,9 @@ if hl.plugin.hyprbars then
   end, { timeout = 100, type = "repeat" })
 end
 
+-- 모니터 설정 (확장·복제·클램쉘)
+pcall(dofile, "/usr/share/torii-shell/defaults/display.lua")
+
 -- Super+, : 시스템 설정
 hl.bind("SUPER + comma", hl.dsp.exec_cmd("torii-ctl settings"))
 

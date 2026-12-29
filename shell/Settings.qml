@@ -14,7 +14,7 @@ FloatingWindow {
     property int page: 0
     property var pictures: []
     property var info: []
-    readonly property var pages: ["화면", "Dock", "소리·밝기", "와이파이", "블루투스", "정보"]
+    readonly property var pages: ["화면", "Dock", "소리·밝기", "와이파이", "블루투스", "모니터", "정보"]
     readonly property var accents: ["#a78bfa", "#60a5fa", "#34d399", "#fbbf24", "#fb7185", "#f472b6", "#e5e7eb"]
     readonly property var gradients: [
         ["#2b2350", "#b79af0"], ["#0f172a", "#38bdf8"], ["#3b0d2e", "#fb7185"],
@@ -206,8 +206,10 @@ FloatingWindow {
             WifiPage { visible: win.page === 3; width: parent.width; active: win.visible && win.page === 3 }
             BluetoothPage { visible: win.page === 4; width: parent.width; active: win.visible && win.page === 4 }
 
+            MonitorPage { visible: win.page === 5; width: parent.width; active: win.visible && win.page === 5 }
+
             Column {
-                visible: win.page === 5
+                visible: win.page === 6
                 width: parent.width; spacing: 10
                 Image { source: "icons/emblem.png"; width: 120; height: 94; fillMode: Image.PreserveAspectFit; mipmap: true }
                 Label { text: "torii-shell"; font.pixelSize: 22; font.weight: Font.Bold }

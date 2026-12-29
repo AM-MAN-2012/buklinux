@@ -18,6 +18,7 @@ ShellRoot {
     Launcher {}
     ToriiMenu {}
     ControlCenter {}
+    ProjectMenu {}
     Settings {}
 
     // 터미널/단축키에서: torii-ctl launcher

@@ -4,7 +4,7 @@ shell=/usr/share/torii-shell/shell
 case "${1:-}" in
   start)   exec qs -p "$shell" ;;
   restart) qs -p "$shell" kill 2>/dev/null; exec qs -p "$shell" -d ;;
-  launcher|menu|control) exec qs -p "$shell" ipc call ui toggle "$1" ;;
+  launcher|menu|control|project) exec qs -p "$shell" ipc call ui toggle "$1" ;;
   settings) exec qs -p "$shell" ipc call ui settings ;;
   minimize) exec hyprctl eval 'torii.minimize()' ;;
   *) echo "사용법: torii-ctl start|restart|launcher|menu|control|settings|minimize" >&2; exit 2 ;;
