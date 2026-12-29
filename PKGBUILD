@@ -21,6 +21,9 @@ prepare() {
   local f="$srcdir/hyprland-plugins/hyprbars/barDeco.cpp"
   grep -q 'torii.drop()' "$f" || sed -i '/Dragging ended on.*m_pWindow\.lock/i\        Config::Supplementary::executor()->spawn("hyprctl eval \x27torii.drop()\x27");' "$f"
   grep -q 'torii.drop()' "$f"
+  # 상단바 위에서 마우스를 놓아도 끌기가 끝나게 함 (원래는 무시돼서 최대화가 안 됨)
+  grep -q 'torii-release' "$f" || sed -i '/^void CHyprBar::onMouseButton/a\    if (e.state != WL_POINTER_BUTTON_STATE_PRESSED \&\& m_bDraggingThis) { handleUpEvent(info); return; } // torii-release' "$f"
+  grep -q 'torii-release' "$f"
 }
 
 build() {
