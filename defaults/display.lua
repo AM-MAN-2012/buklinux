@@ -2,7 +2,8 @@
 torii = torii or {}
 
 local path = (os.getenv("HOME") or "") .. "/.config/torii-shell/display"
-local defaults = { mode = "extend", position = "right", scale_in = "1", scale_out = "1", clamshell = "on" }
+local defaults = { mode = "extend", position = "right", scale_in = "1", scale_out = "1", clamshell = "on",
+  rot_in = "0", rot_out = "0", pos_x = "0", pos_y = "0", side = "right" }
 
 local function settings()
   local s = {}
@@ -39,8 +40,9 @@ end
 
 local lid_closed = read("cat /proc/acpi/button/lid/*/state 2>/dev/null"):match("closed") ~= nil
 
-local function on(name, position, scale, mirror)
-  hl.monitor({ output = name, disabled = false, mode = "preferred", position = position, scale = tonumber(scale) or 1, mirror = mirror })
+local function on(name, position, scale, rotation, mirror)
+  hl.monitor({ output = name, disabled = false, mode = "preferred", position = position,
+    scale = tonumber(scale) or 1, transform = tonumber(rotation) or 0, mirror = mirror })
 end
 local function off(name) hl.monitor({ output = name, disabled = true }) end
 
@@ -49,36 +51,38 @@ local function apply()
   local inner, outer = connected()
   -- 노트북 화면만 있으면 반드시 켬 (외부 모니터를 뽑았을 때 검은 화면 방지)
   if #outer == 0 then
-    if inner then on(inner, "0x0", s.scale_in) end
+    if inner then on(inner, "0x0", s.scale_in, s.rot_in) end
     return
   end
   if not inner then
-    for _, name in ipairs(outer) do on(name, "auto", s.scale_out) end
+    for _, name in ipairs(outer) do on(name, "auto", s.scale_out, s.rot_out) end
     return
   end
   local mode = s.mode
   if lid_closed and s.clamshell == "on" then mode = "second" end
-  local sides = { right = "auto-right", left = "auto-left", up = "auto-up" }
+  local sides = { right = "auto-right", left = "auto-left", up = "auto-up", down = "auto-down" }
   -- 화면이 하나도 없는 순간이 없도록, 켜는 것을 먼저 함
   if mode == "second" then
-    for _, name in ipairs(outer) do on(name, "auto", s.scale_out) end
+    for _, name in ipairs(outer) do on(name, "auto", s.scale_out, s.rot_out) end
     off(inner)
   elseif mode == "internal" then
-    on(inner, "0x0", s.scale_in)
+    on(inner, "0x0", s.scale_in, s.rot_in)
     for _, name in ipairs(outer) do off(name) end
   elseif mode == "mirror" then
-    on(inner, "0x0", s.scale_in)
-    for _, name in ipairs(outer) do on(name, "auto", s.scale_out, inner) end
+    on(inner, "0x0", s.scale_in, s.rot_in)
+    for _, name in ipairs(outer) do on(name, "auto", s.scale_out, s.rot_out, inner) end
   else
-    on(inner, "0x0", s.scale_in)
-    for _, name in ipairs(outer) do on(name, sides[s.position] or "auto-right", s.scale_out) end
+    on(inner, "0x0", s.scale_in, s.rot_in)
+    for i, name in ipairs(outer) do
+      -- 직접 정한 위치는 첫 번째 외부 모니터에만 (겹치지 않게)
+      local position = sides[s.position] or "auto-right"
+      if s.position == "custom" and i == 1 then position = s.pos_x .. "x" .. s.pos_y end
+      on(name, position, s.scale_out, s.rot_out)
+    end
   end
 end
 
-function torii.display(key, value)
-  if not defaults[key] then return end
-  local s = settings()
-  s[key] = tostring(value)
+local function save(s)
   os.execute('mkdir -p "' .. path:match("^(.*)/") .. '"')
   local f = io.open(path, "w")
   if f then
@@ -86,6 +90,24 @@ function torii.display(key, value)
     f:close()
   end
   apply()
+end
+
+function torii.display(key, value)
+  if not defaults[key] then return end
+  local s = settings()
+  s[key] = tostring(value)
+  -- 크기가 바뀌면 직접 정한 위치가 겹칠 수 있으므로 같은 방향에 다시 붙임
+  if s.position == "custom" and (key:match("^rot_") or key:match("^scale_")) then s.position = s.side end
+  if key == "position" and value ~= "custom" then s.side = tostring(value) end
+  save(s)
+end
+
+-- 화면 배치에서 끌어 놓은 위치
+function torii.position(x, y, side)
+  local s = settings()
+  s.position, s.side = "custom", side
+  s.pos_x, s.pos_y = tostring(math.floor(x)), tostring(math.floor(y))
+  save(s)
 end
 
 -- 케이블을 꽂거나 뽑으면 잠시 뒤 다시 적용
