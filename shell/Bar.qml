@@ -11,7 +11,7 @@ PanelWindow {
     color: Theme.panel
 
     readonly property var active: ToplevelManager.activeToplevel
-    readonly property var activeEntry: active ? Apps.find(active.appId) : null
+    readonly property var activeEntry: active ? Apps.find(active.appId, active.title) : null
     readonly property bool charging: Sys.power === "Charging"
 
     SystemClock { id: clock; precision: SystemClock.Minutes }

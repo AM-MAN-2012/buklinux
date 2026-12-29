@@ -30,6 +30,8 @@ end
 local function area(mon)
   local r = mon.reserved
   local mw, mh = math.floor(mon.width / mon.scale), math.floor(mon.height / mon.scale)
+  -- 세로로 돌린 화면은 가로·세로를 바꿔서 계산
+  if (mon.transform or 0) % 2 == 1 and mw > mh then mw, mh = mh, mw end
   return {
     x = math.floor(mon.x + r.left), y = math.ceil(mon.y + r.top),
     w = math.floor(mw - r.left - r.right), h = math.floor(mh - r.top - r.bottom),
@@ -232,3 +234,4 @@ hl.bind("SUPER + right", hl.dsp.exec_cmd([[hyprctl eval 'torii.snap("right")']])
 hl.bind("SUPER + up", hl.dsp.exec_cmd([[hyprctl eval 'torii.snap("max")']]))
 hl.bind("SUPER + down", hl.dsp.exec_cmd("hyprctl eval 'torii.down()'"))
 hl.bind("SUPER + D", hl.dsp.exec_cmd("hyprctl eval 'torii.desktop()'"))
+pcall(dofile, "/usr/share/torii-shell/defaults/apps.lua")

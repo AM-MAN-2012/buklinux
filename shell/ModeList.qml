@@ -12,8 +12,15 @@ Column {
         { key: "extend", name: "확장", a: true, b: true },
         { key: "second", name: "두 번째 화면만", a: false, b: true }
     ]
+    // 노트북 화면이 없는 PC 에서는 복제와 확장만
+    function allowed(key) {
+        if (!Display.external) return key === "internal"
+        return Display.hasBuiltin || key === "mirror" || key === "extend"
+    }
+    readonly property string active: !Display.external ? "internal"
+        : Display.hasBuiltin || Display.mode === "mirror" ? Display.mode : "extend"
     function pick(i) {
-        if (!Display.external && modes[i].key !== "internal") return
+        if (!allowed(modes[i].key)) return
         Display.set("mode", modes[i].key); chosen()
     }
 
@@ -23,8 +30,8 @@ Column {
             id: row
             required property var modelData
             required property int index
-            readonly property bool current: Display.external ? Display.mode === modelData.key : modelData.key === "internal"
-            readonly property bool usable: Display.external || modelData.key === "internal"
+            readonly property bool current: list.active === modelData.key
+            readonly property bool usable: list.allowed(modelData.key)
             width: list.width; height: 44; radius: 8
             color: area.containsMouse || list.cursor === index ? Theme.raised : "transparent"
             border.width: list.cursor === index ? 1 : 0; border.color: Theme.text

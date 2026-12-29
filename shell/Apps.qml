@@ -3,9 +3,10 @@ import QtQuick
 import Quickshell
 
 Singleton {
-    // 설정 창은 Quickshell 창이라 org.quickshell 로 보임
-    function find(appId) {
-        if (appId === "org.quickshell") return DesktopEntries.byId("torii-settings")
+    // 설정 같은 기본 앱 창은 모두 org.quickshell 이라 제목으로 구분
+    readonly property var own: ({ "디스크 유틸리티": "torii-disks", "활성 상태 보기": "torii-activity" })
+    function find(appId, title) {
+        if (appId === "org.quickshell") return DesktopEntries.byId(own[title] || "torii-settings")
         return appId ? DesktopEntries.heuristicLookup(appId) : null
     }
     function icon(entry) {

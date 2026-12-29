@@ -14,6 +14,9 @@ done
 grep -q 'titlebar.lua' "$conf/torii-shell/hyprland.lua" ||
   printf '\ndofile("%s/defaults/titlebar.lua")\n' "$share" >> "$conf/torii-shell/hyprland.lua"
 
+# 파일 관리자의 압축 메뉴 (실패해도 로그인은 계속)
+torii-files-setup || true
+
 export XMODIFIERS=@im=fcitx QT_IM_MODULE=fcitx
 export QT_QPA_PLATFORM="wayland;xcb" QS_ICON_THEME="${QS_ICON_THEME:-Papirus}"
 exec start-hyprland -- --config "$conf/torii-shell/hyprland.lua"

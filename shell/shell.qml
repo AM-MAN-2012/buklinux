@@ -21,11 +21,18 @@ ShellRoot {
     ControlCenter {}
     ProjectMenu {}
     Settings {}
+    CaptureBar {}
+    ShotPreview { id: shotPreview }
+    DiskUtility { id: diskUtility }
+    ActivityMonitor { id: activity }
 
     // 터미널/단축키에서: torii-ctl launcher
     IpcHandler {
         target: "ui"
         function toggle(panel: string): void { Ui.toggle(panel) }
         function settings(): void { Ui.openSettings() }
+        function shot(path: string): void { shotPreview.show(path) }
+        function disks(): void { Ui.close(); diskUtility.open() }
+        function activity(): void { Ui.close(); activity.open() }
     }
 }

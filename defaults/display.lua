@@ -1,6 +1,9 @@
 -- 모니터: PC 화면만 / 복제 / 확장 / 두 번째 화면만, 클램쉘 모드
 torii = torii or {}
 
+-- 전체 화면 영상(유튜브 등)에서 모니터가 자동으로 HDR 로 바뀌지 않게
+hl.config({ render = { cm_auto_hdr = 0 } })
+
 local path = (os.getenv("HOME") or "") .. "/.config/torii-shell/display"
 local defaults = { mode = "extend", position = "right", scale_in = "1", scale_out = "1", clamshell = "on",
   rot_in = "0", rot_out = "0", pos_x = "0", pos_y = "0", side = "right",
@@ -12,8 +15,8 @@ local function settings()
   local f = io.open(path, "r")
   if f then
     for line in f:lines() do
-      local k, v = line:match("^([%w_]+)=([%w%.%-@]+)$")
-      if k and defaults[k] then s[k] = v end
+      local k, v = line:match("^([%w_%.%-]+)=([%w%.%-@]+)$")
+      if k and (defaults[k] or k:match("^%a+%.[%w%-]+$")) then s[k] = v end
     end
     f:close()
   end
@@ -47,39 +50,62 @@ local function on(name, position, scale, rotation, mirror, res)
 end
 local function off(name) hl.monitor({ output = name, disabled = true }) end
 
+-- 화면 하나를 켬. 화면별 값이 없으면 예전 설정(role: "in" / "out")을 씀
+local function show(s, name, role, position, mirror)
+  local function pick(kind)
+    return s[kind .. "." .. name] or (role and s[kind .. "_" .. role]) or defaults[kind .. "_in"]
+  end
+  on(name, position, pick("scale"), pick("rot"), mirror, pick("res"))
+end
+
 local function apply()
   local s = settings()
   local inner, outer = connected()
+  local function outers(mirror)
+    for i, name in ipairs(outer) do
+      local role = i == 1 and "out" or nil
+      if not (mirror and name == mirror) then
+        local position = s["pos." .. name]
+        -- 예전 방식의 위치 설정은 첫 번째 외부 모니터에만
+        if not position and i == 1 and inner and s.position == "custom" then position = s.pos_x .. "x" .. s.pos_y end
+        local sides = { right = "auto-right", left = "auto-left", up = "auto-up", down = "auto-down" }
+        if not position then position = (inner and sides[s.position]) or "auto-right" end
+        show(s, name, role, mirror and "auto" or position, mirror)
+      end
+    end
+  end
+
   -- 노트북 화면만 있으면 반드시 켬 (외부 모니터를 뽑았을 때 검은 화면 방지)
   if #outer == 0 then
-    if inner then on(inner, "0x0", s.scale_in, s.rot_in, nil, s.res_in) end
+    if inner then show(s, inner, "in", "0x0") end
     return
   end
+  -- 노트북 화면이 없는 PC: 확장 또는 첫 화면 복제
   if not inner then
-    for i, name in ipairs(outer) do on(name, "auto", s.scale_out, s.rot_out, nil, i == 1 and s.res_out or nil) end
+    if s.mode == "mirror" and #outer > 1 then
+      show(s, outer[1], "out", "0x0")
+      outers(outer[1])
+    else
+      outers()
+    end
     return
   end
   local mode = s.mode
   if lid_closed and s.clamshell == "on" then mode = "second" end
-  local sides = { right = "auto-right", left = "auto-left", up = "auto-up", down = "auto-down" }
+  local home = s["pos." .. inner] or "0x0"
   -- 화면이 하나도 없는 순간이 없도록, 켜는 것을 먼저 함
   if mode == "second" then
-    for i, name in ipairs(outer) do on(name, "auto", s.scale_out, s.rot_out, nil, i == 1 and s.res_out or nil) end
+    outers()
     off(inner)
   elseif mode == "internal" then
-    on(inner, "0x0", s.scale_in, s.rot_in, nil, s.res_in)
+    show(s, inner, "in", "0x0")
     for _, name in ipairs(outer) do off(name) end
   elseif mode == "mirror" then
-    on(inner, "0x0", s.scale_in, s.rot_in, nil, s.res_in)
-    for i, name in ipairs(outer) do on(name, "auto", s.scale_out, s.rot_out, inner, i == 1 and s.res_out or nil) end
+    show(s, inner, "in", "0x0")
+    outers(inner)
   else
-    on(inner, "0x0", s.scale_in, s.rot_in, nil, s.res_in)
-    for i, name in ipairs(outer) do
-      -- 직접 정한 위치는 첫 번째 외부 모니터에만 (겹치지 않게)
-      local position = sides[s.position] or "auto-right"
-      if s.position == "custom" and i == 1 then position = s.pos_x .. "x" .. s.pos_y end
-      on(name, position, s.scale_out, s.rot_out, nil, i == 1 and s.res_out or nil)
-    end
+    show(s, inner, "in", home)
+    outers()
   end
 end
 
@@ -93,21 +119,30 @@ local function save(s)
   apply()
 end
 
-function torii.display(key, value)
-  if not defaults[key] then return end
+-- "DP-1=0x0,HDMI-A-1=2560x0"
+local function positions(s, spec)
+  for name, pos in (spec or ""):gmatch("([%w%-]+)=(%-?%d+x%-?%d+)") do
+    s["pos." .. name] = pos
+  end
+end
+
+function torii.display(key, value, spec)
+  if not (defaults[key] or key:match("^res%.[%w%-]+$") or key:match("^scale%.[%w%-]+$") or key:match("^rot%.[%w%-]+$")) then return end
   local s = settings()
   s[key] = tostring(value)
-  -- 크기가 바뀌면 직접 정한 위치가 겹칠 수 있으므로 같은 방향에 다시 붙임
-  if s.position == "custom" and (key:match("^rot_") or key:match("^scale_")) then s.position = s.side end
-  if key == "position" and value ~= "custom" then s.side = tostring(value) end
+  -- 복제·확장을 다시 고르거나 방향을 바꾸면 끌어 놓은 배치 대신 새 방향을 씀
+  if key == "position" then
+    s.side = tostring(value)
+    for k in pairs(s) do if k:match("^pos%.") then s[k] = nil end end
+  end
+  positions(s, spec)
   save(s)
 end
 
 -- 화면 배치에서 끌어 놓은 위치
-function torii.position(x, y, side)
+function torii.layout(spec)
   local s = settings()
-  s.position, s.side = "custom", side
-  s.pos_x, s.pos_y = tostring(math.floor(x)), tostring(math.floor(y))
+  positions(s, spec)
   save(s)
 end
 

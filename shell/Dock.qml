@@ -26,7 +26,7 @@ PanelWindow {
             list.push(seen[entry.id])
         }
         for (const w of ToplevelManager.toplevels.values) {
-            const entry = Apps.find(w.appId)
+            const entry = Apps.find(w.appId, w.title)
             const key = entry ? entry.id : w.appId
             if (!seen[key]) {
                 seen[key] = { entry: entry, windows: [], name: entry ? entry.name : w.appId }

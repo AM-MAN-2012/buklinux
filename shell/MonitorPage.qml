@@ -30,10 +30,10 @@ Column {
             PillButton { height: 32; width: 100; text: "식별"; onClicked: Display.identify() }
             Select {
                 id: modes
-                value: Display.external ? Display.mode : "internal"
-                options: Display.external
-                    ? [["mirror", "디스플레이 복제"], ["extend", "디스플레이 확장"], ["internal", "1에만 표시"], ["second", "2에만 표시"]]
-                    : [["internal", "1에만 표시"]]
+                value: !Display.external ? "internal" : Display.hasBuiltin || Display.mode === "mirror" ? Display.mode : "extend"
+                options: !Display.external ? [["internal", "1에만 표시"]]
+                    : [["mirror", "디스플레이 복제"], ["extend", "디스플레이 확장"]]
+                        .concat(Display.hasBuiltin ? [["internal", "1에만 표시"], ["second", "2에만 표시"]] : [])
                 onChosen: v => { if (Display.external) Display.set("mode", v) }
             }
         }
@@ -48,6 +48,7 @@ Column {
     }
 
     Item {
+        visible: Display.hasBuiltin
         width: parent.width; height: Math.max(32, lid.height)
         Label { height: 32; text: "클램쉘 모드 (덮개를 닫아도 외부 화면 사용)" }
         Select {

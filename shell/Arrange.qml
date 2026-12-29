@@ -8,31 +8,19 @@ Rectangle {
     color: Theme.raised; border.color: Theme.line; clip: true
 
     readonly property var list: Display.ordered
-    readonly property var inner: list.find(m => Display.builtin(m.name) && !m.disabled) || null
-    readonly property var outer: list.find(m => !Display.builtin(m.name) && !m.disabled) || null
-    readonly property bool arrangeable: inner !== null && outer !== null && Display.mode === "extend"
+    // 끌 수 있는 것: 켜져 있고 복제 중이 아닌 화면이 둘 이상일 때
+    function placed(m) { return !m.disabled && (!m.mirrorOf || m.mirrorOf === "none") }
+    readonly property bool arrangeable: list.filter(placed).length > 1
 
-    // 회전·배율을 반영한 크기 (꺼진 화면은 지원 모드의 첫 해상도)
-    function size(m) {
-        if (!m) return { w: 1920, h: 1080 }
-        let w = m.width, h = m.height
-        if (m.disabled || !w) {
-            const p = /^(\d+)x(\d+)/.exec((m.availableModes || [])[0] || "")
-            w = p ? Number(p[1]) : 1920; h = p ? Number(p[2]) : 1080
-        }
-        if ((m.transform || 0) % 2 === 1) { const t = w; w = h; h = t }
-        const s = m.scale > 0 ? m.scale : 1
-        return { w: Math.round(w / s), h: Math.round(h / s) }
-    }
     // 화면마다 그릴 위치: 켜진 화면은 실제 위치, 꺼지거나 복제 중인 화면은 오른쪽에 나란히
     readonly property var rects: {
         const out = []
         let right = 0
         for (const m of list) {
-            const s = size(m)
-            const placed = !m.disabled && (!m.mirrorOf || m.mirrorOf === "none")
-            const r = { m: m, x: placed ? m.x : NaN, y: placed ? m.y : 0, w: s.w, h: s.h }
-            if (placed) right = Math.max(right, r.x + r.w)
+            const s = Display.size(m)
+            const on = placed(m)
+            const r = { m: m, x: on ? m.x : NaN, y: on ? m.y : 0, w: s.w, h: s.h }
+            if (on) right = Math.max(right, r.x + r.w)
             out.push(r)
         }
         for (const r of out) if (isNaN(r.x)) { r.x = right; right += r.w }
@@ -50,24 +38,12 @@ Rectangle {
 
     // 화면 m 을 (x, y) 에 놓았을 때
     function drop(m, x, y) {
-        const a = size(inner), b = size(outer)
-        const isOuter = m.name === outer.name
-        if (!isOuter && m.name !== inner.name) return
-        // 노트북 화면을 끌면 상대 위치는 반대로
-        const rx = isOuter ? x - inner.x : outer.x - x
-        const ry = isOuter ? y - inner.y : outer.y - y
-        const p = Snap.snap(a.w, a.h, b.w, b.h, rx, ry)
-        Display.place(p.x, p.y, p.side)
+        Display.place(Snap.drop(Display.layout(), m.name, x, y))
     }
-    // 화살표: 두 번째 화면을 맞닿은 변을 따라 10px 씩
+    // 화살표: 선택한 화면을 10px 씩
     function nudge(dx, dy) {
-        if (!arrangeable) return
-        const a = size(inner), b = size(outer)
-        const px = outer.x - inner.x, py = outer.y - inner.y
-        const beside = px >= a.w || px + b.w <= 0
-        const x = beside ? px : Math.max(100 - b.w, Math.min(a.w - 100, px + dx))
-        const y = beside ? Math.max(100 - b.h, Math.min(a.h - 100, py + dy)) : py
-        Display.place(x, y, beside ? (px < 0 ? "left" : "right") : (py < 0 ? "up" : "down"))
+        const next = Snap.nudge(Display.layout(), Display.selected, dx, dy)
+        if (next) Display.place(next)
     }
 
     Repeater {
@@ -88,7 +64,7 @@ Rectangle {
                 id: area
                 anchors.fill: parent
                 preventStealing: true
-                drag.target: canvas.arrangeable && !screenBox.modelData.m.disabled ? screenBox : null
+                drag.target: canvas.arrangeable && canvas.placed(screenBox.modelData.m) ? screenBox : null
                 drag.threshold: 6
                 property bool moved: false
                 drag.onActiveChanged: if (drag.active) moved = true

@@ -2,7 +2,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 
-// 지금 열려 있는 패널: "", "launcher", "menu", "control", "project"
+// 지금 열려 있는 패널: "", "launcher", "menu", "control", "project", "capture"
 Singleton {
     property string panel: ""
     function toggle(name) { panel = panel === name ? "" : name }
