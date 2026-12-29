@@ -48,5 +48,8 @@ if hl.plugin.hyprbars then
   end, { timeout = 100, type = "repeat" })
 end
 
+-- Super+, : 시스템 설정
+hl.bind("SUPER + comma", hl.dsp.exec_cmd("torii-ctl settings"))
+
 -- Super+M: 최소화 (Dock에서 앱을 누르면 다시 나옴)
 hl.bind("SUPER + M", hl.dsp.exec_cmd("torii-ctl minimize"))

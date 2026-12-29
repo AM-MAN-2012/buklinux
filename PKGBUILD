@@ -1,11 +1,11 @@
 pkgname=torii-shell
-pkgver=0.2.0
-pkgrel=4
+pkgver=0.3.0
+pkgrel=1
 pkgdesc="A macOS-like desktop shell written from scratch with Quickshell"
 arch=('x86_64')
 license=('custom')
 options=('!debug')
-depends=('hyprland' 'quickshell' 'qt6-svg' 'qt6-wayland' 'foot' 'thunar' 'nano'
+depends=('hyprland' 'quickshell' 'qt6-svg' 'qt6-wayland' 'qt6-imageformats' 'foot' 'thunar' 'nano'
          'networkmanager' 'upower' 'brightnessctl' 'wireplumber' 'pipewire-pulse'
          'fcitx5' 'fcitx5-hangul' 'fcitx5-gtk' 'fcitx5-qt'
          'noto-fonts-cjk' 'papirus-icon-theme' 'xdg-desktop-portal-hyprland')
@@ -29,5 +29,6 @@ package() {
   find "$share" -type f -exec chmod 644 {} +
   install -Dm755 "$startdir/session/torii-session" "$pkgdir/usr/bin/torii-session"
   install -Dm755 "$startdir/session/torii-ctl" "$pkgdir/usr/bin/torii-ctl"
+  install -Dm644 "$startdir/session/torii-settings.desktop" "$pkgdir/usr/share/applications/torii-settings.desktop"
   install -Dm644 "$startdir/session/torii-shell.desktop" "$pkgdir/usr/share/wayland-sessions/torii-shell.desktop"
 }

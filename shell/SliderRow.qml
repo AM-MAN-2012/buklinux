@@ -4,12 +4,13 @@ Column {
     id: slider
     property string label: ""
     property real value: 0
+    property string valueText: Math.round(value * 100) + "%"
     signal moved(real value)
     spacing: 8
     Item {
         width: parent.width; height: 18
         Label { text: slider.label; font.weight: Font.Bold }
-        Label { anchors.right: parent.right; text: Math.round(slider.value * 100) + "%"; color: Theme.textDim }
+        Label { anchors.right: parent.right; text: slider.valueText; color: Theme.textDim }
     }
     Rectangle {
         id: track

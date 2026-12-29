@@ -5,6 +5,7 @@ case "${1:-}" in
   start)   exec qs -p "$shell" ;;
   restart) qs -p "$shell" kill 2>/dev/null; exec qs -p "$shell" -d ;;
   launcher|menu|control) exec qs -p "$shell" ipc call ui toggle "$1" ;;
+  settings) exec qs -p "$shell" ipc call ui settings ;;
   minimize) exec hyprctl dispatch 'hl.dsp.window.move({ workspace = "special:minimized", follow = false })' ;;
-  *) echo "사용법: torii-ctl start|restart|launcher|menu|control|minimize" >&2; exit 2 ;;
+  *) echo "사용법: torii-ctl start|restart|launcher|menu|control|settings|minimize" >&2; exit 2 ;;
 esac

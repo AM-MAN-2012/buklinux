@@ -12,7 +12,7 @@ Overlay {
         { label: "앱 검색", panel: "launcher" },
         { label: "터미널", command: ["foot"] },
         { label: "파일", command: ["thunar"] },
-        { label: "셸 설정 편집", command: ["foot", "nano", Theme.configPath] },
+        { label: "시스템 설정", settings: true },
         {},
         { label: "잠자기", command: ["systemctl", "suspend"] },
         { label: "재시동", command: ["systemctl", "reboot"], confirm: true },
@@ -22,6 +22,7 @@ Overlay {
     ]
     function run(e) {
         if (e.confirm && pending !== e.label) { pending = e.label; return }
+        if (e.settings) { Ui.openSettings(); return }
         if (e.panel) { Ui.panel = e.panel; return }
         Ui.close()
         Quickshell.execDetached(e.command)

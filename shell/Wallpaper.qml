@@ -18,9 +18,9 @@ PanelWindow {
         }
     }
     Image {
-        visible: Theme.wallpaper === ""
+        visible: Theme.wallpaper === "" && Theme.showEmblem
         source: "icons/emblem.png"
-        width: parent.width * 0.24
+        width: parent.width * Theme.emblemSize
         height: width * 0.78
         fillMode: Image.PreserveAspectFit
         mipmap: true

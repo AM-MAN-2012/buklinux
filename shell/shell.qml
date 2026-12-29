@@ -18,10 +18,12 @@ ShellRoot {
     Launcher {}
     ToriiMenu {}
     ControlCenter {}
+    Settings {}
 
     // 터미널/단축키에서: torii-ctl launcher
     IpcHandler {
         target: "ui"
         function toggle(panel: string): void { Ui.toggle(panel) }
+        function settings(): void { Ui.openSettings() }
     }
 }

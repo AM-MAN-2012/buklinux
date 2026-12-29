@@ -23,8 +23,17 @@ Singleton {
     readonly property int iconSize: conf.dockIconSize
     readonly property int barHeight: 30
     readonly property int radius: 14
+    readonly property color background: conf.background
+    readonly property real panelOpacity: conf.panelOpacity
+    readonly property bool showEmblem: conf.showEmblem
+    readonly property real emblemSize: conf.emblemSize
+
+    // 설정 창에서 바꾼 값을 config.json 에 저장
+    function set(key, value) { conf[key] = value; save.restart() }
+    Timer { id: save; interval: 300; onTriggered: file.writeAdapter() }
 
     FileView {
+        id: file
         path: root.configPath
         blockLoading: true
         watchChanges: true
@@ -41,6 +50,8 @@ Singleton {
             property string wallpaperBottom: "#b79af0"
             property string font: "Noto Sans CJK KR"
             property int dockIconSize: 48
+            property bool showEmblem: true
+            property real emblemSize: 0.24
             property list<string> pinned: ["foot", "thunar", "firefox"]
         }
     }

@@ -6,5 +6,7 @@ import Quickshell
 Singleton {
     property string panel: ""
     function toggle(name) { panel = panel === name ? "" : name }
+    signal settingsRequested()
+    function openSettings() { panel = ""; settingsRequested() }
     function close() { panel = "" }
 }
