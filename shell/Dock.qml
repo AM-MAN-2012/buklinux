@@ -48,8 +48,8 @@ PanelWindow {
         for (const w of item.windows) {
             const h = minimized(w)
             if (!h || !Hyprland.focusedWorkspace) continue
-            Hyprland.dispatch(`hl.dsp.window.move({ workspace = ${Hyprland.focusedWorkspace.id}, window = "address:0x${h.address}" })`)
-            w.activate()
+            // 최소화하기 전의 위치와 크기로 되돌림 (titlebar.lua)
+            Quickshell.execDetached(["hyprctl", "eval", `torii.restore("${h.address}", ${Hyprland.focusedWorkspace.id})`])
             return
         }
         // 같은 앱의 창이 여러 개면 누를 때마다 다음 창으로

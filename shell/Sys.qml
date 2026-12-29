@@ -11,6 +11,8 @@ Singleton {
     property bool muted: false
     property real brightness: -1   // -1: 밝기 조절 장치 없음
     property bool hangul: false
+    property int battery: -1      // -1: 배터리 없음
+    property string power: ""     // Charging, Discharging, Full, Not charging
 
     function refresh() { if (!status.running) status.running = true }
     function setVolume(v) {
@@ -22,11 +24,13 @@ Singleton {
         Quickshell.execDetached(["brightnessctl", "-q", "set", Math.round(brightness * 100) + "%"])
     }
     function parse(out) {
-        wifi = ""; brightness = -1
+        wifi = ""; brightness = -1; battery = -1; power = ""
         for (const row of out.split("\n")) {
             const i = row.indexOf("=")
             const key = row.slice(0, i), value = row.slice(i + 1)
             if (key === "wifi") wifi = value
+            else if (key === "battery" && value) battery = parseInt(value)
+            else if (key === "power") power = value
             else if (key === "light" && value) brightness = parseInt(value) / 100
             else if (key === "volume" && value) {
                 muted = value.includes("MUTED")
@@ -40,7 +44,9 @@ Singleton {
         command: ["sh", "-c",
             "echo \"wifi=$(LC_ALL=C nmcli -t -f ACTIVE,SSID device wifi list --rescan no 2>/dev/null | sed -n 's/^yes://p' | head -n1)\";" +
             "echo \"volume=$(LC_ALL=C wpctl get-volume @DEFAULT_AUDIO_SINK@ 2>/dev/null)\";" +
-            "echo \"light=$(brightnessctl -m -c backlight 2>/dev/null | head -n1 | cut -d, -f4)\""]
+            "echo \"light=$(brightnessctl -m -c backlight 2>/dev/null | head -n1 | cut -d, -f4)\";" +
+            // UPower 서비스 없이 커널에서 바로 읽음
+            "for b in /sys/class/power_supply/BAT*; do [ -r $b/capacity ] || continue; echo \"battery=$(cat $b/capacity)\"; echo \"power=$(cat $b/status)\"; break; done"]
         stdout: StdioCollector { onStreamFinished: root.parse(text) }
     }
     Process {
@@ -48,6 +54,6 @@ Singleton {
         command: ["fcitx5-remote"]
         stdout: StdioCollector { onStreamFinished: root.hangul = text.trim() === "2" }
     }
-    Timer { interval: 5000; running: true; repeat: true; triggeredOnStart: true; onTriggered: root.refresh() }
+    Timer { interval: 3000; running: true; repeat: true; triggeredOnStart: true; onTriggered: root.refresh() }
     Timer { interval: 1000; running: true; repeat: true; triggeredOnStart: true; onTriggered: if (!ime.running) ime.running = true }
 }

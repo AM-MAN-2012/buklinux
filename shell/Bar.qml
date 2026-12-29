@@ -1,7 +1,6 @@
 import QtQuick
 import Quickshell
 import Quickshell.Wayland
-import Quickshell.Services.UPower
 
 PanelWindow {
     id: bar
@@ -13,7 +12,7 @@ PanelWindow {
 
     readonly property var active: ToplevelManager.activeToplevel
     readonly property var activeEntry: active ? Apps.find(active.appId) : null
-    readonly property var battery: UPower.displayDevice
+    readonly property bool charging: Sys.power === "Charging"
 
     SystemClock { id: clock; precision: SystemClock.Minutes }
 
@@ -41,9 +40,9 @@ PanelWindow {
             Label { width: 16; horizontalAlignment: Text.AlignHCenter; font.weight: Font.Bold; text: Sys.hangul ? "한" : "A" }
         }
         BarButton {
-            visible: bar.battery && bar.battery.isLaptopBattery
+            visible: Sys.battery >= 0
             enabled: false
-            Label { text: bar.battery ? Math.round(bar.battery.percentage * 100) + "%" : "" }
+            Label { text: (bar.charging ? "⚡ 충전 중 " : Sys.power === "Discharging" ? "" : "전원 연결 ") + Sys.battery + "%" }
             Item {
                 width: 25; height: 18
                 Rectangle {
@@ -51,9 +50,8 @@ PanelWindow {
                     color: "transparent"; border.color: Theme.textDim
                     Rectangle {
                         x: 2; y: 2; height: 8; radius: 2
-                        width: Math.max(2, 18 * (bar.battery ? bar.battery.percentage : 0))
-                        color: bar.battery && bar.battery.state === UPowerDeviceState.Charging ? "#6ee7a0"
-                             : bar.battery && bar.battery.percentage <= 0.15 ? "#ff7a85" : Theme.text
+                        width: Math.max(2, 18 * Math.min(100, Sys.battery) / 100)
+                        color: bar.charging ? "#6ee7a0" : Sys.battery <= 15 ? "#ff7a85" : Theme.text
                     }
                 }
                 Rectangle { x: 23; y: 7; width: 2; height: 4; radius: 1; color: Theme.textDim }
