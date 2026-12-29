@@ -61,6 +61,7 @@ Overlay {
                 }
             }
             SliderRow { width: parent.width; label: Sys.muted ? "소리 (음소거)" : "소리"; value: Sys.volume; onMoved: v => Sys.setVolume(v) }
+            OutputList { width: parent.width }
             SliderRow { width: parent.width; visible: Sys.brightness >= 0; label: "밝기"; value: Math.max(0, Sys.brightness); onMoved: v => Sys.setBrightness(v) }
         }
     }
