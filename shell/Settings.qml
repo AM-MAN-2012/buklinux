@@ -14,7 +14,7 @@ FloatingWindow {
     property int page: 0
     property var pictures: []
     property var info: []
-    readonly property var pages: ["화면", "Dock", "소리·밝기", "네트워크", "정보"]
+    readonly property var pages: ["화면", "Dock", "소리·밝기", "와이파이", "블루투스", "정보"]
     readonly property var accents: ["#a78bfa", "#60a5fa", "#34d399", "#fbbf24", "#fb7185", "#f472b6", "#e5e7eb"]
     readonly property var gradients: [
         ["#2b2350", "#b79af0"], ["#0f172a", "#38bdf8"], ["#3b0d2e", "#fb7185"],
@@ -24,7 +24,15 @@ FloatingWindow {
         .filter(a => !a.noDisplay).sort((a, b) => a.name.localeCompare(b.name))
 
     onVisibleChanged: if (visible) { list.running = true; about.running = true; Sys.refresh() }
-    Connections { target: Ui; function onSettingsRequested() { win.visible = true } }
+    // ✕로 닫아도 visible 이 true 로 남으므로, 열 때마다 창을 새로 띄움
+    Connections {
+        target: Ui
+        function onSettingsRequested(page) {
+            if (page >= 0) win.page = page
+            win.visible = false
+            Qt.callLater(() => win.visible = true)
+        }
+    }
 
     function isPinned(entry) { return Theme.pinned.some(id => { const e = Apps.find(id); return e && e.id === entry.id }) }
     function togglePin(entry) {
@@ -34,6 +42,14 @@ FloatingWindow {
             : now.concat(entry.id))
     }
 
+    // 파일 선택 창 (취소하면 아무것도 바꾸지 않음)
+    Process {
+        id: picker
+        command: ["sh", "-c", "exec zenity --file-selection --title='배경화면 선택' --filename=\"$HOME/\" --file-filter='사진 | *.png *.jpg *.jpeg *.webp *.PNG *.JPG *.JPEG *.WEBP'"]
+        stdout: StdioCollector {
+            onStreamFinished: { const path = text.replace(/\n$/, ""); if (path) Theme.set("wallpaper", path) }
+        }
+    }
     Process {
         id: list
         command: ["sh", "-c", "find \"$HOME/Pictures\" \"$HOME/Downloads\" \"$HOME/사진\" \"$HOME/다운로드\" -maxdepth 2 -type f \\( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.webp' \\) 2>/dev/null | head -n 60"]
@@ -117,8 +133,9 @@ FloatingWindow {
                         }
                     }
                 }
-                Label { text: "배경 사진 (사진·다운로드 폴더)"; font.weight: Font.Bold }
-                Label { visible: win.pictures.length === 0; text: "그 폴더에 사진이 없어요."; color: Theme.textDim }
+                Label { text: "배경 사진"; font.weight: Font.Bold }
+                PillButton { text: "파일에서 선택…"; primary: true; onClicked: picker.running = true }
+                Label { visible: win.pictures.length === 0; text: "사진·다운로드 폴더의 사진은 여기에도 보여요."; color: Theme.textDim }
                 Flow {
                     width: parent.width; spacing: 8
                     Repeater {
@@ -128,7 +145,7 @@ FloatingWindow {
                             width: 120; height: 70; color: Theme.raised
                             border.width: Theme.wallpaper === modelData ? 3 : 0
                             border.color: Theme.accent
-                            Image { anchors.fill: parent; anchors.margins: 3; source: "file://" + parent.modelData; sourceSize.width: 240; fillMode: Image.PreserveAspectCrop; asynchronous: true }
+                            Image { anchors.fill: parent; anchors.margins: 3; source: Theme.fileUrl(parent.modelData); sourceSize.width: 240; fillMode: Image.PreserveAspectCrop; asynchronous: true }
                             MouseArea { anchors.fill: parent; onClicked: Theme.set("wallpaper", parent.modelData) }
                         }
                     }
@@ -136,11 +153,11 @@ FloatingWindow {
                 Rectangle {
                     width: 200; height: 30; radius: 8; color: Theme.raised
                     visible: Theme.wallpaper === ""
-                    Label { anchors.centerIn: parent; text: Theme.showEmblem ? "배경 문장 숨기기" : "배경 문장 보이기" }
+                    Label { anchors.centerIn: parent; text: Theme.showEmblem ? "배경 로고 숨기기" : "배경 로고 보이기" }
                     MouseArea { anchors.fill: parent; onClicked: Theme.set("showEmblem", !Theme.showEmblem) }
                 }
                 SliderRow {
-                    width: parent.width; label: "문장 크기"
+                    width: parent.width; label: "로고 크기"
                     visible: Theme.wallpaper === "" && Theme.showEmblem
                     value: (Theme.emblemSize - 0.1) / 0.4
                     onMoved: v => Theme.set("emblemSize", 0.1 + v * 0.4)
@@ -185,19 +202,11 @@ FloatingWindow {
                 SliderRow { width: parent.width; label: "밝기"; visible: Sys.brightness >= 0; value: Math.max(0, Sys.brightness); onMoved: v => Sys.setBrightness(v) }
             }
 
-            Column {
-                visible: win.page === 3
-                width: parent.width; spacing: 14
-                Label { text: Sys.wifi ? "연결됨: " + Sys.wifi : "와이파이에 연결되어 있지 않아요" }
-                Rectangle {
-                    width: 180; height: 32; radius: 8; color: Theme.accent
-                    Label { anchors.centerIn: parent; text: "네트워크 설정 열기"; color: "#17122a" }
-                    MouseArea { anchors.fill: parent; onClicked: Quickshell.execDetached(["foot", "nmtui"]) }
-                }
-            }
+            WifiPage { visible: win.page === 3; width: parent.width; active: win.visible && win.page === 3 }
+            BluetoothPage { visible: win.page === 4; width: parent.width; active: win.visible && win.page === 4 }
 
             Column {
-                visible: win.page === 4
+                visible: win.page === 5
                 width: parent.width; spacing: 10
                 Image { source: "icons/emblem.png"; width: 120; height: 94; fillMode: Image.PreserveAspectFit; mipmap: true }
                 Label { text: "torii-shell"; font.pixelSize: 22; font.weight: Font.Bold }

@@ -1,6 +1,9 @@
 -- 창 제목줄과 macOS식 버튼 (공식 hyprbars 플러그인)
 pcall(function() hl.plugin.load("/usr/lib/torii-shell/hyprbars.so") end)
 
+-- 창 가장자리·모서리를 마우스로 끌어 크기 조절 (Super+오른쪽 드래그도 됨)
+hl.config({ general = { resize_on_border = true, extend_border_grab_area = 15, hover_icon_on_border = true } })
+
 -- 플러그인이 로드되면 설정이 한 번 더 읽히면서 아래가 적용됨
 if hl.plugin.hyprbars then
   hl.config({ plugin = { hyprbars = {

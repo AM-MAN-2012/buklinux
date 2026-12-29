@@ -31,7 +31,7 @@ PanelWindow {
     Image {
         anchors.fill: parent
         visible: Theme.wallpaper !== ""
-        source: Theme.wallpaper === "" ? "" : "file://" + Theme.wallpaper
+        source: Theme.wallpaper === "" ? "" : Theme.fileUrl(Theme.wallpaper)
         fillMode: Image.PreserveAspectCrop
         asynchronous: true
     }

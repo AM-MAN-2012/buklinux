@@ -6,7 +6,8 @@ import Quickshell
 Singleton {
     property string panel: ""
     function toggle(name) { panel = panel === name ? "" : name }
-    signal settingsRequested()
-    function openSettings() { panel = ""; settingsRequested() }
+    signal settingsRequested(int page)
+    // page를 생략하면 마지막에 보던 화면
+    function openSettings(page) { panel = ""; settingsRequested(page === undefined ? -1 : page) }
     function close() { panel = "" }
 }

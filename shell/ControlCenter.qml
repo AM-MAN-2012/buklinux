@@ -1,5 +1,6 @@
 import QtQuick
 import Quickshell
+import Quickshell.Bluetooth
 
 Overlay {
     name: "control"
@@ -27,7 +28,37 @@ Overlay {
                 }
                 Label { x: 60; y: 11; text: "Wi-Fi"; font.weight: Font.Bold }
                 Label { x: 60; y: 31; width: parent.width - 72; text: Sys.wifi || "연결 안 됨"; color: Theme.textDim; font.pixelSize: 12 }
-                MouseArea { id: wifiArea; anchors.fill: parent; hoverEnabled: true; onClicked: { Ui.close(); Quickshell.execDetached(["foot", "nmtui"]) } }
+                MouseArea { id: wifiArea; anchors.fill: parent; hoverEnabled: true; onClicked: Ui.openSettings(3) }
+            }
+            Rectangle {
+                id: bt
+                readonly property var adapter: Bluetooth.defaultAdapter
+                readonly property bool on: adapter !== null && adapter.enabled
+                readonly property var linked: adapter ? Array.from(adapter.devices.values).filter(d => d.connected) : []
+                width: parent.width; height: 60; radius: 12
+                color: btArea.containsMouse ? Theme.line : Theme.raised
+                MouseArea { id: btArea; anchors.fill: parent; hoverEnabled: true; onClicked: Ui.openSettings(4) }
+                Rectangle {
+                    x: 12; y: 12; width: 36; height: 36; radius: 18
+                    color: bt.on ? Theme.accent : Theme.line
+                    Image { anchors.centerIn: parent; width: 20; height: 20; sourceSize: Qt.size(40, 40); source: "icons/bluetooth.svg" }
+                    // 동그라미를 누르면 켜고 끔
+                    MouseArea {
+                        anchors.fill: parent
+                        onClicked: {
+                            if (!bt.adapter) { Ui.openSettings(4); return }
+                            if (bt.on) { bt.adapter.enabled = false; return }
+                            Quickshell.execDetached(["rfkill", "unblock", "bluetooth"])
+                            power.restart()
+                        }
+                    }
+                }
+                Timer { id: power; interval: 500; onTriggered: bt.adapter.enabled = true }
+                Label { x: 60; y: 11; text: "블루투스"; font.weight: Font.Bold }
+                Label {
+                    x: 60; y: 31; width: parent.width - 72; color: Theme.textDim; font.pixelSize: 12
+                    text: !bt.adapter ? "사용할 수 없음" : !bt.on ? "꺼짐" : bt.linked.length ? bt.linked.map(d => d.name).join(", ") : "켜짐"
+                }
             }
             SliderRow { width: parent.width; label: Sys.muted ? "소리 (음소거)" : "소리"; value: Sys.volume; onMoved: v => Sys.setVolume(v) }
             SliderRow { width: parent.width; visible: Sys.brightness >= 0; label: "밝기"; value: Math.max(0, Sys.brightness); onMoved: v => Sys.setBrightness(v) }

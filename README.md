@@ -46,3 +46,8 @@ Arch를 Minimal로 설치하고 일반 사용자로 로그인한 뒤, 이 폴더
 ## 시스템 설정
 
 `Super+,` 또는 왼쪽 위 아이콘 → 시스템 설정
+
+블루투스는 처음 한 번 `sudo systemctl enable --now bluetooth` 를 실행해야 합니다.
+PIN 입력이 필요한 장치(일부 키보드)는 `bluetoothctl` 로 페어링하세요.
+
+창 크기는 가장자리나 모서리를 마우스로 끌어서 바꿉니다.

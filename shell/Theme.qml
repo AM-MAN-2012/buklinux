@@ -28,6 +28,9 @@ Singleton {
     readonly property bool showEmblem: conf.showEmblem
     readonly property real emblemSize: conf.emblemSize
 
+    // 이름에 # 이나 % 가 있어도 열리도록 주소로 바꿈
+    function fileUrl(path) { return "file://" + path.split("/").map(encodeURIComponent).join("/") }
+
     // 설정 창에서 바꾼 값을 config.json 에 저장
     function set(key, value) { conf[key] = value; save.restart() }
     Timer { id: save; interval: 300; onTriggered: file.writeAdapter() }
