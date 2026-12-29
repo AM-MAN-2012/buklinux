@@ -1,0 +1,61 @@
+#!/usr/bin/python3
+"""설정 창의 뒷일: autostart | storage | clean trash|thumbnails"""
+import json, os, shutil, subprocess, sys
+
+HOME = os.path.expanduser("~")
+CONF = os.path.join(os.environ.get("XDG_CONFIG_HOME") or os.path.join(HOME, ".config"), "torii-shell")
+CACHE = os.environ.get("XDG_CACHE_HOME") or os.path.join(HOME, ".cache")
+DATA = os.environ.get("XDG_DATA_HOME") or os.path.join(HOME, ".local/share")
+
+
+def size(path):
+    total = 0
+    for root, dirs, files in os.walk(path, onerror=lambda e: None):
+        for name in files:
+            try:
+                total += os.lstat(os.path.join(root, name)).st_blocks * 512
+            except OSError:
+                pass
+    return total
+
+
+def autostart():
+    try:
+        with open(os.path.join(CONF, "autostart")) as f:
+            apps = [l.strip() for l in f if l.strip()]
+    except OSError:
+        return
+    for app in apps:
+        subprocess.Popen(["gtk-launch", app], start_new_session=True)
+
+
+def storage():
+    disk = shutil.disk_usage("/")
+    folders = [(name, size(os.path.join(HOME, d))) for name, d in (
+        ("다운로드", "Downloads"), ("문서", "Documents"), ("사진", "Pictures"), ("동영상", "Videos"), ("음악", "Music"))]
+    print(json.dumps({
+        "total": disk.total, "used": disk.used, "free": disk.free, "folders": folders,
+        "trash": size(os.path.join(DATA, "Trash")), "thumbnails": size(os.path.join(CACHE, "thumbnails")),
+        "packages": size("/var/cache/pacman/pkg"),
+    }))
+
+
+action = sys.argv[1] if len(sys.argv) > 1 else ""
+if action == "autostart":
+    autostart()
+elif action == "storage":
+    storage()
+elif sys.argv[1:] == ["clean", "trash"]:
+    # 홈 휴지통만 비움. 링크는 따라가지 않고 링크 자체를 지움
+    for sub in ("files", "info", "expunged"):
+        folder = os.path.join(DATA, "Trash", sub)
+        for name in os.listdir(folder) if os.path.isdir(folder) else []:
+            path = os.path.join(folder, name)
+            if os.path.isdir(path) and not os.path.islink(path):
+                shutil.rmtree(path)
+            else:
+                os.remove(path)
+elif sys.argv[1:] == ["clean", "thumbnails"]:
+    shutil.rmtree(os.path.join(CACHE, "thumbnails"), ignore_errors=True)
+else:
+    sys.exit(__doc__)

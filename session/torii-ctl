@@ -7,7 +7,13 @@ case "${1:-}" in
   launcher|menu|control|project|capture) exec qs -p "$shell" ipc call ui toggle "$1" ;;
   settings) exec qs -p "$shell" ipc call ui settings ;;
   disks) exec qs -p "$shell" ipc call ui disks ;;
+  files)
+    path=${2:-}
+    case "$path" in file://*) path=$(python3 -c 'import sys,urllib.parse; print(urllib.parse.unquote(sys.argv[1][7:]))' "$path") ;; esac
+    [ -z "$path" ] || path=$(realpath -- "$path")
+    exec qs -p "$shell" ipc call ui files "$path" ;;
+  settings-storage) exec qs -p "$shell" ipc call ui storage ;;
   activity) exec qs -p "$shell" ipc call ui activity ;;
   minimize) exec hyprctl eval 'torii.minimize()' ;;
-  *) echo "사용법: torii-ctl start|restart|launcher|menu|control|capture|disks|activity|settings|minimize" >&2; exit 2 ;;
+  *) echo "사용법: torii-ctl start|restart|launcher|menu|control|capture|disks|activity|files|settings|minimize" >&2; exit 2 ;;
 esac

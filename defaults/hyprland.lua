@@ -37,7 +37,7 @@ hl.layer_rule({ match = { namespace = "torii-(bar|dock|panel)" }, blur = true, i
 
 hl.bind(mod .. " + RETURN", hl.dsp.exec_cmd("foot"))
 hl.bind(mod .. " + SPACE", hl.dsp.exec_cmd("torii-ctl launcher"))
-hl.bind(mod .. " + E", hl.dsp.exec_cmd("thunar"))
+hl.bind(mod .. " + E", hl.dsp.exec_cmd("torii-ctl files"))
 hl.bind(mod .. " + mouse:272", hl.dsp.window.drag(), { mouse = true })
 hl.bind(mod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
 

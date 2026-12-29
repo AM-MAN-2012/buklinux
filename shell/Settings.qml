@@ -6,15 +6,18 @@ FloatingWindow {
     id: win
     visible: false
     title: "시스템 설정"
-    implicitWidth: 760
-    implicitHeight: 520
+    implicitWidth: 860
+    implicitHeight: 620
     minimumSize: Qt.size(640, 440)
     color: Theme.background
 
     property int page: 0
     property var pictures: []
     property var info: []
-    readonly property var pages: ["화면", "Dock", "소리·밝기", "와이파이", "블루투스", "디스플레이", "정보"]
+    readonly property var pages: ["화면", "Dock", "소리·밝기", "와이파이", "블루투스", "디스플레이", "정보",
+        "입력", "전원·잠자기", "앱", "화면 효과", "접근성", "언어 및 시간", "저장 공간"]
+    // 메뉴에 보이는 순서 (번호는 pages 의 위치)
+    readonly property var order: [0, 1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12, 13, 6]
     readonly property var accents: ["#a78bfa", "#60a5fa", "#34d399", "#fbbf24", "#fb7185", "#f472b6", "#e5e7eb"]
     readonly property var gradients: [
         ["#2b2350", "#b79af0"], ["#0f172a", "#38bdf8"], ["#3b0d2e", "#fb7185"],
@@ -23,7 +26,7 @@ FloatingWindow {
     readonly property var apps: DesktopEntries.applications.values
         .filter(a => !a.noDisplay).sort((a, b) => a.name.localeCompare(b.name))
 
-    onVisibleChanged: if (visible) { list.running = true; about.running = true; Sys.refresh() }
+    onVisibleChanged: if (visible) { Options.refresh(); list.running = true; about.running = true; Sys.refresh() }
     // ✕로 닫아도 visible 이 true 로 남으므로, 열 때마다 창을 새로 띄움
     Connections {
         target: Ui
@@ -68,17 +71,21 @@ FloatingWindow {
         id: side
         width: 170; height: parent.height
         color: Theme.raised
-        Column {
-            x: 8; y: 10; width: parent.width - 16; spacing: 4
-            Repeater {
-                model: win.pages
-                Rectangle {
-                    required property string modelData
-                    required property int index
-                    width: parent.width; height: 32; radius: 8
-                    color: win.page === index ? Theme.accent : sideArea.containsMouse ? Theme.line : "transparent"
-                    Label { x: 12; height: 32; text: parent.modelData; color: win.page === parent.index ? "#17122a" : Theme.text }
-                    MouseArea { id: sideArea; anchors.fill: parent; hoverEnabled: true; onClicked: win.page = parent.index }
+        Flickable {
+            anchors { fill: parent; margins: 8; topMargin: 10 }
+            contentHeight: menu.height; clip: true; boundsBehavior: Flickable.StopAtBounds
+            Column {
+                id: menu
+                width: parent.width; spacing: 4
+                Repeater {
+                    model: win.order
+                    Rectangle {
+                        required property int modelData
+                        width: menu.width; height: 32; radius: 8
+                        color: win.page === modelData ? Theme.accent : sideArea.containsMouse ? Theme.line : "transparent"
+                        Label { x: 12; height: 32; text: win.pages[parent.modelData]; color: win.page === parent.modelData ? "#17122a" : Theme.text }
+                        MouseArea { id: sideArea; anchors.fill: parent; hoverEnabled: true; onClicked: { win.page = parent.modelData; flick.contentY = 0 } }
+                    }
                 }
             }
         }
@@ -207,6 +214,14 @@ FloatingWindow {
             BluetoothPage { visible: win.page === 4; width: parent.width; active: win.visible && win.page === 4 }
 
             MonitorPage { visible: win.page === 5; width: parent.width; active: win.visible && win.page === 5 }
+
+            InputPage { visible: win.page === 7; width: parent.width }
+            PowerPage { visible: win.page === 8; width: parent.width; active: win.visible && win.page === 8 }
+            AppsPage { visible: win.page === 9; width: parent.width; active: win.visible && win.page === 9 }
+            EffectsPage { visible: win.page === 10; width: parent.width }
+            AccessPage { visible: win.page === 11; width: parent.width; active: win.visible && win.page === 11 }
+            TimePage { visible: win.page === 12; width: parent.width; active: win.visible && win.page === 12 }
+            StoragePage { visible: win.page === 13; width: parent.width; active: win.visible && win.page === 13 }
 
             Column {
                 visible: win.page === 6

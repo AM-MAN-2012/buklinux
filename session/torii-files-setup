@@ -40,3 +40,21 @@ for mime in ("application/zip", "application/x-7z-compressed", "application/vnd.
     now = subprocess.run(["xdg-mime", "query", "default", mime], capture_output=True, text=True).stdout.strip()
     if now in ("", "org.xfce.thunar.desktop", "thunar.desktop"):
         subprocess.run(["xdg-mime", "default", "torii-archive.desktop", mime])
+
+# 폴더는 파일 앱으로 열기, Dock 의 Thunar 는 파일 앱으로 (한 번만)
+done = os.path.join(conf, "torii-shell", "files-migrated")
+if not os.path.exists(done):
+    now = subprocess.run(["xdg-mime", "query", "default", "inode/directory"], capture_output=True, text=True).stdout.strip()
+    if now in ("", "org.xfce.thunar.desktop", "thunar.desktop"):
+        subprocess.run(["xdg-mime", "default", "torii-files.desktop", "inode/directory"])
+    config = os.path.join(conf, "torii-shell", "config.json")
+    if os.path.exists(config):
+        import json
+        with open(config) as f:
+            data = json.load(f)
+        if isinstance(data.get("pinned"), list):
+            data["pinned"] = ["torii-files" if p in ("thunar", "org.xfce.thunar") else p for p in data["pinned"]]
+            with open(config, "w") as f:
+                json.dump(data, f, indent=4, ensure_ascii=False)
+    os.makedirs(os.path.dirname(done), exist_ok=True)
+    open(done, "w").close()

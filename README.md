@@ -66,3 +66,9 @@ PIN 입력이 필요한 장치(일부 키보드)는 `bluetoothctl` 로 페어링
 | 압축 유틸리티 | 압축 파일 더블클릭, 파일 우클릭 → 압축하기 / 압축 풀기 |
 | 디스크 유틸리티 | 앱 목록. 용량 확인, 마운트, 꺼내기. 지우기·포맷은 없음. NTFS 는 읽기 전용 |
 | 활성 상태 보기 | `Ctrl+Shift+Esc`. 프로세스 목록(끝내기)과 CPU·메모리·디스크·네트워크·GPU 그래프 |
+| 파일 | `Super+E`, Dock. 아이콘·목록 보기, 복사·이동, 휴지통, 압축. `Ctrl+H` 숨김 파일 |
+
+## 설정의 고급 항목
+
+입력, 전원·잠자기, 앱, 화면 효과, 접근성, 언어 및 시간, 저장 공간. 값은 `~/.config/torii-shell/options` 에 저장돼요.
+`Super+L` 잠금, `Super+=` / `Super+-` / `Super+0` 돋보기. 전원 모드는 `sudo systemctl enable --now power-profiles-daemon` 이 필요해요.

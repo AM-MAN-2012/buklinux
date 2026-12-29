@@ -14,7 +14,7 @@ PanelWindow {
     readonly property var activeEntry: active ? Apps.find(active.appId, active.title) : null
     readonly property bool charging: Sys.power === "Charging"
 
-    SystemClock { id: clock; precision: SystemClock.Minutes }
+    SystemClock { id: clock; precision: Theme.clockSeconds ? SystemClock.Seconds : SystemClock.Minutes }
 
     Row {
         anchors { left: parent.left; leftMargin: 8; verticalCenter: parent.verticalCenter }
@@ -70,7 +70,7 @@ PanelWindow {
         Label {
             height: 24
             leftPadding: 6; rightPadding: 6
-            text: clock.date.toLocaleString(Qt.locale("ko_KR"), "M월 d일 (ddd)  AP h:mm")
+            text: clock.date.toLocaleString(Qt.locale("ko_KR"), "M월 d일 (ddd)  " + (Theme.clock24 ? "HH:mm" : "AP h:mm") + (Theme.clockSeconds ? ":ss" : ""))
         }
     }
 }

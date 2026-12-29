@@ -1,5 +1,5 @@
 pkgname=torii-shell
-pkgver=0.5.0
+pkgver=0.6.0
 pkgrel=1
 pkgdesc="A macOS-like desktop shell written from scratch with Quickshell"
 arch=('x86_64')
@@ -9,7 +9,8 @@ depends=('hyprland' 'quickshell' 'qt6-svg' 'qt6-wayland' 'qt6-imageformats' 'foo
          'networkmanager' 'bluez' 'bluez-utils' 'pipewire-audio' 'util-linux' 'zenity' 'upower' 'brightnessctl' 'wireplumber' 'pipewire-pulse'
          'fcitx5' 'fcitx5-hangul' 'fcitx5-gtk' 'fcitx5-qt'
          'noto-fonts-cjk' 'papirus-icon-theme' 'xdg-desktop-portal-hyprland'
-         'grim' 'slurp' 'wl-clipboard' 'xdg-utils' 'xdg-user-dirs' 'python' 'libarchive' '7zip' 'udisks2' 'hyprpolkitagent')
+         'grim' 'slurp' 'wl-clipboard' 'xdg-utils' 'xdg-user-dirs' 'python' 'libarchive' '7zip' 'udisks2' 'hyprpolkitagent'
+         'hypridle' 'hyprlock' 'hyprsunset' 'power-profiles-daemon' 'glib2' 'gtk3' 'gsettings-desktop-schemas' 'polkit')
 makedepends=('git' 'gcc' 'make' 'pkgconf')
 # 창 버튼용 공식 플러그인. Hyprland 0.57.2에 맞춘 커밋으로 고정
 source=("hyprland-plugins::git+https://github.com/hyprwm/hyprland-plugins.git#commit=2e03a09a92ba8b0adcd2840a69d84ffc2174b886")
@@ -41,10 +42,10 @@ package() {
   install -Dm755 "$startdir/session/torii-session" "$pkgdir/usr/bin/torii-session"
   install -Dm755 "$startdir/session/torii-ctl" "$pkgdir/usr/bin/torii-ctl"
   local tool
-  for tool in torii-shot torii-archive torii-files-setup torii-stats; do
+  for tool in torii-shot torii-archive torii-files-setup torii-stats torii-system torii-fs; do
     install -Dm755 "$startdir/session/$tool" "$pkgdir/usr/bin/$tool"
   done
-  for tool in settings screenshot disks archive activity; do
+  for tool in settings screenshot disks archive activity files; do
     install -Dm644 "$startdir/session/torii-$tool.desktop" "$pkgdir/usr/share/applications/torii-$tool.desktop"
   done
   install -Dm644 "$startdir/session/torii-shell.desktop" "$pkgdir/usr/share/wayland-sessions/torii-shell.desktop"

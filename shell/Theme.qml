@@ -20,6 +20,8 @@ Singleton {
     readonly property string wallpaper: conf.wallpaper
     readonly property string font: conf.font
     readonly property var pinned: conf.pinned
+    readonly property bool clock24: conf.clock24
+    readonly property bool clockSeconds: conf.clockSeconds
     readonly property var hiddenApps: conf.hiddenApps
     readonly property int iconSize: conf.dockIconSize
     readonly property int barHeight: 30
@@ -55,8 +57,10 @@ Singleton {
             property string font: "Noto Sans CJK KR"
             property int dockIconSize: 48
             property bool showEmblem: true
+            property bool clock24: false
+            property bool clockSeconds: false
             property real emblemSize: 0.24
-            property list<string> pinned: ["foot", "thunar", "firefox"]
+            property list<string> pinned: ["foot", "torii-files", "firefox"]
             // 앱 화면에서 숨기는 항목 (개발·시험용 도구)
             property list<string> hiddenApps: ["footclient", "foot-server", "qv4l2", "qvidcap", "avahi-discover", "bssh", "bvnc", "lstopo"]
         }
