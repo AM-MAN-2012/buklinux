@@ -1,6 +1,6 @@
 pkgname=torii-shell
 pkgver=0.2.0
-pkgrel=1
+pkgrel=2
 pkgdesc="A macOS-like desktop shell written from scratch with Quickshell"
 arch=('x86_64')
 license=('custom')

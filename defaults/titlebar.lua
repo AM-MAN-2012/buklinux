@@ -23,6 +23,20 @@ if hl.plugin.hyprbars then
   button("rgb(ff5f57)", "×", "hyprctl dispatch 'hl.dsp.window.close()'")
   button("rgb(febc2e)", "−", "torii-ctl minimize")
   button("rgb(28c840)", "+", [[hyprctl dispatch 'hl.dsp.window.fullscreen({ mode = "maximized", action = "toggle" })']])
+
+  -- 떠 있는 창의 제목줄이 상단바 밑으로 들어가면 바로 아래로 내림
+  local titlebar = 29 -- 제목줄 28 + 테두리 1
+  hl.timer(function()
+    for _, w in ipairs(hl.get_windows()) do
+      local mon = w.monitor
+      if mon and w.mapped and w.floating and not w.hidden and w.fullscreen == 0 then
+        local top = math.ceil(mon.y + mon.reserved.top) + titlebar
+        if w.at.y < top then
+          hl.dispatch(hl.dsp.window.move({ x = w.at.x, y = top, window = w }))
+        end
+      end
+    end
+  end, { timeout = 100, type = "repeat" })
 end
 
 -- Super+M: 최소화 (Dock에서 앱을 누르면 다시 나옴)
