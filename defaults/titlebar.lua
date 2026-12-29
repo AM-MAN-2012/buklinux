@@ -7,10 +7,10 @@ hl.config({ general = { resize_on_border = true, extend_border_grab_area = 15, h
 -- 창을 옮기거나 크기를 바꿀 때 마우스 포인터가 튀지 않게
 hl.config({ cursor = { no_warps = true } })
 
--- 최대화·최소화: 창의 원래 위치와 크기를 직접 기억했다가 되돌림
--- (Hyprland 의 전체화면 모드를 쓰지 않아서, 제목줄을 건드려도 창이 튀지 않음)
+-- 윈도우식 창 관리: 최대화·반쪽·4분의 1 붙이기와 최소화
+-- 원래 위치와 크기를 직접 기억했다가 되돌림 (Hyprland 의 전체화면 모드는 쓰지 않음)
 torii = torii or {}
-local maxed, minned = {}, {}
+local saved, snapped, minned, hidden = {}, {}, {}, {}
 
 local function find(address)
   local want = tostring(address):gsub("^0x", "")
@@ -26,41 +26,88 @@ local function place(w, b)
   hl.dispatch(hl.dsp.window.move({ x = b.x, y = b.y, window = w }))
 end
 
--- 상단바와 Dock 사이를 꽉 채우는 크기 (제목줄 28 + 테두리 1 만큼 아래에서 시작)
-local function full(mon)
-  local r, gap = mon.reserved, 10
+-- 상단바와 Dock 사이의 빈 공간 (제목줄 28 + 테두리 1 은 창 위에 붙음)
+local function area(mon)
+  local r = mon.reserved
+  local mw, mh = math.floor(mon.width / mon.scale), math.floor(mon.height / mon.scale)
   return {
-    x = math.floor(mon.x + r.left + gap),
-    y = math.ceil(mon.y + r.top) + 29,
-    w = math.floor(mon.width / mon.scale - r.left - r.right - gap * 2),
-    h = math.floor(mon.height / mon.scale - r.top - r.bottom - 29 - gap),
+    x = math.floor(mon.x + r.left), y = math.ceil(mon.y + r.top),
+    w = math.floor(mw - r.left - r.right), h = math.floor(mh - r.top - r.bottom),
+    mw = mw, mh = mh,
+  }
+end
+
+local zones = {
+  max = { 0, 0, 1, 1 },
+  left = { 0, 0, 0.5, 1 }, right = { 0.5, 0, 0.5, 1 },
+  topleft = { 0, 0, 0.5, 0.5 }, topright = { 0.5, 0, 0.5, 0.5 },
+  bottomleft = { 0, 0.5, 0.5, 0.5 }, bottomright = { 0.5, 0.5, 0.5, 0.5 },
+}
+
+local function zone_box(mon, name)
+  local a, z = area(mon), zones[name]
+  return {
+    x = a.x + math.floor(a.w * z[1]) + 1, y = a.y + math.floor(a.h * z[2]) + 29,
+    w = math.floor(a.w * z[3]) - 2, h = math.floor(a.h * z[4]) - 30,
   }
 end
 
 local function near(a, b) return math.abs(a - b) <= 2 end
 
-function torii.maximize()
+-- 지금 어느 칸에 붙어 있는지 (사용자가 옮기거나 크기를 바꿨으면 nil)
+local function zone_of(w)
+  local name = snapped[w.address]
+  if not name then return nil end
+  local t, n = zone_box(w.monitor, name), box(w)
+  if near(t.x, n.x) and near(t.y, n.y) and near(t.w, n.w) and near(t.h, n.h) then return name end
+end
+
+local function snap(w, name)
+  if not zone_of(w) then saved[w.address] = box(w) end
+  snapped[w.address] = name
+  place(w, zone_box(w.monitor, name))
+end
+
+local function unsnap(w)
+  local a = area(w.monitor)
+  place(w, saved[w.address] or {
+    x = a.x + math.floor(a.w * 0.2), y = a.y + math.floor(a.h * 0.2),
+    w = math.floor(a.w * 0.6), h = math.floor(a.h * 0.6),
+  })
+  snapped[w.address] = nil
+end
+
+local function current()
   local w = hl.get_active_window()
-  if not w or not w.monitor then return end
-  local target, now = full(w.monitor), box(w)
-  if near(now.x, target.x) and near(now.y, target.y) and near(now.w, target.w) and near(now.h, target.h) then
-    local mw, mh = w.monitor.width / w.monitor.scale, w.monitor.height / w.monitor.scale
-    place(w, maxed[w.address] or {
-      x = math.floor(w.monitor.x + mw * 0.2), y = math.floor(w.monitor.y + mh * 0.2),
-      w = math.floor(mw * 0.6), h = math.floor(mh * 0.6),
-    })
-    maxed[w.address] = nil
-  else
-    maxed[w.address] = now
-    place(w, target)
-  end
+  if w and w.monitor then return w end
+end
+
+function torii.maximize()
+  local w = current()
+  if not w then return end
+  if zone_of(w) == "max" then unsnap(w) else snap(w, "max") end
+end
+
+function torii.snap(name)
+  local w = current()
+  if w then snap(w, name) end
+end
+
+local function minimize(w)
+  minned[w.address] = box(w)
+  hl.dispatch(hl.dsp.window.move({ workspace = "special:minimized", follow = false, window = w }))
 end
 
 function torii.minimize()
-  local w = hl.get_active_window()
+  local w = current()
+  if w then minimize(w) end
+end
+
+-- Super+↓: 붙어 있으면 원래 크기로, 아니면 최소화
+function torii.down()
+  local w = current()
   if not w then return end
-  minned[w.address] = box(w)
-  hl.dispatch(hl.dsp.window.move({ workspace = "special:minimized", follow = false, window = w }))
+  if zone_of(w) then unsnap(w) else minimize(w) end
 end
 
 function torii.restore(address, workspace)
@@ -69,6 +116,58 @@ function torii.restore(address, workspace)
   hl.dispatch(hl.dsp.window.move({ workspace = workspace, window = w }))
   if minned[w.address] then place(w, minned[w.address]); minned[w.address] = nil end
   hl.dispatch(hl.dsp.focus({ window = w }))
+end
+
+-- Super+D: 바탕화면 보기 (한 번 더 누르면 방금 숨긴 창을 다시 표시)
+function torii.desktop()
+  local now = hl.get_active_workspace()
+  if not now then return end
+  local shown = {}
+  for _, w in ipairs(hl.get_windows()) do
+    if w.mapped and w.workspace and w.workspace.id == now.id then shown[#shown + 1] = w end
+  end
+  if #shown > 0 then
+    hidden = {}
+    for _, w in ipairs(shown) do hidden[#hidden + 1] = w.address; minimize(w) end
+  else
+    for _, address in ipairs(hidden) do
+      local w = find(address)
+      if w and w.workspace and w.workspace.name == "special:minimized" then torii.restore(address, now.id) end
+    end
+    hidden = {}
+  end
+end
+
+-- 제목줄을 끌다 놓았을 때 (PKGBUILD 에서 hyprbars 에 넣은 호출)
+function torii.drop()
+  local w, c = current(), hl.get_cursor_pos()
+  if not w or not c then return end
+  local a, mon = area(w.monitor), w.monitor
+  local left, right = c.x <= mon.x + 4, c.x >= mon.x + a.mw - 5
+  local top, bottom = c.y <= a.y + 4, c.y >= mon.y + a.mh - 5
+  local zone
+  if left or right then
+    local side = left and "left" or "right"
+    if c.y <= a.y + 100 then zone = "top" .. side
+    elseif c.y >= mon.y + a.mh - 100 then zone = "bottom" .. side
+    else zone = side end
+  elseif top then zone = "max"
+  elseif bottom then return
+  end
+
+  if zone then
+    -- 끌기 전에 붙어 있던 창은 처음 크기를 그대로 기억
+    if not snapped[w.address] then saved[w.address] = box(w) end
+    snapped[w.address] = zone
+    place(w, zone_box(mon, zone))
+  elseif snapped[w.address] and saved[w.address] then
+    -- 붙어 있던 창을 떼어 내면 원래 크기로
+    local t, n, o = zone_box(mon, snapped[w.address]), box(w), saved[w.address]
+    if near(t.w, n.w) and near(t.h, n.h) then
+      place(w, { x = math.floor(c.x - o.w / 2), y = n.y, w = o.w, h = o.h })
+    end
+    snapped[w.address] = nil
+  end
 end
 
 -- 플러그인이 로드되면 설정이 한 번 더 읽히면서 아래가 적용됨
@@ -123,3 +222,10 @@ hl.bind("SUPER + comma", hl.dsp.exec_cmd("torii-ctl settings"))
 
 -- Super+M: 최소화 (Dock에서 앱을 누르면 다시 나옴)
 hl.bind("SUPER + M", hl.dsp.exec_cmd("torii-ctl minimize"))
+
+-- 윈도우식 단축키
+hl.bind("SUPER + left", hl.dsp.exec_cmd([[hyprctl eval 'torii.snap("left")']]))
+hl.bind("SUPER + right", hl.dsp.exec_cmd([[hyprctl eval 'torii.snap("right")']]))
+hl.bind("SUPER + up", hl.dsp.exec_cmd([[hyprctl eval 'torii.snap("max")']]))
+hl.bind("SUPER + down", hl.dsp.exec_cmd("hyprctl eval 'torii.down()'"))
+hl.bind("SUPER + D", hl.dsp.exec_cmd("hyprctl eval 'torii.desktop()'"))

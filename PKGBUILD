@@ -16,6 +16,13 @@ sha256sums=('SKIP')
 optdepends=('firefox: web browser pinned to the dock'
             'fcitx5-configtool: input method settings')
 
+prepare() {
+  # 제목줄 끌기가 끝날 때 torii.drop() 을 부르게 함 (화면 가장자리에 창 붙이기)
+  local f="$srcdir/hyprland-plugins/hyprbars/barDeco.cpp"
+  grep -q 'torii.drop()' "$f" || sed -i '/Dragging ended on.*m_pWindow\.lock/i\        Config::Supplementary::executor()->spawn("hyprctl eval \x27torii.drop()\x27");' "$f"
+  grep -q 'torii.drop()' "$f"
+}
+
 build() {
   make -C "$srcdir/hyprland-plugins/hyprbars"
 }

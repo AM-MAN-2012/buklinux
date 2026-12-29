@@ -52,6 +52,11 @@ PanelWindow {
             Quickshell.execDetached(["hyprctl", "eval", `torii.restore("${h.address}", ${Hyprland.focusedWorkspace.id})`])
             return
         }
+        // 윈도우 작업표시줄처럼: 창이 하나이고 지금 쓰는 중이면 최소화
+        if (item.windows.length === 1 && item.windows[0].activated) {
+            Quickshell.execDetached(["torii-ctl", "minimize"])
+            return
+        }
         // 같은 앱의 창이 여러 개면 누를 때마다 다음 창으로
         const now = item.windows.findIndex(w => w.activated)
         item.windows[(now + 1) % item.windows.length].activate()
