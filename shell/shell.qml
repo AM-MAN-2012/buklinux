@@ -12,6 +12,7 @@ ShellRoot {
             Wallpaper { screen: perScreen.modelData }
             Bar { screen: perScreen.modelData }
             Dock { screen: perScreen.modelData }
+            Identify { screen: perScreen.modelData }
         }
     }
 

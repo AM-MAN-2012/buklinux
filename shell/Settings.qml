@@ -14,7 +14,7 @@ FloatingWindow {
     property int page: 0
     property var pictures: []
     property var info: []
-    readonly property var pages: ["화면", "Dock", "소리·밝기", "와이파이", "블루투스", "모니터", "정보"]
+    readonly property var pages: ["화면", "Dock", "소리·밝기", "와이파이", "블루투스", "디스플레이", "정보"]
     readonly property var accents: ["#a78bfa", "#60a5fa", "#34d399", "#fbbf24", "#fb7185", "#f472b6", "#e5e7eb"]
     readonly property var gradients: [
         ["#2b2350", "#b79af0"], ["#0f172a", "#38bdf8"], ["#3b0d2e", "#fb7185"],

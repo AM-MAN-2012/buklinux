@@ -1,78 +1,100 @@
-// 화면 배치: 두 번째 화면을 끌어서 놓기 + 화살표로 미세 조정
+// 윈도우처럼 번호 붙은 화면 상자: 눌러서 선택하고, 끌어서 정렬
 import QtQuick
 import "snap.js" as Snap
 
-Column {
-    id: arrange
-    spacing: 8
+Rectangle {
+    id: canvas
+    height: 270; radius: 10
+    color: Theme.raised; border.color: Theme.line; clip: true
 
-    readonly property var on: Display.monitors.filter(m => !m.disabled && (!m.mirrorOf || m.mirrorOf === "none"))
-    readonly property var inner: on.find(m => /^(eDP|LVDS|DSI)/.test(m.name)) || null
-    readonly property var outer: on.find(m => m !== inner) || null
-    visible: inner !== null && outer !== null && Display.mode === "extend"
+    readonly property var list: Display.ordered
+    readonly property var inner: list.find(m => Display.builtin(m.name) && !m.disabled) || null
+    readonly property var outer: list.find(m => !Display.builtin(m.name) && !m.disabled) || null
+    readonly property bool arrangeable: inner !== null && outer !== null && Display.mode === "extend"
 
-    // 회전·배율을 반영한 실제 차지하는 크기
+    // 회전·배율을 반영한 크기 (꺼진 화면은 지원 모드의 첫 해상도)
     function size(m) {
-        if (!m) return { w: 1, h: 1 }
-        const turned = (m.transform || 0) % 2 === 1
-        const w = Math.round((turned ? m.height : m.width) / (m.scale || 1))
-        const h = Math.round((turned ? m.width : m.height) / (m.scale || 1))
-        return { w: w, h: h }
+        if (!m) return { w: 1920, h: 1080 }
+        let w = m.width, h = m.height
+        if (m.disabled || !w) {
+            const p = /^(\d+)x(\d+)/.exec((m.availableModes || [])[0] || "")
+            w = p ? Number(p[1]) : 1920; h = p ? Number(p[2]) : 1080
+        }
+        if ((m.transform || 0) % 2 === 1) { const t = w; w = h; h = t }
+        const s = m.scale > 0 ? m.scale : 1
+        return { w: Math.round(w / s), h: Math.round(h / s) }
     }
-    readonly property var a: size(inner)
-    readonly property var b: size(outer)
-    readonly property int px: outer && inner ? outer.x - inner.x : 0
-    readonly property int py: outer && inner ? outer.y - inner.y : 0
-    readonly property real k: Math.min(width / (a.w + 2 * b.w), 240 / (a.h + 2 * b.h))
+    // 화면마다 그릴 위치: 켜진 화면은 실제 위치, 꺼지거나 복제 중인 화면은 오른쪽에 나란히
+    readonly property var rects: {
+        const out = []
+        let right = 0
+        for (const m of list) {
+            const s = size(m)
+            const placed = !m.disabled && (!m.mirrorOf || m.mirrorOf === "none")
+            const r = { m: m, x: placed ? m.x : NaN, y: placed ? m.y : 0, w: s.w, h: s.h }
+            if (placed) right = Math.max(right, r.x + r.w)
+            out.push(r)
+        }
+        for (const r of out) if (isNaN(r.x)) { r.x = right; right += r.w }
+        return out
+    }
+    readonly property var bounds: {
+        if (!rects.length) return { x: 0, y: 0, w: 1920, h: 1080 }
+        const x = Math.min(...rects.map(r => r.x)), y = Math.min(...rects.map(r => r.y))
+        return { x: x, y: y, w: Math.max(...rects.map(r => r.x + r.w)) - x, h: Math.max(...rects.map(r => r.y + r.h)) - y }
+    }
+    // 끌 자리를 남기도록 여유 있게 축소
+    readonly property real k: Math.min(width * 0.6 / bounds.w, height * 0.55 / bounds.h)
+    readonly property real ox: (width - bounds.w * k) / 2 - bounds.x * k
+    readonly property real oy: (height - bounds.h * k) / 2 - bounds.y * k
 
-    function move(x, y) {
-        const p = Snap.snap(a.w, a.h, b.w, b.h, x, y)
+    // 화면 m 을 (x, y) 에 놓았을 때
+    function drop(m, x, y) {
+        const a = size(inner), b = size(outer)
+        const isOuter = m.name === outer.name
+        if (!isOuter && m.name !== inner.name) return
+        // 노트북 화면을 끌면 상대 위치는 반대로
+        const rx = isOuter ? x - inner.x : outer.x - x
+        const ry = isOuter ? y - inner.y : outer.y - y
+        const p = Snap.snap(a.w, a.h, b.w, b.h, rx, ry)
         Display.place(p.x, p.y, p.side)
     }
-    // 화살표: 맞닿은 변을 따라 10px 씩 (다른 방향은 무시)
+    // 화살표: 두 번째 화면을 맞닿은 변을 따라 10px 씩
     function nudge(dx, dy) {
+        if (!arrangeable) return
+        const a = size(inner), b = size(outer)
+        const px = outer.x - inner.x, py = outer.y - inner.y
         const beside = px >= a.w || px + b.w <= 0
         const x = beside ? px : Math.max(100 - b.w, Math.min(a.w - 100, px + dx))
         const y = beside ? Math.max(100 - b.h, Math.min(a.h - 100, py + dy)) : py
-        const side = beside ? (px < 0 ? "left" : "right") : (py < 0 ? "up" : "down")
-        Display.place(x, y, side)
+        Display.place(x, y, beside ? (px < 0 ? "left" : "right") : (py < 0 ? "up" : "down"))
     }
 
-    Label { text: "화면 배치 (보라색 화면을 끌어 보세요)"; font.weight: Font.Bold }
-    Rectangle {
-        id: canvas
-        width: parent.width; height: 250; radius: 10; color: Theme.raised; clip: true
-        readonly property real ox: (width - arrange.a.w * arrange.k) / 2
-        readonly property real oy: (height - arrange.a.h * arrange.k) / 2
+    Repeater {
+        model: canvas.rects
         Rectangle {
-            x: canvas.ox; y: canvas.oy
-            width: arrange.a.w * arrange.k; height: arrange.a.h * arrange.k
-            radius: 6; color: Theme.line; border.color: Theme.text
-            Label { anchors.centerIn: parent; text: "노트북" }
-        }
-        Rectangle {
-            id: other
-            width: arrange.b.w * arrange.k; height: arrange.b.h * arrange.k
-            radius: 6; color: Theme.accent; border.color: Theme.text
-            Label { anchors.centerIn: parent; text: arrange.outer ? arrange.outer.name : ""; color: "#17122a" }
-            // 끌고 있지 않을 때는 실제 위치를 따라감
-            Binding { target: other; property: "x"; value: canvas.ox + arrange.px * arrange.k; when: !drag.drag.active }
-            Binding { target: other; property: "y"; value: canvas.oy + arrange.py * arrange.k; when: !drag.drag.active }
+            id: screenBox
+            required property var modelData
+            required property int index
+            readonly property bool picked: Display.selected === modelData.m.name
+            width: modelData.w * canvas.k - 2; height: modelData.h * canvas.k - 2
+            radius: 6
+            color: picked ? Theme.accent : Theme.line
+            opacity: modelData.m.disabled ? 0.6 : 1
+            Binding { target: screenBox; property: "x"; value: canvas.ox + screenBox.modelData.x * canvas.k; when: !area.drag.active }
+            Binding { target: screenBox; property: "y"; value: canvas.oy + screenBox.modelData.y * canvas.k; when: !area.drag.active }
+            Label { anchors.centerIn: parent; text: screenBox.index + 1; font.pixelSize: 26; color: screenBox.picked ? "#17122a" : Theme.text }
             MouseArea {
-                id: drag
+                id: area
                 anchors.fill: parent
-                drag.target: other
                 preventStealing: true
-                onReleased: arrange.move((other.x - canvas.ox) / arrange.k, (other.y - canvas.oy) / arrange.k)
+                drag.target: canvas.arrangeable && !screenBox.modelData.m.disabled ? screenBox : null
+                drag.threshold: 6
+                property bool moved: false
+                drag.onActiveChanged: if (drag.active) moved = true
+                onPressed: { moved = false; Display.selected = screenBox.modelData.m.name }
+                onReleased: if (moved) canvas.drop(screenBox.modelData.m, (screenBox.x - canvas.ox) / canvas.k, (screenBox.y - canvas.oy) / canvas.k)
             }
         }
-    }
-    Row {
-        spacing: 8
-        PillButton { text: "◀"; onClicked: arrange.nudge(-10, 0) }
-        PillButton { text: "▲"; onClicked: arrange.nudge(0, -10) }
-        PillButton { text: "▼"; onClicked: arrange.nudge(0, 10) }
-        PillButton { text: "▶"; onClicked: arrange.nudge(10, 0) }
-        Label { height: 28; color: Theme.textDim; text: "X " + arrange.px + " · Y " + arrange.py }
     }
 }

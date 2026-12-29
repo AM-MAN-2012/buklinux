@@ -3,7 +3,8 @@ torii = torii or {}
 
 local path = (os.getenv("HOME") or "") .. "/.config/torii-shell/display"
 local defaults = { mode = "extend", position = "right", scale_in = "1", scale_out = "1", clamshell = "on",
-  rot_in = "0", rot_out = "0", pos_x = "0", pos_y = "0", side = "right" }
+  rot_in = "0", rot_out = "0", pos_x = "0", pos_y = "0", side = "right",
+  res_in = "preferred", res_out = "preferred" }
 
 local function settings()
   local s = {}
@@ -11,7 +12,7 @@ local function settings()
   local f = io.open(path, "r")
   if f then
     for line in f:lines() do
-      local k, v = line:match("^([%w_]+)=([%w%.%-]+)$")
+      local k, v = line:match("^([%w_]+)=([%w%.%-@]+)$")
       if k and defaults[k] then s[k] = v end
     end
     f:close()
@@ -40,8 +41,8 @@ end
 
 local lid_closed = read("cat /proc/acpi/button/lid/*/state 2>/dev/null"):match("closed") ~= nil
 
-local function on(name, position, scale, rotation, mirror)
-  hl.monitor({ output = name, disabled = false, mode = "preferred", position = position,
+local function on(name, position, scale, rotation, mirror, res)
+  hl.monitor({ output = name, disabled = false, mode = res or "preferred", position = position,
     scale = tonumber(scale) or 1, transform = tonumber(rotation) or 0, mirror = mirror })
 end
 local function off(name) hl.monitor({ output = name, disabled = true }) end
@@ -51,11 +52,11 @@ local function apply()
   local inner, outer = connected()
   -- 노트북 화면만 있으면 반드시 켬 (외부 모니터를 뽑았을 때 검은 화면 방지)
   if #outer == 0 then
-    if inner then on(inner, "0x0", s.scale_in, s.rot_in) end
+    if inner then on(inner, "0x0", s.scale_in, s.rot_in, nil, s.res_in) end
     return
   end
   if not inner then
-    for _, name in ipairs(outer) do on(name, "auto", s.scale_out, s.rot_out) end
+    for i, name in ipairs(outer) do on(name, "auto", s.scale_out, s.rot_out, nil, i == 1 and s.res_out or nil) end
     return
   end
   local mode = s.mode
@@ -63,21 +64,21 @@ local function apply()
   local sides = { right = "auto-right", left = "auto-left", up = "auto-up", down = "auto-down" }
   -- 화면이 하나도 없는 순간이 없도록, 켜는 것을 먼저 함
   if mode == "second" then
-    for _, name in ipairs(outer) do on(name, "auto", s.scale_out, s.rot_out) end
+    for i, name in ipairs(outer) do on(name, "auto", s.scale_out, s.rot_out, nil, i == 1 and s.res_out or nil) end
     off(inner)
   elseif mode == "internal" then
-    on(inner, "0x0", s.scale_in, s.rot_in)
+    on(inner, "0x0", s.scale_in, s.rot_in, nil, s.res_in)
     for _, name in ipairs(outer) do off(name) end
   elseif mode == "mirror" then
-    on(inner, "0x0", s.scale_in, s.rot_in)
-    for _, name in ipairs(outer) do on(name, "auto", s.scale_out, s.rot_out, inner) end
+    on(inner, "0x0", s.scale_in, s.rot_in, nil, s.res_in)
+    for i, name in ipairs(outer) do on(name, "auto", s.scale_out, s.rot_out, inner, i == 1 and s.res_out or nil) end
   else
-    on(inner, "0x0", s.scale_in, s.rot_in)
+    on(inner, "0x0", s.scale_in, s.rot_in, nil, s.res_in)
     for i, name in ipairs(outer) do
       -- 직접 정한 위치는 첫 번째 외부 모니터에만 (겹치지 않게)
       local position = sides[s.position] or "auto-right"
       if s.position == "custom" and i == 1 then position = s.pos_x .. "x" .. s.pos_y end
-      on(name, position, s.scale_out, s.rot_out)
+      on(name, position, s.scale_out, s.rot_out, nil, i == 1 and s.res_out or nil)
     end
   end
 end
