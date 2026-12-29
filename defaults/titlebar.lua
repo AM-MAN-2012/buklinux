@@ -26,12 +26,21 @@ if hl.plugin.hyprbars then
 
   -- 떠 있는 창의 제목줄이 상단바 밑으로 들어가면 바로 아래로 내림
   local titlebar = 29 -- 제목줄 28 + 테두리 1
+  -- 끄는 중에 건드리면 떨리므로, 0.5초 동안 가만히 있는 창만 내림
+  local seen = {}
   hl.timer(function()
     for _, w in ipairs(hl.get_windows()) do
       local mon = w.monitor
       if mon and w.mapped and w.floating and not w.hidden and w.fullscreen == 0 then
         local top = math.ceil(mon.y + mon.reserved.top) + titlebar
-        if w.at.y < top then
+        local last = seen[w.address]
+        if not last or last.x ~= w.at.x or last.y ~= w.at.y then
+          last = { x = w.at.x, y = w.at.y, still = 0 }
+          seen[w.address] = last
+        else
+          last.still = last.still + 1
+        end
+        if w.at.y < top and last.still >= 5 then
           hl.dispatch(hl.dsp.window.move({ x = w.at.x, y = top, window = w }))
         end
       end
