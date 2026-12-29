@@ -20,6 +20,7 @@ Singleton {
     readonly property string wallpaper: conf.wallpaper
     readonly property string font: conf.font
     readonly property var pinned: conf.pinned
+    readonly property var hiddenApps: conf.hiddenApps
     readonly property int iconSize: conf.dockIconSize
     readonly property int barHeight: 30
     readonly property int radius: 14
@@ -56,6 +57,8 @@ Singleton {
             property bool showEmblem: true
             property real emblemSize: 0.24
             property list<string> pinned: ["foot", "thunar", "firefox"]
+            // 앱 화면에서 숨기는 항목 (개발·시험용 도구)
+            property list<string> hiddenApps: ["footclient", "foot-server", "qv4l2", "qvidcap", "avahi-discover", "bssh", "bvnc", "lstopo"]
         }
     }
 }
