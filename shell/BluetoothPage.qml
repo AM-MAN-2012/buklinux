@@ -5,7 +5,6 @@ import Quickshell.Bluetooth
 Column {
     id: page
     property bool active: false
-    property var pairing: null
     spacing: 10
 
     readonly property var adapter: Bluetooth.defaultAdapter
@@ -24,20 +23,10 @@ Column {
     }
     function choose(d) {
         if (d.connected) d.disconnect()
-        else if (d.paired) d.connect()
-        else { pairing = d; d.pair() }
+        else connector.start(d.address, d.name, d.paired)
     }
     Timer { id: power; interval: 500; onTriggered: page.adapter.enabled = true }
-    // 페어링이 끝나면 신뢰 목록에 넣고 바로 연결
-    Connections {
-        target: page.pairing
-        function onPairedChanged() {
-            if (!page.pairing || !page.pairing.paired) return
-            page.pairing.trusted = true
-            page.pairing.connect()
-            page.pairing = null
-        }
-    }
+    BtConnector { id: connector; width: 0; height: 0 }
 
     Item {
         width: parent.width; height: 28
@@ -57,6 +46,35 @@ Column {
     }
     Label { visible: page.scan; text: "장치를 페어링 모드로 두면 아래에 나타나요."; color: Theme.textDim }
 
+    Label {
+        visible: connector.status !== ""
+        width: parent.width; wrapMode: Text.Wrap
+        text: connector.status; color: Theme.accent
+    }
+    Row {
+        visible: connector.question !== ""
+        spacing: 8
+        Rectangle {
+            visible: connector.question === "input"
+            width: 160; height: 28; radius: 8; color: Theme.raised
+            TextInput {
+                id: pin
+                anchors { fill: parent; leftMargin: 10; rightMargin: 10 }
+                verticalAlignment: TextInput.AlignVCenter; color: Theme.text; clip: true
+                onAccepted: { connector.answer(text); text = "" }
+            }
+        }
+        PillButton {
+            primary: true
+            text: connector.question === "input" ? "확인" : "맞아요"
+            onClicked: { connector.answer(connector.question === "input" ? pin.text : "yes"); pin.text = "" }
+        }
+        PillButton {
+            visible: connector.question === "confirm"
+            text: "아니에요"; onClicked: { connector.answer("no") }
+        }
+    }
+
     Repeater {
         model: page.active && page.adapter && page.adapter.enabled ? page.devices : []
         Rectangle {
@@ -71,8 +89,7 @@ Column {
                 spacing: 8
                 Label {
                     height: 28; color: row.modelData.connected ? Theme.accent : Theme.textDim
-                    text: row.modelData.pairing ? "페어링 중…"
-                        : row.modelData.connected ? "✓ 연결됨" + (row.modelData.batteryAvailable ? " · " + Math.round(row.modelData.battery * 100) + "%" : "")
+                    text: row.modelData.connected ? "✓ 연결됨" + (row.modelData.batteryAvailable ? " · " + Math.round(row.modelData.battery * 100) + "%" : "")
                         : row.modelData.paired ? "눌러서 연결" : "눌러서 페어링"
                 }
                 PillButton { visible: row.modelData.paired; text: "잊기"; onClicked: row.modelData.forget() }
