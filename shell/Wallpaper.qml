@@ -19,13 +19,14 @@ PanelWindow {
     }
     Image {
         visible: Theme.wallpaper === ""
-        source: "icons/torii.svg"
-        height: parent.height * 0.42
-        width: height
-        sourceSize: Qt.size(width, height)
+        source: "icons/emblem.png"
+        width: parent.width * 0.24
+        height: width * 0.78
+        fillMode: Image.PreserveAspectFit
+        mipmap: true
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.verticalCenter: parent.verticalCenter
-        opacity: 0.16
+        opacity: 0.9
     }
     Image {
         anchors.fill: parent

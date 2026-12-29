@@ -23,7 +23,7 @@ PanelWindow {
         BarButton {
             active: Ui.panel === "menu"
             onClicked: Ui.toggle("menu")
-            Image { source: "icons/torii.svg"; width: 18; height: 18; sourceSize: Qt.size(36, 36) }
+            Image { source: "icons/emblem.png"; width: 22; height: 18; fillMode: Image.PreserveAspectFit; mipmap: true }
         }
         Label {
             height: 24

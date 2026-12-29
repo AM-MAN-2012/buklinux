@@ -79,7 +79,7 @@ PanelWindow {
                     scale: homeArea.containsMouse ? 1.15 : 1
                     transformOrigin: Item.Bottom
                     Behavior on scale { NumberAnimation { duration: 110; easing.type: Easing.OutCubic } }
-                    Image { anchors.centerIn: parent; width: parent.width * 0.64; height: width; sourceSize: Qt.size(96, 96); source: "icons/torii.svg" }
+                    Image { anchors.centerIn: parent; width: parent.width * 0.74; height: width * 0.78; fillMode: Image.PreserveAspectFit; mipmap: true; source: "icons/emblem.png" }
                 }
                 MouseArea { id: homeArea; anchors.fill: parent; hoverEnabled: true; onClicked: Ui.toggle("launcher") }
             }
