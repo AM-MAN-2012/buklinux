@@ -1,8 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=Notes
-Name[ko]=메모장
-Icon=accessories-text-editor
-Exec=torii-ctl notes %f
-MimeType=text/plain;text/markdown;
-Categories=Utility;TextEditor;

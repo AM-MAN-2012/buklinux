@@ -63,5 +63,5 @@ Column {
 
     Heading { text: "화면 미러링 (TV)" }
     Label { width: parent.width; wrapMode: Text.WordWrap; color: Theme.textDim; font.pixelSize: 11; text: "크롬캐스트·미라캐스트 TV에 화면을 보내요. 처음 누르면 설치 내용을 확인하는 터미널이 열려요. 연결이 안 되면 방화벽을 잠깐 꺼 보세요." }
-    PillButton { text: "화면 미러링"; primary: true; onClicked: Quickshell.execDetached(["torii-cast"]) }
+    PillButton { text: "화면 미러링"; primary: true; onClicked: Quickshell.execDetached(["buk-cast"]) }
 }

@@ -1,0 +1,165 @@
+#!/usr/bin/python3
+"""압축 유틸리티: buk-archive extract 파일… | compress 파일…"""
+import os, shutil, subprocess, sys, tempfile, zipfile
+
+TAR = (".tar", ".tar.gz", ".tgz", ".tar.bz2", ".tbz2", ".tar.xz", ".txz", ".tar.zst", ".gz")
+EXTS = TAR + (".zip", ".7z", ".rar")
+
+
+def free_name(path):
+    """이미 있으면 덮어쓰지 않고 '이름 2' 처럼 만듦"""
+    if not os.path.lexists(path):
+        return path
+    stem, ext = (path, "") if os.path.isdir(path) else os.path.splitext(path)
+    n = 2
+    while os.path.lexists(f"{stem} {n}{ext}"):
+        n += 1
+    return f"{stem} {n}{ext}"
+
+
+def stem(name):
+    for ext in sorted(EXTS, key=len, reverse=True):
+        if name.lower().endswith(ext) and len(name) > len(ext):
+            return name[: -len(ext)]
+    return name + " 압축 해제"
+
+
+def decode(info):
+    """윈도우에서 만든 zip 의 한글 이름(CP949) 살리기"""
+    if info.flag_bits & 0x800:
+        return info.filename
+    raw = info.filename.encode("cp437")
+    for enc in ("utf-8", "cp949"):
+        try:
+            return raw.decode(enc)
+        except UnicodeDecodeError:
+            pass
+    return info.filename
+
+
+def unzip(src, dest):
+    """암호가 없는 zip. 처리할 수 없으면 False"""
+    try:
+        with zipfile.ZipFile(src) as z:
+            infos = z.infolist()
+            if any(i.flag_bits & 1 or i.compress_type not in (0, 8, 12, 14) for i in infos):
+                return False
+            for info in infos:
+                name = decode(info).replace("\\", "/")
+                parts = [p for p in name.split("/") if p not in ("", ".")]
+                if not parts or ".." in parts:  # 폴더 밖으로 나가는 이름은 버림
+                    continue
+                target = os.path.join(dest, *parts)
+                if name.endswith("/"):
+                    os.makedirs(target, exist_ok=True)
+                    continue
+                os.makedirs(os.path.dirname(target), exist_ok=True)
+                with z.open(info) as a, open(target, "wb") as b:
+                    shutil.copyfileobj(a, b)
+                if (info.external_attr >> 16) & 0o111:
+                    os.chmod(target, 0o755)
+        return True
+    except (zipfile.BadZipFile, UnicodeDecodeError):
+        return False
+
+
+def ask_password(name):
+    r = subprocess.run(["zenity", "--password", f"--title={name} 암호"], capture_output=True, text=True)
+    return r.stdout.rstrip("\n") if r.returncode == 0 else None
+
+
+def seven(src, dest):
+    password = ""
+    for _ in range(4):
+        # 암호는 명령줄에 남지 않게 표준 입력으로 전달
+        r = subprocess.run(["7z", "x", "-y", "-bd", f"-o{dest}", "--", src],
+                           input=password + "\n", capture_output=True, text=True, errors="replace")
+        if r.returncode == 0:
+            return
+        if "password" not in (r.stdout + r.stderr).lower():
+            raise RuntimeError("파일이 손상되었거나 지원하지 않는 형식이에요.")
+        password = ask_password(os.path.basename(src))
+        if password is None:
+            raise KeyboardInterrupt
+        shutil.rmtree(dest)
+        os.mkdir(dest)
+    raise RuntimeError("암호가 맞지 않아요.")
+
+
+def extract(src):
+    src = os.path.abspath(src)
+    parent = os.path.dirname(src)
+    low = src.lower()
+    with tempfile.TemporaryDirectory(dir=parent, prefix=".buk-") as tmp:
+        dest = os.path.join(tmp, "out")
+        os.mkdir(dest)
+        if low.endswith(TAR):
+            r = subprocess.run(["bsdtar", "-xf", src, "-C", dest], capture_output=True, text=True, errors="replace")
+            if r.returncode:
+                raise RuntimeError(r.stderr.strip()[-300:])
+        elif not (low.endswith(".zip") and unzip(src, dest)):
+            seven(src, dest)
+        items = os.listdir(dest)
+        # macOS 처럼: 하나뿐이면 그대로, 여러 개면 압축 파일 이름의 폴더에
+        if len(items) == 1:
+            out = free_name(os.path.join(parent, items[0]))
+            os.rename(os.path.join(dest, items[0]), out)
+        else:
+            out = free_name(os.path.join(parent, stem(os.path.basename(src))))
+            os.rename(dest, out)
+    return out
+
+
+def compress(paths):
+    paths = [os.path.abspath(p) for p in paths]
+    parent = os.path.dirname(paths[0])
+    name = os.path.basename(paths[0]) if len(paths) == 1 else "압축 파일"
+    out = free_name(os.path.join(parent, name + ".zip"))
+    with zipfile.ZipFile(out, "x", zipfile.ZIP_DEFLATED, strict_timestamps=False) as z:
+        for path in paths:
+            base = os.path.dirname(path)
+            z.write(path, os.path.relpath(path, base))
+            if os.path.isdir(path) and not os.path.islink(path):
+                for root, dirs, files in os.walk(path):
+                    for item in sorted(dirs) + sorted(files):
+                        full = os.path.join(root, item)
+                        if os.path.exists(full) and full != out:
+                            z.write(full, os.path.relpath(full, base))
+    return out
+
+
+def main():
+    action, paths = sys.argv[1] if len(sys.argv) > 1 else "", sys.argv[2:]
+    if action not in ("extract", "compress"):
+        sys.exit(__doc__)
+    if not paths:  # 앱 목록에서 열었을 때
+        r = subprocess.run(["zenity", "--file-selection", "--multiple", "--separator=\n", "--title=압축 풀 파일 선택",
+                            "--file-filter=압축 파일 | " + " ".join("*" + e for e in EXTS)], capture_output=True, text=True)
+        paths = [p for p in r.stdout.split("\n") if p]
+        if not paths:
+            return
+    bar = None
+    try:
+        bar = subprocess.Popen(["zenity", "--progress", "--pulsate", "--no-cancel", "--auto-close", "--title=압축 유틸리티",
+                                "--text=" + ("압축 푸는 중…" if action == "extract" else "압축하는 중…")], stdin=subprocess.PIPE)
+    except OSError:
+        pass
+    error = None
+    try:
+        if action == "compress":
+            print(compress(paths))
+        else:
+            for p in paths:
+                print(extract(p))
+    except KeyboardInterrupt:
+        pass
+    except Exception as e:
+        error = str(e)
+    if bar:
+        bar.kill()
+    if error:
+        subprocess.run(["zenity", "--error", "--no-markup", "--title=압축 유틸리티", "--text=" + error])
+        sys.exit(1)
+
+
+main()

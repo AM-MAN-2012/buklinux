@@ -16,7 +16,7 @@ FloatingWindow {
     property real zoom: 1
     property real ratio: 1.414      // 높이 ÷ 너비
     property string message: ""
-    readonly property string cache: Quickshell.env("XDG_RUNTIME_DIR") + "/torii-pdf"
+    readonly property string cache: Quickshell.env("XDG_RUNTIME_DIR") + "/buk-pdf"
     readonly property int pageWidth: Math.round(Math.max(200, Math.min(width - 40, 900)) * zoom)
 
     function open(where) {

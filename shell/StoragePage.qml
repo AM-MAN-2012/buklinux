@@ -18,7 +18,7 @@ Column {
     }
     Process {
         id: scan
-        command: ["torii-system", "storage"]
+        command: ["buk-system", "storage"]
         stdout: StdioCollector { onStreamFinished: { try { page.info = JSON.parse(text) } catch (e) {} } }
     }
     Process { id: clean; onExited: scan.running = true }
@@ -26,7 +26,7 @@ Column {
         if (asking !== key) { asking = key; return }
         asking = ""
         if (clean.running) return
-        clean.command = key === "packages" ? ["pkexec", "pacman", "-Sc", "--noconfirm"] : ["torii-system", "clean", key]
+        clean.command = key === "packages" ? ["pkexec", "pacman", "-Sc", "--noconfirm"] : ["buk-system", "clean", key]
         clean.running = true
     }
 
@@ -63,5 +63,5 @@ Column {
             }
         }
     }
-    PillButton { text: "디스크 유틸리티 열기"; onClicked: Quickshell.execDetached(["torii-ctl", "disks"]) }
+    PillButton { text: "디스크 유틸리티 열기"; onClicked: Quickshell.execDetached(["buk-ctl", "disks"]) }
 }

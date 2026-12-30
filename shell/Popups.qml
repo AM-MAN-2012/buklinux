@@ -13,7 +13,7 @@ PanelWindow {
     visible: Notify.popups.length > 0 && Ui.panel !== "notify"
     color: "transparent"
     WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.namespace: "torii-panel"
+    WlrLayershell.namespace: "buk-panel"
 
     Column {
         id: list

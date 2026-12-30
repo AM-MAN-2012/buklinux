@@ -26,7 +26,7 @@ Column {
         if (!ssid.text) { hiddenNote = "네트워크 이름을 입력해 주세요."; return }
         if (secret.text && secret.text.length < 8) { hiddenNote = "비밀번호는 8자 이상이어야 해요."; return }
         hiddenNote = "연결 중…"
-        join.command = ["torii-system", "wifi-hidden", ssid.text]
+        join.command = ["buk-system", "wifi-hidden", ssid.text]
         join.stdinEnabled = true
         join.running = true
     }

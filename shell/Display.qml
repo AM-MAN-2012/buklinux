@@ -63,14 +63,14 @@ Singleton {
     }
     function spec(list) { return list.map(r => `${r.name}=${Math.round(r.x)}x${Math.round(r.y)}`).join(",") }
     function send(code) {
-        Quickshell.execDetached(["torii-wm", "eval", code])
+        Quickshell.execDetached(["buk-wm", "eval", code])
         later.restart()
     }
     function set(key, value, positions) {
         const dot = key.indexOf(".")
         if (dot < 0) {
             root[key] = value
-            send(`torii.display("${key}", "${value}")`)
+            send(`buk.display("${key}", "${value}")`)
             return
         }
         const kind = key.slice(0, dot), name = key.slice(dot + 1)
@@ -84,9 +84,9 @@ Singleton {
             if (now.length > 1 && r && (r.w !== s.w || r.h !== s.h)) next = Snap.resize(now, name, s.w, s.h)
         }
         saved = Object.assign({}, saved, { [key]: value })
-        send(`torii.display("${key}", "${value}", "${next ? spec(next) : ""}")`)
+        send(`buk.display("${key}", "${value}", "${next ? spec(next) : ""}")`)
     }
-    function place(list) { send(`torii.layout("${spec(list)}")`) }
+    function place(list) { send(`buk.layout("${spec(list)}")`) }
     // 해상도·주사율은 윈도우처럼 확인을 받고, 누르지 않으면 자동으로 되돌림
     function tryMode(key, value) {
         if (pending && pending !== key) revert()
@@ -114,7 +114,7 @@ Singleton {
 
     Process {
         id: detail
-        command: ["torii-wm", "monitors", "all", "-j"]
+        command: ["buk-wm", "monitors", "all", "-j"]
         stdout: StdioCollector {
             onStreamFinished: { try { root.monitors = JSON.parse(text) } catch (e) { root.monitors = [] }
                 // 아직 고른 화면이 없으면 1번 선택
@@ -125,7 +125,7 @@ Singleton {
     Process {
         id: state
         command: ["sh", "-c",
-            "cat \"$HOME/.config/torii-shell/display\" 2>/dev/null; " +
+            "cat \"$HOME/.config/buklinux/display\" 2>/dev/null; " +
             "for f in /sys/class/drm/card*-*/status; do [ \"$(cat $f)\" = connected ] || continue; d=${f%/status}; n=${d##*/}; echo \"output=${n#*-}\"; done 2>/dev/null"]
         stdout: StdioCollector {
             onStreamFinished: {

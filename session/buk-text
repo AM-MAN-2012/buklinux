@@ -1,0 +1,65 @@
+#!/usr/bin/python3
+"""메모장의 뒷일: read PATH | write PATH ENCODING NEWLINE (내용은 표준 입력)"""
+import json, os, sys, tempfile
+
+LIMIT = 2 * 1024 * 1024
+
+
+def load(path):
+    try:
+        if not os.path.exists(path):
+            return {"path": path, "text": "", "encoding": "utf-8", "newline": "lf"}
+        if not os.path.isfile(path):
+            return {"error": "파일이 아니에요."}
+        if os.path.getsize(path) > LIMIT:
+            return {"error": "2MB 보다 큰 파일은 열 수 없어요."}
+        with open(path, "rb") as f:
+            raw = f.read()
+    except OSError as e:
+        return {"error": "열 수 없어요: " + (e.strerror or str(e))}
+    if b"\0" in raw:
+        return {"error": "글자 파일이 아니에요."}
+    for encoding in ("utf-8-sig" if raw.startswith(b"\xef\xbb\xbf") else "utf-8", "cp949"):
+        try:
+            text = raw.decode(encoding)
+        except UnicodeDecodeError:
+            continue
+        newline = "crlf" if "\r\n" in text else "lf"
+        return {"path": path, "text": text.replace("\r\n", "\n"), "encoding": encoding, "newline": newline}
+    return {"error": "알 수 없는 글자 형식이에요."}
+
+
+def save(path, encoding, newline):
+    text = sys.stdin.buffer.read().decode("utf-8")
+    if newline == "crlf":
+        text = text.replace("\n", "\r\n")
+    try:
+        data = text.encode(encoding)
+    except UnicodeEncodeError:  # cp949 에 없는 글자를 새로 넣은 경우
+        data = text.encode("utf-8")
+    real = os.path.realpath(path)
+    mode = os.stat(real).st_mode & 0o7777 if os.path.exists(real) else None
+    if mode is None:
+        mask = os.umask(0)
+        os.umask(mask)
+        mode = 0o666 & ~mask
+    fd, temp = tempfile.mkstemp(dir=os.path.dirname(real), prefix=".buk-save-")
+    try:
+        with os.fdopen(fd, "wb") as f:
+            f.write(data)
+        os.chmod(temp, mode)
+        os.replace(temp, real)  # 다 쓴 다음에 바꿔치기해서 중간에 끊겨도 원본이 남음
+    finally:
+        if os.path.exists(temp):
+            os.remove(temp)
+
+
+if len(sys.argv) == 3 and sys.argv[1] == "read":
+    print(json.dumps(load(os.path.abspath(sys.argv[2]))))
+elif len(sys.argv) == 5 and sys.argv[1] == "write":
+    try:
+        save(os.path.abspath(sys.argv[2]), sys.argv[3], sys.argv[4])
+    except (OSError, UnicodeError) as e:
+        sys.exit("저장하지 못했어요: " + (getattr(e, "strerror", None) or str(e)))
+else:
+    sys.exit(__doc__)

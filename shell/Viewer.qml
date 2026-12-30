@@ -37,7 +37,7 @@ FloatingWindow {
         flick.contentX = 0; flick.contentY = 0
         const dir = where.replace(/\/[^\/]*$/, "") || "/"
         list.running = false
-        list.command = ["torii-fs", "list", dir, "0"]
+        list.command = ["buk-fs", "list", dir, "0"]
         Qt.callLater(() => list.running = true)
         if (video) player.play()
     }

@@ -1,0 +1,6 @@
+[Desktop Entry]
+Name=Buk Shell
+Comment=Buk desktop
+Exec=buk-session
+Type=Application
+DesktopNames=Hyprland

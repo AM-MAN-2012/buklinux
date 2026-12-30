@@ -1,6 +1,6 @@
--- 설정의 고급 항목. ~/.config/torii-shell/options 에 저장하고, 저장한 것만 적용합니다.
-torii = torii or {}
-local file = (os.getenv("XDG_CONFIG_HOME") or (os.getenv("HOME") .. "/.config")) .. "/torii-shell/options"
+-- 설정의 고급 항목. ~/.config/buklinux/options 에 저장하고, 저장한 것만 적용합니다.
+buk = buk or {}
+local file = (os.getenv("XDG_CONFIG_HOME") or (os.getenv("HOME") .. "/.config")) .. "/buklinux/options"
 
 local function bool(v) if v == "true" then return true elseif v == "false" then return false end end
 local function num(min, max, whole)
@@ -75,7 +75,7 @@ end
 -- 화면 끄기·절전·잠금은 hypridle 에 맡김
 local function idle(s)
   local off, sleep, lock = tonumber(s.screen_off) or 0, tonumber(s.sleep) or 0, s.lock == "true"
-  local locker = "pidof hyprlock || hyprlock -c /usr/share/torii-shell/defaults/hyprlock.conf"
+  local locker = "pidof hyprlock || hyprlock -c /usr/share/buklinux/defaults/hyprlock.conf"
   local out = { "general {", "  lock_cmd = " .. locker }
   if lock then out[#out + 1] = "  before_sleep_cmd = loginctl lock-session" end
   out[#out + 1] = "  after_sleep_cmd = hyprctl dispatch 'hl.dsp.dpms({ action = \"on\" })'"
@@ -107,7 +107,7 @@ local function apply_config(s)
   end
 end
 
-function torii.option(key, value)
+function buk.option(key, value)
   local spec = specs[key]
   if not spec or spec[1](tostring(value)) == nil then return end
   local s = load()
@@ -120,16 +120,16 @@ function torii.option(key, value)
 end
 
 -- 절전일 때 효과를 끄고, 벗어나면 설정에서 고른 값으로 되돌림
-function torii.saver(on)
+function buk.saver(on)
   local s = load()
   for _, key in ipairs({ "animations", "blur", "shadow" }) do
     set_path(specs[key][2], not on and s[key] ~= "false")
   end
 end
 
-function torii.zoom(step)
+function buk.zoom(step)
   local now = tonumber(load().zoom) or 1
-  torii.option("zoom", string.format("%.2f", math.max(1, math.min(5, step == 0 and 1 or now + step))))
+  buk.option("zoom", string.format("%.2f", math.max(1, math.min(5, step == 0 and 1 or now + step))))
 end
 
 apply_config(load())
@@ -139,10 +139,10 @@ hl.on("hyprland.start", function()
   if s.night == "true" then night(s) end
   cursor(s)
   idle(s)
-  hl.exec_cmd("torii-system autostart")
+  hl.exec_cmd("buk-system autostart")
 end)
 
 hl.bind("SUPER + L", hl.dsp.exec_cmd("loginctl lock-session"))
-hl.bind("SUPER + equal", function() torii.zoom(0.5) end)
-hl.bind("SUPER + minus", function() torii.zoom(-0.5) end)
-hl.bind("SUPER + 0", function() torii.zoom(0) end)
+hl.bind("SUPER + equal", function() buk.zoom(0.5) end)
+hl.bind("SUPER + minus", function() buk.zoom(-0.5) end)
+hl.bind("SUPER + 0", function() buk.zoom(0) end)

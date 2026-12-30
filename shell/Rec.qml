@@ -15,7 +15,7 @@ Singleton {
     function start(mode) {
         if (proc.running) return
         file = ""; seconds = 0; stopping = false
-        proc.command = ["sh", "-c", "sleep 0.3; exec torii-record \"$@\"", "sh", mode].concat(audio ? ["audio"] : [])
+        proc.command = ["sh", "-c", "sleep 0.3; exec buk-record \"$@\"", "sh", mode].concat(audio ? ["audio"] : [])
         proc.running = true
     }
     function stop() { if (proc.running) { stopping = true; proc.signal(2) } }
@@ -28,7 +28,7 @@ Singleton {
             if (code === 3) return   // 영역 고르기를 취소함
             const ok = root.stopping || code === 0
             Quickshell.execDetached(["notify-send", "-a", "화면 녹화", "-i", "media-record",
-                ok ? "녹화를 저장했어요" : "녹화하지 못했어요", ok ? root.file.split("/").pop() : "터미널에서 torii-record screen 을 실행해 원인을 확인해 주세요."])
+                ok ? "녹화를 저장했어요" : "녹화하지 못했어요", ok ? root.file.split("/").pop() : "터미널에서 buk-record screen 을 실행해 원인을 확인해 주세요."])
         }
     }
 }

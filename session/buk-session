@@ -1,0 +1,45 @@
+#!/bin/sh
+# buklinux 로그인 세션을 시작합니다.
+set -eu
+share=/usr/share/buklinux
+conf="${XDG_CONFIG_HOME:-$HOME/.config}"
+
+# 예전 이름(torii-shell)의 내 설정을 한 번 옮김. 원래 폴더는 백업으로 남김
+old="$conf/to""rii-shell"
+if [ -d "$old" ] && [ ! -e "$conf/buklinux" ]; then
+  cp -a "$old" "$conf/buklinux"
+  for f in hyprland.lua wayfire.user.ini autostart; do
+    [ ! -f "$conf/buklinux/$f" ] || sed -i 's#to''rii-shell#buklinux#g; s#to''rii\([-.]\)#buk\1#g; s#^to''rii = to''rii or#buk = buk or#' "$conf/buklinux/$f"
+  done
+  [ ! -f "$conf/buklinux/config.json" ] || sed -i 's#"to''rii-#"buk-#g; s#"to''rii"#"buk"#g' "$conf/buklinux/config.json"
+  rm -f "$conf/buklinux/wayfire.ini"
+  for f in "$conf/mimeapps.list" "$conf/Thunar/uca.xml"; do
+    [ ! -f "$f" ] || sed -i 's#to''rii-\([a-z-]*\)#buk-\1#g' "$f"
+  done
+fi
+data="${XDG_DATA_HOME:-$HOME/.local/share}"
+if [ -d "$data/to""rii-shell" ] && [ ! -e "$data/buklinux" ]; then mv "$data/to""rii-shell" "$data/buklinux"; fi
+
+mkdir -p "$conf/buklinux" "$conf/fcitx5"
+# 이미 있는 설정은 덮어쓰지 않음
+for f in config.json hyprland.lua; do
+  [ -e "$conf/buklinux/$f" ] || install -m644 "$share/defaults/$f" "$conf/buklinux/$f"
+done
+[ -e "$conf/fcitx5/profile" ] || install -m644 "$share/defaults/fcitx5/profile" "$conf/fcitx5/profile"
+# 예전 버전에서 만든 설정에도 창 버튼 연결
+grep -q 'titlebar.lua' "$conf/buklinux/hyprland.lua" ||
+  printf '\ndofile("%s/defaults/titlebar.lua")\n' "$share" >> "$conf/buklinux/hyprland.lua"
+
+# 파일 관리자의 압축 메뉴 (실패해도 로그인은 계속)
+buk-files-setup || true
+
+export XMODIFIERS=@im=fcitx QT_IM_MODULE=fcitx
+export QT_QPA_PLATFORM="wayland;xcb" QS_ICON_THEME="${QS_ICON_THEME:-Papirus}"
+# 창 관리자는 buk-ctl wm 으로 고름 (시험하는 동안 기본은 Hyprland)
+if [ "$(cat "$conf/buklinux/wm" 2>/dev/null)" = wayfire ]; then
+  export XDG_CURRENT_DESKTOP=wlroots XDG_SESSION_DESKTOP=buk
+  buk-wm config
+  exec wayfire -c "$conf/buklinux/wayfire.ini"
+fi
+export XDG_CURRENT_DESKTOP=Hyprland
+exec start-hyprland -- --config "$conf/buklinux/hyprland.lua"

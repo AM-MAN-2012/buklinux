@@ -1,10 +1,10 @@
 -- 모니터: PC 화면만 / 복제 / 확장 / 두 번째 화면만, 클램쉘 모드
-torii = torii or {}
+buk = buk or {}
 
 -- 전체 화면 영상(유튜브 등)에서 모니터가 자동으로 HDR 로 바뀌지 않게
 hl.config({ render = { cm_auto_hdr = 0 } })
 
-local path = (os.getenv("HOME") or "") .. "/.config/torii-shell/display"
+local path = (os.getenv("HOME") or "") .. "/.config/buklinux/display"
 local defaults = { mode = "extend", position = "right", scale_in = "1", scale_out = "1", clamshell = "on",
   rot_in = "0", rot_out = "0", pos_x = "0", pos_y = "0", side = "right",
   res_in = "preferred", res_out = "preferred" }
@@ -126,7 +126,7 @@ local function positions(s, spec)
   end
 end
 
-function torii.display(key, value, spec)
+function buk.display(key, value, spec)
   if not (defaults[key] or key:match("^res%.[%w%-]+$") or key:match("^scale%.[%w%-]+$") or key:match("^rot%.[%w%-]+$")) then return end
   local s = settings()
   s[key] = tostring(value)
@@ -140,7 +140,7 @@ function torii.display(key, value, spec)
 end
 
 -- 화면 배치에서 끌어 놓은 위치
-function torii.layout(spec)
+function buk.layout(spec)
   local s = settings()
   positions(s, spec)
   save(s)
@@ -164,4 +164,4 @@ end, { locked = true })
 hl.bind("switch:off:Lid Switch", function() lid_closed = false; apply() end, { locked = true })
 
 -- Super+P: 화면 전환 메뉴
-hl.bind("SUPER + P", hl.dsp.exec_cmd("torii-ctl project"))
+hl.bind("SUPER + P", hl.dsp.exec_cmd("buk-ctl project"))

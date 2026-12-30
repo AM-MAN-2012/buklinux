@@ -13,7 +13,7 @@ Column {
 
     Process {
         id: read
-        command: ["sh", "-c", "grep -q '^ENABLED=yes' /etc/ufw/ufw.conf 2>/dev/null && systemctl is-enabled -q ufw && echo on || echo off; cat /var/lib/torii/firewall-ssh 2>/dev/null"]
+        command: ["sh", "-c", "grep -q '^ENABLED=yes' /etc/ufw/ufw.conf 2>/dev/null && systemctl is-enabled -q ufw && echo on || echo off; cat /var/lib/buklinux/firewall-ssh 2>/dev/null"]
         stdout: StdioCollector {
             onStreamFinished: { const l = text.split("\n"); page.on = l[0] === "on"; page.ssh = l[1] === "on" }
         }
@@ -28,7 +28,7 @@ Column {
             read.running = true
         }
     }
-    function run(args) { if (act.running) return; page.message = ""; act.command = ["pkexec", "/usr/bin/torii-admin"].concat(args); act.running = true }
+    function run(args) { if (act.running) return; page.message = ""; act.command = ["pkexec", "/usr/bin/buk-admin"].concat(args); act.running = true }
 
     Heading { text: "방화벽" }
     Toggle {

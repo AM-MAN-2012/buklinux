@@ -1,6 +1,6 @@
 #!/bin/sh
 # greetd 가 greeter 계정으로 실행. 그림 로그인 화면이 실패하면 글자 로그인으로 넘어감
-export XDG_CACHE_HOME="$(mktemp -d /tmp/torii-greeter.XXXXXX)"
+export XDG_CACHE_HOME="$(mktemp -d /tmp/buk-greeter.XXXXXX)"
 export QT_QPA_PLATFORM=wayland
-cage -s -m last -- qs -p /usr/share/torii-shell/defaults/greeter/shell.qml && exit 0
-exec agreety --cmd torii-session
+cage -s -m last -- qs -p /usr/share/buklinux/defaults/greeter/shell.qml && exit 0
+exec agreety --cmd buk-session

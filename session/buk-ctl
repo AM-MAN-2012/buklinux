@@ -1,0 +1,31 @@
+#!/bin/sh
+# buk-ctl start | restart | launcher | menu | control | minimize
+shell=/usr/share/buklinux/shell
+case "${1:-}" in
+  start)   exec qs -p "$shell" ;;
+  restart) qs -p "$shell" kill 2>/dev/null; exec qs -p "$shell" -d ;;
+  launcher|menu|control|project|capture|notify|clip|snap|emoji) exec qs -p "$shell" ipc call ui toggle "$1" ;;
+  settings) exec qs -p "$shell" ipc call ui settings ;;
+  disks) exec qs -p "$shell" ipc call ui disks ;;
+  files|notes|view|pdf)
+    path=${2:-}
+    case "$path" in file://*) path=$(python3 -c 'import sys,urllib.parse; print(urllib.parse.unquote(sys.argv[1][7:]))' "$path") ;; esac
+    [ -z "$path" ] || path=$(realpath -- "$path")
+    exec qs -p "$shell" ipc call ui "$1" "$path" ;;
+  settings-storage) exec qs -p "$shell" ipc call ui storage ;;
+  dictate) exec qs -p "$shell" ipc call ui dictate ;;
+  calc) exec qs -p "$shell" ipc call ui calc ;;
+  calendar) exec qs -p "$shell" ipc call ui calendar ;;
+  camera) exec qs -p "$shell" ipc call ui camera ;;
+  activity) exec qs -p "$shell" ipc call ui activity ;;
+  minimize) exec buk-wm minimize ;;
+  wm)
+    # 다음 로그인부터 쓸 창 관리자
+    case "${2:-}" in
+      wayfire|hyprland) mkdir -p "${XDG_CONFIG_HOME:-$HOME/.config}/buklinux"
+        echo "$2" > "${XDG_CONFIG_HOME:-$HOME/.config}/buklinux/wm"
+        echo "다음 로그인부터 $2 를 씁니다. 로그아웃하세요." ;;
+      *) echo "사용법: buk-ctl wm wayfire|hyprland" >&2; exit 2 ;;
+    esac ;;
+  *) echo "사용법: buk-ctl start|restart|launcher|menu|control|capture|notify|clip|snap|pdf|disks|activity|camera|dictate|files|notes|view|settings|emoji|calc|calendar|minimize" >&2; exit 2 ;;
+esac

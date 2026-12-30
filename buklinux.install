@@ -1,0 +1,19 @@
+# 예전 이름 torii-shell 에서 넘어올 때 시스템 설정을 옮김
+post_install() {
+  # 로그인 화면이 사라진 옛 경로를 가리키지 않게
+  if [ -f etc/greetd/config.toml ]; then
+    sed -i 's#/usr/share/torii-shell#/usr/share/buklinux#g; s#torii-session#buk-session#g' etc/greetd/config.toml
+  fi
+  if [ -f etc/greetd/config.toml.before-torii ] && [ ! -e etc/greetd/config.toml.before-buk ]; then
+    cp etc/greetd/config.toml.before-torii etc/greetd/config.toml.before-buk
+  fi
+  if [ -d var/lib/torii ] && [ ! -e var/lib/buklinux ]; then mv var/lib/torii var/lib/buklinux; fi
+  for f in etc/pam.d/*; do
+    [ -f "$f" ] && grep -q 'pam_fprintd.so  # torii-shell' "$f" && sed -i 's/# torii-shell$/# buklinux/' "$f"
+  done
+  return 0
+}
+
+post_upgrade() {
+  post_install
+}

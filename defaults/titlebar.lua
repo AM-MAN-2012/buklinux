@@ -1,5 +1,5 @@
 -- 창 제목줄과 macOS식 버튼 (공식 hyprbars 플러그인)
-pcall(function() hl.plugin.load("/usr/lib/torii-shell/hyprbars.so") end)
+pcall(function() hl.plugin.load("/usr/lib/buklinux/hyprbars.so") end)
 
 -- 창 가장자리·모서리를 마우스로 끌어 크기 조절 (Super+오른쪽 드래그도 됨)
 hl.config({ general = { resize_on_border = true, extend_border_grab_area = 15, hover_icon_on_border = true } })
@@ -9,7 +9,7 @@ hl.config({ cursor = { no_warps = true } })
 
 -- 윈도우식 창 관리: 최대화·반쪽·4분의 1 붙이기와 최소화
 -- 원래 위치와 크기를 직접 기억했다가 되돌림 (Hyprland 의 전체화면 모드는 쓰지 않음)
-torii = torii or {}
+buk = buk or {}
 local saved, snapped, minned, hidden = {}, {}, {}, {}
 
 local function find(address)
@@ -86,25 +86,25 @@ local function current()
   if w and w.monitor then return w end
 end
 
-function torii.maximize()
+function buk.maximize()
   local w = current()
   if not w then return end
   if zone_of(w) == "max" then unsnap(w) else snap(w, "max") end
 end
 
-function torii.snap(name)
+function buk.snap(name)
   local w = current()
   if w then snap(w, name) end
 end
 
 -- Super+Z: 배치 고르기. 패널이 뜨기 전에 어느 창인지 기억해 둠
 local marked
-function torii.mark()
+function buk.mark()
   local w = current()
   marked = w and w.address or nil
 end
 
-function torii.snapmarked(name)
+function buk.snapmarked(name)
   local w = marked and find(marked)
   if not w or not w.monitor or not zones[name] then return end
   snap(w, name)
@@ -116,19 +116,19 @@ local function minimize(w)
   hl.dispatch(hl.dsp.window.move({ workspace = "special:minimized", follow = false, window = w }))
 end
 
-function torii.minimize()
+function buk.minimize()
   local w = current()
   if w then minimize(w) end
 end
 
 -- Super+↓: 붙어 있으면 원래 크기로, 아니면 최소화
-function torii.down()
+function buk.down()
   local w = current()
   if not w then return end
   if zone_of(w) then unsnap(w) else minimize(w) end
 end
 
-function torii.restore(address, workspace)
+function buk.restore(address, workspace)
   local w = find(address)
   if not w then return end
   hl.dispatch(hl.dsp.window.move({ workspace = workspace, window = w }))
@@ -137,7 +137,7 @@ function torii.restore(address, workspace)
 end
 
 -- Super+D: 바탕화면 보기 (한 번 더 누르면 방금 숨긴 창을 다시 표시)
-function torii.desktop()
+function buk.desktop()
   local now = hl.get_active_workspace()
   if not now then return end
   local shown = {}
@@ -150,14 +150,14 @@ function torii.desktop()
   else
     for _, address in ipairs(hidden) do
       local w = find(address)
-      if w and w.workspace and w.workspace.name == "special:minimized" then torii.restore(address, now.id) end
+      if w and w.workspace and w.workspace.name == "special:minimized" then buk.restore(address, now.id) end
     end
     hidden = {}
   end
 end
 
 -- 제목줄을 끌다 놓았을 때 (PKGBUILD 에서 hyprbars 에 넣은 호출)
-function torii.drop()
+function buk.drop()
   local w, c = current(), hl.get_cursor_pos()
   if not w or not c then return end
   local a, mon = area(w.monitor), w.monitor
@@ -200,7 +200,7 @@ if hl.plugin.hyprbars then
     bar_padding = 10,
     bar_button_padding = 8,
     icon_on_hover = true,
-    on_double_click = "hyprctl eval 'torii.maximize()'",
+    on_double_click = "hyprctl eval 'buk.maximize()'",
   } } })
 
   local function button(color, icon, action)
@@ -208,8 +208,8 @@ if hl.plugin.hyprbars then
   end
   -- 왼쪽부터: 닫기, 최소화, 최대화
   button("rgb(ff5f57)", "×", "hyprctl dispatch 'hl.dsp.window.close()'")
-  button("rgb(febc2e)", "−", "torii-ctl minimize")
-  button("rgb(28c840)", "+", "hyprctl eval 'torii.maximize()'")
+  button("rgb(febc2e)", "−", "buk-ctl minimize")
+  button("rgb(28c840)", "+", "hyprctl eval 'buk.maximize()'")
 
   -- 떠 있는 창의 제목줄이 상단바 밑으로 들어가면 바로 아래로 내림
   local titlebar = 29 -- 제목줄 28 + 테두리 1
@@ -236,21 +236,21 @@ if hl.plugin.hyprbars then
 end
 
 -- 모니터 설정 (확장·복제·클램쉘)
-pcall(dofile, "/usr/share/torii-shell/defaults/display.lua")
+pcall(dofile, "/usr/share/buklinux/defaults/display.lua")
 
 -- Super+, : 시스템 설정
-hl.bind("SUPER + comma", hl.dsp.exec_cmd("torii-ctl settings"))
+hl.bind("SUPER + comma", hl.dsp.exec_cmd("buk-ctl settings"))
 
 -- Super+M: 최소화 (Dock에서 앱을 누르면 다시 나옴)
-hl.bind("SUPER + M", hl.dsp.exec_cmd("torii-ctl minimize"))
+hl.bind("SUPER + M", hl.dsp.exec_cmd("buk-ctl minimize"))
 
 -- 윈도우식 단축키
 hl.unbind("SUPER + Z")
-hl.bind("SUPER + Z", hl.dsp.exec_cmd("hyprctl eval 'torii.mark()'; torii-ctl snap"))
-hl.bind("SUPER + left", hl.dsp.exec_cmd([[hyprctl eval 'torii.snap("left")']]))
-hl.bind("SUPER + right", hl.dsp.exec_cmd([[hyprctl eval 'torii.snap("right")']]))
-hl.bind("SUPER + up", hl.dsp.exec_cmd([[hyprctl eval 'torii.snap("max")']]))
-hl.bind("SUPER + down", hl.dsp.exec_cmd("hyprctl eval 'torii.down()'"))
-hl.bind("SUPER + D", hl.dsp.exec_cmd("hyprctl eval 'torii.desktop()'"))
-pcall(dofile, "/usr/share/torii-shell/defaults/apps.lua")
-pcall(dofile, "/usr/share/torii-shell/defaults/options.lua")
+hl.bind("SUPER + Z", hl.dsp.exec_cmd("hyprctl eval 'buk.mark()'; buk-ctl snap"))
+hl.bind("SUPER + left", hl.dsp.exec_cmd([[hyprctl eval 'buk.snap("left")']]))
+hl.bind("SUPER + right", hl.dsp.exec_cmd([[hyprctl eval 'buk.snap("right")']]))
+hl.bind("SUPER + up", hl.dsp.exec_cmd([[hyprctl eval 'buk.snap("max")']]))
+hl.bind("SUPER + down", hl.dsp.exec_cmd("hyprctl eval 'buk.down()'"))
+hl.bind("SUPER + D", hl.dsp.exec_cmd("hyprctl eval 'buk.desktop()'"))
+pcall(dofile, "/usr/share/buklinux/defaults/apps.lua")
+pcall(dofile, "/usr/share/buklinux/defaults/options.lua")

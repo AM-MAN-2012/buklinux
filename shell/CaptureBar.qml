@@ -10,7 +10,7 @@ Overlay {
     function shoot(mode) {
         Ui.close()
         // 막대가 화면에서 사라진 뒤에 찍음
-        Quickshell.execDetached(["torii-shot", mode, String(Math.max(0.3, delay))])
+        Quickshell.execDetached(["buk-shot", mode, String(Math.max(0.3, delay))])
     }
 
     Rectangle {

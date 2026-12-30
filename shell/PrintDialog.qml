@@ -34,7 +34,7 @@ Rectangle {
         const which = range === "now" ? String(current) : range === "some" ? typed.text.replace(/\s/g, "") : "-"
         if (range === "some" && !which) { message = "쪽 번호를 적어 주세요."; return }
         message = ""
-        job.command = ["torii-print", printer, String(copies), color_, sides, which, String(turn), file]
+        job.command = ["buk-print", printer, String(copies), color_, sides, which, String(turn), file]
         job.running = true
     }
 

@@ -40,13 +40,13 @@ FloatingWindow {
         next = ""; asking = false; message = ""
         if (action === "new") { path = ""; encoding = "utf-8"; newline = "lf"; saved = ""; edit.text = "" }
         else if (action === "pick") { if (!picker.running) { picker.saving = false; picker.running = true } }
-        else if (action.startsWith("open:")) { load.command = ["torii-text", "read", action.slice(5)]; load.running = true }
+        else if (action.startsWith("open:")) { load.command = ["buk-text", "read", action.slice(5)]; load.running = true }
     }
     function save() {
         if (writer.running) return
         if (!path) { saveAs(); return }
         writer.content = edit.text
-        writer.command = ["torii-text", "write", path, encoding, newline]
+        writer.command = ["buk-text", "write", path, encoding, newline]
         writer.stdinEnabled = true
         writer.running = true
     }

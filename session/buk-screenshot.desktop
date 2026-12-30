@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Screenshot
+Name[ko]=스크린샷
+Icon=applets-screenshooter
+Exec=buk-ctl capture
+Categories=Utility;

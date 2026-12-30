@@ -7,7 +7,7 @@ import Quickshell.Io
 Singleton {
     id: root
     property var saved: ({})
-    readonly property string dir: (Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config") + "/torii-shell"
+    readonly property string dir: (Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config") + "/buklinux"
 
     function get(key, fallback) { return saved[key] !== undefined ? saved[key] : fallback }
     function on(key, fallback) { return get(key, fallback ? "true" : "false") === "true" }
@@ -22,9 +22,9 @@ Singleton {
     Timer {
         id: send; interval: 150
         onTriggered: {
-            const code = Object.keys(root.pending).map(k => `torii.option("${k}", "${root.pending[k]}")`).join("; ")
+            const code = Object.keys(root.pending).map(k => `buk.option("${k}", "${root.pending[k]}")`).join("; ")
             root.pending = ({})
-            Quickshell.execDetached(["torii-wm", "eval", code])
+            Quickshell.execDetached(["buk-wm", "eval", code])
         }
     }
     function refresh() { if (!read.running) read.running = true }

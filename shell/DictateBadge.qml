@@ -11,7 +11,7 @@ PanelWindow {
     exclusionMode: ExclusionMode.Ignore
     color: "transparent"
     WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.namespace: "torii-dictate"
+    WlrLayershell.namespace: "buk-dictate"
 
     Rectangle {
         anchors.fill: parent; radius: 22; color: Theme.background; border.color: Theme.accent

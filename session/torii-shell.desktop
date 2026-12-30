@@ -1,6 +1,0 @@
-[Desktop Entry]
-Name=Torii Shell
-Comment=Torii desktop
-Exec=torii-session
-Type=Application
-DesktopNames=Hyprland

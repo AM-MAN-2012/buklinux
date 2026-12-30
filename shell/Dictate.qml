@@ -11,7 +11,7 @@ Singleton {
     function toggle() {
         if (!proc.running) {
             state = "listening"
-            proc.command = ["torii-dictate", "run", Theme.dictateModel, Theme.dictateLang]
+            proc.command = ["buk-dictate", "run", Theme.dictateModel, Theme.dictateLang]
             proc.running = true
         } else if (state === "listening") proc.signal(2)
     }

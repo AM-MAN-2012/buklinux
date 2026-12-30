@@ -20,7 +20,7 @@ Column {
         pending = ""
         if (!q || find.running) return
         message = "검색 중…"
-        find.command = ["torii-pkg", "search", q]
+        find.command = ["buk-pkg", "search", q]
         find.running = true
     }
     function change(action, pkg) {
@@ -28,19 +28,19 @@ Column {
         pending = ""
         message = pkg + (action === "install" ? " 설치 중… (암호 창이 뜨면 입력해 주세요)" : " 제거 중…")
         job.action = action
-        job.command = ["torii-pkg", action, pkg]
+        job.command = ["buk-pkg", action, pkg]
         job.running = true
     }
     function askRemove(pkg) {
         if (check.running || job.running) return
         check.pkg = pkg
-        check.command = ["torii-pkg", "preview", pkg]
+        check.command = ["buk-pkg", "preview", pkg]
         check.running = true
     }
 
     Process {
         id: apps
-        command: ["torii-pkg", "apps"]
+        command: ["buk-pkg", "apps"]
         stdout: StdioCollector { onStreamFinished: { try { page.installed = JSON.parse(text) } catch (e) {} } }
     }
     Process {
@@ -77,7 +77,7 @@ Column {
             else if (/404|failed retrieving/.test(err)) page.message = "패키지 목록이 오래됐어요. 시스템 업데이트를 한 뒤 다시 해 주세요."
             else page.message = "실패: " + err.trim().split("\n").pop()
             apps.running = true
-            if (query.text.trim()) { find.command = ["torii-pkg", "search", query.text.trim()]; find.running = true }
+            if (query.text.trim()) { find.command = ["buk-pkg", "search", query.text.trim()]; find.running = true }
         }
     }
 

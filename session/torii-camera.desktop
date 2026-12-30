@@ -1,7 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=Camera
-Name[ko]=카메라
-Icon=camera-photo
-Exec=torii-ctl camera
-Categories=AudioVideo;

@@ -10,7 +10,7 @@ Column {
     readonly property var built: [["soft", "부드러운 톡"], ["wood", "나무 두드림"], ["drop", "물방울"], ["bell", "작은 종"], ["none", "소리 없음"]]
     readonly property bool own: Theme.bellSound.startsWith("/")
     function pick(v) { Theme.set("bellSound", v); if (v !== "none") play(v) }
-    function play(v) { Quickshell.execDetached(["torii-bell", v]) }
+    function play(v) { Quickshell.execDetached(["buk-bell", v]) }
     Choice {
         label: "터미널 경고음"
         options: bell.own ? bell.built.concat([[Theme.bellSound, "내 파일: " + Theme.bellSound.split("/").pop()]]) : bell.built

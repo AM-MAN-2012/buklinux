@@ -27,12 +27,12 @@ Column {
 
     Process {
         id: read
-        command: ["torii-users"]
+        command: ["buk-users"]
         stdout: StdioCollector { onStreamFinished: { try { page.users = JSON.parse(text) } catch (e) {} } }
     }
     Process {
         id: prints
-        command: ["sh", "-c", "export LC_ALL=C; grep -q 'pam_fprintd.so  # torii-shell' /etc/pam.d/sudo && echo on || echo off; fprintd-list \"$(id -un)\" 2>&1"]
+        command: ["sh", "-c", "export LC_ALL=C; grep -q 'pam_fprintd.so  # buklinux' /etc/pam.d/sudo && echo on || echo off; fprintd-list \"$(id -un)\" 2>&1"]
         stdout: StdioCollector {
             onStreamFinished: {
                 page.sudoFinger = text.startsWith("on\n")
@@ -54,7 +54,7 @@ Column {
     }
     function admin(args, input) {
         if (act.running) return
-        message = ""; act.input = input || ""; act.command = ["pkexec", "/usr/bin/torii-admin"].concat(args)
+        message = ""; act.input = input || ""; act.command = ["pkexec", "/usr/bin/buk-admin"].concat(args)
         act.stdinEnabled = true; act.running = true
     }
     Process {

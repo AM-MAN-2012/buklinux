@@ -1,7 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=Activity Monitor
-Name[ko]=활성 상태 보기
-Icon=utilities-system-monitor
-Exec=torii-ctl activity
-Categories=System;

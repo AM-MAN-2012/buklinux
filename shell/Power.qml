@@ -27,9 +27,9 @@ Singleton {
         if (perf.running || m === mode) return
         message = ""
         if (m === "max") {   // 암호를 통과한 뒤에 프로필을 바꿈
-            perf.next = available.includes("performance") ? "performance" : "balanced"; perf.command = ["pkexec", "/usr/bin/torii-perf", "on"]; perf.running = true
+            perf.next = available.includes("performance") ? "performance" : "balanced"; perf.command = ["pkexec", "/usr/bin/buk-perf", "on"]; perf.running = true
         } else if (maxed) {
-            perf.next = m; perf.command = ["pkexec", "/usr/bin/torii-perf", "off"]; perf.running = true
+            perf.next = m; perf.command = ["pkexec", "/usr/bin/buk-perf", "off"]; perf.running = true
         } else profileTo(m)
     }
     // 기능을 끄면 바꿔 둔 것을 모두 되돌림
@@ -68,22 +68,22 @@ Singleton {
         const plain = saving || maxed   // 효과 끄기
         if (plain !== plainNow) {
             plainNow = plain
-            Quickshell.execDetached(["torii-wm", "eval", "torii.saver(" + plain + ")"])
+            Quickshell.execDetached(["buk-wm", "eval", "buk.saver(" + plain + ")"])
         }
         const low = saving
         if (low === lowered || !hasBattery) return
         lowered = low
         // 낮출 때 원래 밝기를 적어 두고, 그동안 안 건드렸으면 되돌림
         Quickshell.execDetached(["sh", "-c", low
-            ? 'f="$XDG_RUNTIME_DIR/torii-brightness"; n=$(brightnessctl -m -c backlight | cut -d, -f4 | tr -d %); [ "${n:-0}" -gt 40 ] && echo "$n" > "$f" && brightnessctl -q -c backlight set 40%'
-            : 'f="$XDG_RUNTIME_DIR/torii-brightness"; [ -r "$f" ] || exit 0; n=$(brightnessctl -m -c backlight | cut -d, -f4 | tr -d %); [ "$n" = 40 ] && brightnessctl -q -c backlight set "$(cat "$f")%"; rm -f "$f"'])
+            ? 'f="$XDG_RUNTIME_DIR/buk-brightness"; n=$(brightnessctl -m -c backlight | cut -d, -f4 | tr -d %); [ "${n:-0}" -gt 40 ] && echo "$n" > "$f" && brightnessctl -q -c backlight set 40%'
+            : 'f="$XDG_RUNTIME_DIR/buk-brightness"; [ -r "$f" ] || exit 0; n=$(brightnessctl -m -c backlight | cut -d, -f4 | tr -d %); [ "$n" = 40 ] && brightnessctl -q -c backlight set "$(cat "$f")%"; rm -f "$f"'])
     }
 
     Process {
         id: read
         command: ["sh", "-c", "echo \"profile=$(powerprofilesctl get 2>/dev/null)\";" +
             "powerprofilesctl list 2>/dev/null | sed -n 's/^[ *]*\\([a-z-]*\\):$/has=\\1/p';" +
-            "[ -e /run/torii-perf.json ] && echo maxed=1; for b in /sys/class/power_supply/BAT*; do [ -r $b/capacity ] || continue; echo \"percent=$(cat $b/capacity)\"; echo \"status=$(cat $b/status)\"; break; done"]
+            "[ -e /run/buk-perf.json ] && echo maxed=1; for b in /sys/class/power_supply/BAT*; do [ -r $b/capacity ] || continue; echo \"percent=$(cat $b/capacity)\"; echo \"status=$(cat $b/status)\"; break; done"]
         stdout: StdioCollector {
             onStreamFinished: {
                 let profile = "", status = "", percent = -1
@@ -124,7 +124,7 @@ Singleton {
         }
     }
     // 최고의 성능 동안에는 화면 끄기와 잠자기를 미룸
-    Process { running: root.maxed; command: ["systemd-inhibit", "--what=idle:sleep", "--who=torii", "--why=최고의 성능", "sleep", "infinity"] }
+    Process { running: root.maxed; command: ["systemd-inhibit", "--what=idle:sleep", "--who=buk", "--why=최고의 성능", "sleep", "infinity"] }
     Process { id: start; command: ["pkexec", "systemctl", "enable", "--now", "power-profiles-daemon"]; onExited: code => { if (code !== 0) root.message = "암호 확인이 취소됐거나 켜지 못했어요."; root.refresh() } }
     Timer { interval: 5000; running: true; repeat: true; triggeredOnStart: true; onTriggered: root.refresh() }
 }

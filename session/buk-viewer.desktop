@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Photos and Videos
+Name[ko]=사진 및 동영상
+Icon=multimedia-photo-viewer
+Exec=buk-ctl view %f
+MimeType=image/png;image/jpeg;image/gif;image/webp;image/bmp;video/mp4;video/x-matroska;video/webm;video/quicktime;video/x-msvideo;
+Categories=Graphics;Viewer;

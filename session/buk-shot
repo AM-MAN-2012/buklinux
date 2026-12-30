@@ -1,0 +1,34 @@
+#!/bin/sh
+# buk-shot screen|monitor|area|window [지연 초]
+set -u
+mode=${1:-area}
+dir="$(xdg-user-dir PICTURES 2>/dev/null || echo "$HOME/Pictures")"
+[ "$dir" = "$HOME" ] && dir="$HOME/Pictures"
+dir="$dir/Screenshots"
+mkdir -p "$dir"
+file="$dir/스크린샷 $(date '+%Y-%m-%d %H.%M.%S').png"
+sleep "${2:-0}"
+
+case "$mode" in
+  screen) grim "$file" ;;
+  monitor)
+    out=$(buk-wm monitors -j | python3 -c 'import json,sys; print(next(m["name"] for m in json.load(sys.stdin) if m["focused"]))')
+    grim -o "$out" "$file" ;;
+  area) area=$(slurp) || exit 0; grim -g "$area" "$file" ;;
+  window)
+    # 지금 보이는 창들 중에서 눌러서 고름
+    rects=$( { buk-wm monitors -j; echo '<split>'; buk-wm clients -j; } | python3 -c '
+import json, sys
+a, b = sys.stdin.read().split("<split>")
+shown = {m["activeWorkspace"]["id"] for m in json.loads(a)}
+for c in json.loads(b):
+    if c["mapped"] and not c["hidden"] and c["workspace"]["id"] in shown:
+        print("%d,%d %dx%d" % (*c["at"], *c["size"]))')
+    [ -n "$rects" ] || exit 0
+    area=$(printf '%s\n' "$rects" | slurp -r) || exit 0
+    grim -g "$area" "$file" ;;
+  *) echo "사용법: buk-shot screen|monitor|area|window [지연 초]" >&2; exit 2 ;;
+esac || exit 1
+
+wl-copy --type image/png < "$file"
+qs -p /usr/share/buklinux/shell ipc call ui shot "$file" >/dev/null 2>&1 || true

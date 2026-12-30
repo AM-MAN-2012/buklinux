@@ -17,7 +17,7 @@ ShellRoot {
     }
 
     Launcher {}
-    ToriiMenu {}
+    BukMenu {}
     ControlCenter {}
     ProjectMenu {}
     Settings {}
@@ -42,13 +42,13 @@ ShellRoot {
 
     // 터미널 경고음 연결
     Component.onCompleted: {
-        Quickshell.execDetached(["torii-bell", "--setup"])
-        Quickshell.execDetached(["torii-files-setup"])
+        Quickshell.execDetached(["buk-bell", "--setup"])
+        Quickshell.execDetached(["buk-files-setup"])
         Clip.objectName = "clip"   // 클립보드 기록 시작
         Events.objectName = "events"   // 일정 알림 시작
     }
 
-    // 터미널/단축키에서: torii-ctl launcher
+    // 터미널/단축키에서: buk-ctl launcher
     IpcHandler {
         target: "ui"
         function toggle(panel: string): void { Ui.toggle(panel) }

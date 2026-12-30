@@ -217,7 +217,7 @@ FloatingWindow {
                 visible: win.page === 6
                 width: parent.width; spacing: 10
                 Image { source: "icons/emblem.png"; width: 120; height: 94; fillMode: Image.PreserveAspectFit; mipmap: true }
-                Label { text: "torii-shell"; font.pixelSize: 22; font.weight: Font.Bold }
+                Label { text: "BukLinux"; font.pixelSize: 22; font.weight: Font.Bold }
                 Repeater {
                     model: win.info
                     Row {

@@ -1,6 +1,6 @@
-# torii-shell
+# BukLinux
 
-Arch Linux CLI에서 설치하는 데스크톱 셸. 상단바, Dock, 앱 검색, 토리이 메뉴, 제어 센터를 QML로 직접 만들었습니다. 창 관리는 Hyprland가 맡습니다.
+Arch Linux CLI에서 설치하는 데스크톱 셸. 상단바, Dock, 앱 검색, BukLinux 메뉴, 제어 센터를 QML로 직접 만들었습니다. 창 관리는 Hyprland 또는 Wayfire(시험판)가 맡습니다.
 
 ## 설치
 
@@ -8,7 +8,7 @@ Arch를 Minimal로 설치하고 일반 사용자로 로그인한 뒤, 이 폴더
 
     sudo pacman -Syu --needed base-devel
     makepkg -si
-    torii-session
+    buk-session
 
 ## 단축키
 
@@ -29,12 +29,12 @@ Arch를 Minimal로 설치하고 일반 사용자로 로그인한 뒤, 이 폴더
 
 ## 꾸미기
 
-`~/.config/torii-shell/config.json`에서 색, 배경화면(절대 경로), Dock 앱을 바꿉니다. 저장하면 바로 반영됩니다. 창 테두리와 단축키는 같은 폴더의 `hyprland.lua`에 있습니다.
+`~/.config/buklinux/config.json`에서 색, 배경화면(절대 경로), Dock 앱을 바꿉니다. 저장하면 바로 반영됩니다. 창 테두리와 단축키는 같은 폴더의 `hyprland.lua`에 있습니다.
 
 ## 문제가 생기면
 
-- 셸만 다시 시작: `torii-ctl restart`
-- 셸 오류 보기: 터미널에서 `torii-ctl start`
+- 셸만 다시 시작: `buk-ctl restart`
+- 셸 오류 보기: 터미널에서 `buk-ctl start`
 - Hyprland 설정 오류: `hyprctl configerrors`
 
 ## 아직 없는 것
@@ -70,13 +70,13 @@ PIN 입력이 필요한 장치(일부 키보드)는 `bluetoothctl` 로 페어링
 
 ## 설정의 고급 항목
 
-입력, 전원·잠자기, 앱, 화면 효과, 접근성, 언어 및 시간, 저장 공간. 값은 `~/.config/torii-shell/options` 에 저장돼요.
+입력, 전원·잠자기, 앱, 화면 효과, 접근성, 언어 및 시간, 저장 공간. 값은 `~/.config/buklinux/options` 에 저장돼요.
 `Super+L` 잠금, `Super+=` / `Super+-` / `Super+0` 돋보기. 전원 모드는 `sudo systemctl enable --now power-profiles-daemon` 이 필요해요.
 
 ## 0.7
 
-- **메모장** (`torii-ctl notes`): `Ctrl+S` 저장, `Ctrl+O` 열기, `Ctrl+N` 새 메모
-- **사진 및 동영상** (`torii-ctl view`): `←` `→` 이동, `Space` 재생, `+` `-` `0` 확대, `R` 회전
+- **메모장** (`buk-ctl notes`): `Ctrl+S` 저장, `Ctrl+O` 열기, `Ctrl+N` 새 메모
+- **사진 및 동영상** (`buk-ctl view`): `←` `→` 이동, `Space` 재생, `+` `-` `0` 확대, `R` 회전
 - 설정 → 앱 → 설치·제거: Arch 공식 저장소만 (AUR 제외)
 - 설정 → 와이파이 → 숨겨진 네트워크 연결
 - 활성 상태 보기: AMD·Intel·NVIDIA GPU
@@ -89,20 +89,24 @@ PIN 입력이 필요한 장치(일부 키보드)는 `bluetoothctl` 로 페어링
 
 ## 0.9
 
-- 전원 모드 네 단계: 절전·균형·고성능·최고의 성능 (`torii-perf`, 암호 필요, 재부팅하면 해제)
+- 전원 모드 네 단계: 절전·균형·고성능·최고의 성능 (`buk-perf`, 암호 필요, 재부팅하면 해제)
 - 설정 → 전원·잠자기 → `전원 모드` 스위치로 켜기·끄기 (제어센터에도 있음)
-- 0.9.2: 카메라 앱(`torii-ctl camera`), 터미널 경고음 선택(설정 → 소리·밝기, `torii-bell`)
+- 0.9.2: 카메라 앱(`buk-ctl camera`), 터미널 경고음 선택(설정 → 소리·밝기, `buk-bell`)
 
 ## 0.10
 
 - 알림 팝업과 알림 센터(시계 누르기), 방해 금지
-- PDF 보기 (`torii-ctl pdf`)
+- PDF 보기 (`buk-ctl pdf`)
 - 클립보드 기록 (Super+V)
-- 화면·영역 녹화 (`torii-record`, 캡처 막대에서)
-- 0.10.1: 설정 → 화면에서 제어센터 아이콘, 터미널 아이콘·글꼴 고르기 (`torii-term`)
+- 화면·영역 녹화 (`buk-record`, 캡처 막대에서)
+- 0.10.1: 설정 → 화면에서 제어센터 아이콘, 터미널 아이콘·글꼴 고르기 (`buk-term`)
+
+## 0.18.0
+- 이름을 BukLinux 로 바꿈 (패키지 buklinux, 명령 buk-ctl 등). 예전 설정과 로그인 화면은 자동으로 옮김
+- 예전에 만든 복원 지점으로는 설정 폴더가 되돌아가지 않으니 새로 만들어 두세요
 
 ## 0.17.0 (Wayfire 시험판)
-- Hyprland 대신 Wayfire 로 쓸 수 있음: `torii-ctl wm wayfire` 후 로그아웃 (되돌리기: `torii-ctl wm hyprland`)
+- Hyprland 대신 Wayfire 로 쓸 수 있음: `buk-ctl wm wayfire` 후 로그아웃 (되돌리기: `buk-ctl wm hyprland`)
 - 창 열기·닫기·최소화 애니메이션, 창 버튼·붙이기는 Wayfire 기본 플러그인
 
 ## 0.16.1
@@ -149,6 +153,6 @@ PIN 입력이 필요한 장치(일부 키보드)는 `bluetoothctl` 로 페어링
 
 ## 0.11
 
-- 로그인 화면: `sudo torii-greeter enable` (끄기: `disable`). 문제가 생기면 Ctrl+Alt+F2 → 로그인 → `sudo torii-greeter disable`
+- 로그인 화면: `sudo buk-greeter enable` (끄기: `disable`). 문제가 생기면 Ctrl+Alt+F2 → 로그인 → `sudo buk-greeter disable`
 - 창 배치 고르기: Super+Z
 - 업데이트 알림: 상단바, 시계를 누르면 켜고 끄기

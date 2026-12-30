@@ -30,7 +30,7 @@ Column {
     // 글꼴·크기는 새로 여는 터미널부터 적용
     function font(name, size) {
         Theme.set("termFont", name); Theme.set("termSize", size)
-        Quickshell.execDetached(["torii-term", name, String(size)])
+        Quickshell.execDetached(["buk-term", name, String(size)])
     }
 
     Label { text: "제어센터 아이콘"; font.weight: Font.Bold }
@@ -43,7 +43,7 @@ Column {
     Label { text: "터미널 아이콘"; font.weight: Font.Bold }
     Tiles {
         prefix: "term-"
-        options: [["torii", "부키"], ["black", "검정"], ["violet", "보라"], ["system", "원래"]]
+        options: [["buk", "부키"], ["black", "검정"], ["violet", "보라"], ["system", "원래"]]
         value: Theme.termIcon
         onChosen: v => Theme.set("termIcon", v)
     }

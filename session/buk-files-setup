@@ -1,0 +1,76 @@
+#!/usr/bin/python3
+"""Thunar 우클릭 메뉴에 압축 / 압축 풀기 추가. 이미 있는 항목은 그대로 둠"""
+import os, shutil, subprocess
+import xml.etree.ElementTree as ET
+
+conf = os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config")
+path = os.path.join(conf, "Thunar", "uca.xml")
+if not os.path.exists(path):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    if os.path.exists("/etc/xdg/Thunar/uca.xml"):
+        shutil.copy("/etc/xdg/Thunar/uca.xml", path)
+    else:
+        with open(path, "w") as f:
+            f.write("<actions/>")
+tree = ET.parse(path)
+root = tree.getroot()
+have = {a.findtext("unique-id") for a in root}
+every = ("directories", "audio-files", "image-files", "text-files", "video-files", "other-files")
+changed = False
+for uid, name, command, patterns, kinds in (
+    ("buk-compress", "압축하기", "buk-archive compress %F", "*", every),
+    ("buk-extract", "압축 풀기", "buk-archive extract %F",
+     "*.zip;*.7z;*.rar;*.tar;*.tar.*;*.tgz;*.gz;*.ZIP;*.7Z;*.RAR", ("other-files",)),
+):
+    if uid in have:
+        continue
+    action = ET.SubElement(root, "action")
+    for tag, value in (("icon", "package-x-generic"), ("name", name), ("unique-id", uid),
+                       ("command", command), ("description", ""), ("patterns", patterns)):
+        ET.SubElement(action, tag).text = value
+    for kind in kinds:
+        ET.SubElement(action, kind)
+    changed = True
+if changed:
+    tree.write(path, encoding="UTF-8", xml_declaration=True)
+
+# 압축 파일을 더블클릭하면 바로 풀기 (다른 앱을 정해 두었으면 건드리지 않음)
+for mime in ("application/zip", "application/x-7z-compressed", "application/vnd.rar", "application/x-tar",
+             "application/x-compressed-tar", "application/x-xz-compressed-tar", "application/x-zstd-compressed-tar"):
+    now = subprocess.run(["xdg-mime", "query", "default", mime], capture_output=True, text=True).stdout.strip()
+    if now in ("", "org.xfce.thunar.desktop", "thunar.desktop"):
+        subprocess.run(["xdg-mime", "default", "buk-archive.desktop", mime])
+
+# 폴더는 파일 앱으로 열기, Dock 의 Thunar 는 파일 앱으로 (한 번만)
+done = os.path.join(conf, "buklinux", "files-migrated")
+if not os.path.exists(done):
+    now = subprocess.run(["xdg-mime", "query", "default", "inode/directory"], capture_output=True, text=True).stdout.strip()
+    if now in ("", "org.xfce.thunar.desktop", "thunar.desktop"):
+        subprocess.run(["xdg-mime", "default", "buk-files.desktop", "inode/directory"])
+    config = os.path.join(conf, "buklinux", "config.json")
+    if os.path.exists(config):
+        import json
+        with open(config) as f:
+            data = json.load(f)
+        if isinstance(data.get("pinned"), list):
+            data["pinned"] = ["buk-files" if p in ("thunar", "org.xfce.thunar") else p for p in data["pinned"]]
+            with open(config, "w") as f:
+                json.dump(data, f, indent=4, ensure_ascii=False)
+    os.makedirs(os.path.dirname(done), exist_ok=True)
+    open(done, "w").close()
+
+# 사진·동영상은 뷰어, 글은 메모장으로 열기 (한 번만. 이후에는 설정의 앱에서 바꿀 수 있음)
+done = os.path.join(conf, "buklinux", "viewer-migrated")
+if not os.path.exists(done):
+    subprocess.run(["xdg-mime", "default", "buk-viewer.desktop", "image/png", "image/jpeg", "image/gif", "image/webp", "image/bmp",
+                    "video/mp4", "video/x-matroska", "video/webm", "video/quicktime", "video/x-msvideo"])
+    subprocess.run(["xdg-mime", "default", "buk-notes.desktop", "text/plain", "text/markdown"])
+    os.makedirs(os.path.dirname(done), exist_ok=True)
+    open(done, "w").close()
+
+# PDF 는 PDF 보기로 열기 (한 번만)
+done = os.path.join(conf, "buklinux", "pdf-migrated")
+if not os.path.exists(done):
+    subprocess.run(["xdg-mime", "default", "buk-pdf.desktop", "application/pdf"])
+    os.makedirs(os.path.dirname(done), exist_ok=True)
+    open(done, "w").close()

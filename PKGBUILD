@@ -1,10 +1,14 @@
-pkgname=torii-shell
-pkgver=0.17.0
+pkgname=buklinux
+pkgver=0.18.0
 pkgrel=1
 pkgdesc="A macOS-like desktop shell written from scratch with Quickshell"
 arch=('x86_64')
 license=('custom')
 options=('!debug')
+# 예전 이름(torii-shell) 패키지를 대신함
+replaces=('torii-shell')
+conflicts=('torii-shell')
+install=buklinux.install
 depends=('hyprland' 'quickshell' 'qt6-svg' 'qt6-wayland' 'qt6-imageformats' 'webp-pixbuf-loader' 'ghostscript' 'foot' 'thunar' 'nano'
          'networkmanager' 'bluez' 'bluez-utils' 'pipewire-audio' 'util-linux' 'zenity' 'upower' 'brightnessctl' 'wireplumber' 'pipewire-pulse'
          'fcitx5' 'fcitx5-hangul' 'fcitx5-gtk' 'fcitx5-qt'
@@ -27,13 +31,13 @@ optdepends=('firefox: web browser pinned to the dock'
             'fcitx5-configtool: input method settings')
 
 prepare() {
-  # 제목줄 끌기가 끝날 때 torii.drop() 을 부르게 함 (화면 가장자리에 창 붙이기)
+  # 제목줄 끌기가 끝날 때 buk.drop() 을 부르게 함 (화면 가장자리에 창 붙이기)
   local f="$srcdir/hyprland-plugins/hyprbars/barDeco.cpp"
-  grep -q 'torii.drop()' "$f" || sed -i '/Dragging ended on.*m_pWindow\.lock/i\        Config::Supplementary::executor()->spawn("hyprctl eval \x27torii.drop()\x27");' "$f"
-  grep -q 'torii.drop()' "$f"
+  grep -q 'buk.drop()' "$f" || sed -i '/Dragging ended on.*m_pWindow\.lock/i\        Config::Supplementary::executor()->spawn("hyprctl eval \x27buk.drop()\x27");' "$f"
+  grep -q 'buk.drop()' "$f"
   # 상단바 위에서 마우스를 놓아도 끌기가 끝나게 함 (원래는 무시돼서 최대화가 안 됨)
-  grep -q 'torii-release' "$f" || sed -i '/^void CHyprBar::onMouseButton/a\    if (e.state != WL_POINTER_BUTTON_STATE_PRESSED \&\& m_bDraggingThis) { handleUpEvent(info); return; } // torii-release' "$f"
-  grep -q 'torii-release' "$f"
+  grep -q 'buk-release' "$f" || sed -i '/^void CHyprBar::onMouseButton/a\    if (e.state != WL_POINTER_BUTTON_STATE_PRESSED \&\& m_bDraggingThis) { handleUpEvent(info); return; } // buk-release' "$f"
+  grep -q 'buk-release' "$f"
 }
 
 build() {
@@ -41,20 +45,20 @@ build() {
 }
 
 package() {
-  install -Dm755 "$srcdir/hyprland-plugins/hyprbars/hyprbars.so" "$pkgdir/usr/lib/torii-shell/hyprbars.so"
-  local share="$pkgdir/usr/share/torii-shell"
+  install -Dm755 "$srcdir/hyprland-plugins/hyprbars/hyprbars.so" "$pkgdir/usr/lib/buklinux/hyprbars.so"
+  local share="$pkgdir/usr/share/buklinux"
   install -d "$share"
   cp -r --no-preserve=ownership "$startdir/shell" "$startdir/defaults" "$share/"
   find "$share" -type d -exec chmod 755 {} +
   find "$share" -type f -exec chmod 644 {} +
-  install -Dm755 "$startdir/session/torii-session" "$pkgdir/usr/bin/torii-session"
-  install -Dm755 "$startdir/session/torii-ctl" "$pkgdir/usr/bin/torii-ctl"
+  install -Dm755 "$startdir/session/buk-session" "$pkgdir/usr/bin/buk-session"
+  install -Dm755 "$startdir/session/buk-ctl" "$pkgdir/usr/bin/buk-ctl"
   local tool
-  for tool in torii-shot torii-archive torii-files-setup torii-stats torii-system torii-fs torii-text torii-pkg torii-perf torii-bell torii-record torii-term torii-greeter torii-admin torii-backup torii-dictate torii-cast torii-print torii-net torii-users torii-wm; do
+  for tool in buk-shot buk-archive buk-files-setup buk-stats buk-system buk-fs buk-text buk-pkg buk-perf buk-bell buk-record buk-term buk-greeter buk-admin buk-backup buk-dictate buk-cast buk-print buk-net buk-users buk-wm; do
     install -Dm755 "$startdir/session/$tool" "$pkgdir/usr/bin/$tool"
   done
   for tool in settings screenshot disks archive activity files notes viewer camera pdf calc calendar; do
-    install -Dm644 "$startdir/session/torii-$tool.desktop" "$pkgdir/usr/share/applications/torii-$tool.desktop"
+    install -Dm644 "$startdir/session/buk-$tool.desktop" "$pkgdir/usr/share/applications/buk-$tool.desktop"
   done
-  install -Dm644 "$startdir/session/torii-shell.desktop" "$pkgdir/usr/share/wayland-sessions/torii-shell.desktop"
+  install -Dm644 "$startdir/session/buklinux.desktop" "$pkgdir/usr/share/wayland-sessions/buklinux.desktop"
 }

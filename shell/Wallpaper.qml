@@ -7,7 +7,7 @@ PanelWindow {
     anchors { top: true; bottom: true; left: true; right: true }
     exclusionMode: ExclusionMode.Ignore
     WlrLayershell.layer: WlrLayer.Background
-    WlrLayershell.namespace: "torii-wallpaper"
+    WlrLayershell.namespace: "buk-wallpaper"
     color: Theme.wallTop
 
     Rectangle {

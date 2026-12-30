@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Archive Utility
+Name[ko]=압축 유틸리티
+Icon=package-x-generic
+Exec=buk-archive extract %F
+Categories=Utility;
+MimeType=application/zip;application/x-7z-compressed;application/vnd.rar;application/x-tar;application/x-compressed-tar;application/x-xz-compressed-tar;application/x-zstd-compressed-tar;

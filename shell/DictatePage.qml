@@ -14,7 +14,7 @@ Column {
 
     Process {
         id: look
-        command: ["sh", "-c", "ls ~/.local/share/torii-shell/models/ 2>/dev/null"]
+        command: ["sh", "-c", "ls ~/.local/share/buklinux/models/ 2>/dev/null"]
         stdout: StdioCollector { onStreamFinished: page.have = text.split("\n").map(f => f.replace(/^ggml-(.*)\.bin$/, "$1")) }
     }
     Process {
@@ -27,7 +27,7 @@ Column {
             page.getting = ""; look.running = true
         }
     }
-    function download(name) { if (get.running) return; getting = name; progress = "0"; message = ""; get.command = ["torii-dictate", "download", name]; get.running = true }
+    function download(name) { if (get.running) return; getting = name; progress = "0"; message = ""; get.command = ["buk-dictate", "download", name]; get.running = true }
 
     Heading { text: "받아쓰기" }
     Label { width: parent.width; wrapMode: Text.WordWrap; color: Theme.textDim; font.pixelSize: 11; text: "글을 쓸 곳을 누르고 Super+H, 말한 뒤 다시 Super+H. 소리는 이 컴퓨터 안에서만 처리하고 지워요." }

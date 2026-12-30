@@ -1,8 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=시스템 설정
-Name[en]=System Settings
-Exec=torii-ctl settings
-Icon=preferences-system
-Categories=Settings;
-Keywords=settings;preferences;설정;

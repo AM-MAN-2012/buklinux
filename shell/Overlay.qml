@@ -12,7 +12,7 @@ PanelWindow {
     visible: Ui.panel === name
     color: "transparent"
     WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.namespace: "torii-panel"
+    WlrLayershell.namespace: "buk-panel"
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
 
     MouseArea { anchors.fill: parent; onClicked: Ui.close() }

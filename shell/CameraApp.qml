@@ -142,8 +142,8 @@ FloatingWindow {
                 }
                 MouseArea { anchors.fill: parent; onClicked: win.press() }
             }
-            PillButton { x: 16; y: 68; text: "저장 폴더"; onClicked: if (win.photos) Quickshell.execDetached(["torii-ctl", "files", win.filming ? win.videos : win.photos]) }
-            PillButton { anchors { right: parent.right; rightMargin: 16 } y: 68; visible: win.last !== ""; text: "방금 찍은 것 보기"; onClicked: Quickshell.execDetached(["torii-ctl", "view", win.last]) }
+            PillButton { x: 16; y: 68; text: "저장 폴더"; onClicked: if (win.photos) Quickshell.execDetached(["buk-ctl", "files", win.filming ? win.videos : win.photos]) }
+            PillButton { anchors { right: parent.right; rightMargin: 16 } y: 68; visible: win.last !== ""; text: "방금 찍은 것 보기"; onClicked: Quickshell.execDetached(["buk-ctl", "view", win.last]) }
         }
     }
 }

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Files
+Name[ko]=파일
+Icon=system-file-manager
+Exec=buk-ctl files %f
+MimeType=inode/directory;
+Categories=System;FileManager;

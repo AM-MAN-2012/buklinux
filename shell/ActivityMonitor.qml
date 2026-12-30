@@ -95,7 +95,7 @@ FloatingWindow {
     // 창이 열려 있을 때만 측정
     Process {
         running: win.visible
-        command: ["torii-stats"]
+        command: ["buk-stats"]
         stdout: SplitParser { onRead: line => { try { win.take(JSON.parse(line)) } catch (e) {} } }
     }
     Process {
@@ -173,7 +173,7 @@ FloatingWindow {
                     primary: row.asking
                     onClicked: {
                         if (!row.asking) { win.target = [row.p[0], row.p[1], row.p[5]]; return }
-                        killer.command = ["torii-stats", "kill", String(win.target[0]), String(win.target[2])]
+                        killer.command = ["buk-stats", "kill", String(win.target[0]), String(win.target[2])]
                         killer.running = true
                         win.target = null
                     }

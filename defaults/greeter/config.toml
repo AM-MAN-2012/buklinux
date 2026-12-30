@@ -2,5 +2,5 @@
 vt = 1
 
 [default_session]
-command = "sh /usr/share/torii-shell/defaults/greeter/run"
+command = "sh /usr/share/buklinux/defaults/greeter/run"
 user = "greeter"

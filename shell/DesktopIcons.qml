@@ -44,7 +44,7 @@ Item {
     function yOf(spot) { return spot[1] * cellH }
     function full(name) { return path + "/" + name }
     function open(entry) {
-        if (entry[1]) Quickshell.execDetached(["torii-ctl", "files", full(entry[0])])
+        if (entry[1]) Quickshell.execDetached(["buk-ctl", "files", full(entry[0])])
         else Quickshell.execDetached(["xdg-open", full(entry[0])])
     }
     function refresh() { if (!list.running) list.running = true }
@@ -62,7 +62,7 @@ Item {
             return
         }
         const hit = cellAt(at)
-        if (hit && hit[1] && !names.includes(hit[0])) return run(["torii-fs", copying ? "copy" : "move", full(hit[0])].concat(paths))
+        if (hit && hit[1] && !names.includes(hit[0])) return run(["buk-fs", copying ? "copy" : "move", full(hit[0])].concat(paths))
         arrange(names, Math.round((at.x - from.x) / cellW), Math.round((at.y - from.y) / cellH))
     }
     // 고른 아이콘들을 칸 단위로 옮기고 자리를 저장
@@ -80,12 +80,12 @@ Item {
 
     Process {
         running: true
-        command: ["torii-fs", "desktop"]
+        command: ["buk-fs", "desktop"]
         stdout: StdioCollector { onStreamFinished: { desk.path = text.trim(); desk.refresh() } }
     }
     Process {
         id: list
-        command: ["torii-fs", "list", desk.path, "0"]
+        command: ["buk-fs", "list", desk.path, "0"]
         stdout: StdioCollector {
             onStreamFinished: {
                 if (text === desk.last || desk.moving) return
@@ -96,7 +96,7 @@ Item {
     Process { id: job; onExited: desk.refresh() }
     Process {
         id: look
-        command: ["torii-fs", "under"]
+        command: ["buk-fs", "under"]
         stdout: StdioCollector { onStreamFinished: { let under; try { under = JSON.parse(text) } catch (e) { return } desk.finish(under) } }
     }
     Timer { interval: 1500; running: desk.path !== ""; repeat: true; onTriggered: desk.refresh() }
@@ -207,7 +207,7 @@ Item {
                         onClicked: {
                             desk.menuFor = ""
                             if (parent.modelData[0] === "open") desk.entries.filter(e => desk.selected.includes(e[0])).forEach(e => desk.open(e))
-                            else desk.run(["torii-fs", "trash"].concat(desk.selected.map(desk.full)))
+                            else desk.run(["buk-fs", "trash"].concat(desk.selected.map(desk.full)))
                         }
                     }
                 }

@@ -16,7 +16,7 @@ Column {
 
     Process {
         id: list
-        command: ["torii-backup", "list"]
+        command: ["buk-backup", "list"]
         stdout: StdioCollector { onStreamFinished: { try { page.points = JSON.parse(text) } catch (e) { page.points = [] } } }
     }
     Process {
@@ -37,7 +37,7 @@ Column {
 
     Heading { text: "복원 지점" }
     Label { width: parent.width; wrapMode: Text.WordWrap; color: Theme.textDim; font.pixelSize: 11; text: "부키 설정과 설치한 앱 목록을 저장해요. 시스템 전체를 되돌리는 기능은 아니에요." }
-    PillButton { text: "지금 복원 지점 만들기"; primary: true; onClicked: page.run("create", ["torii-backup", "create"]) }
+    PillButton { text: "지금 복원 지점 만들기"; primary: true; onClicked: page.run("create", ["buk-backup", "create"]) }
     Label { visible: page.points.length === 0; text: "아직 만든 복원 지점이 없어요."; color: Theme.textDim }
     Repeater {
         model: page.points
@@ -48,14 +48,14 @@ Column {
             Label { height: 34; width: parent.width - 220; text: row.modelData.date + "  ·  " + row.modelData.label }
             Row {
                 anchors.right: parent.right; y: 3; spacing: 6
-                PillButton { text: page.ask === "r" + row.modelData.id ? "한 번 더 누르면 복원" : "복원"; onClicked: page.confirm("r" + row.modelData.id, ["torii-backup", "restore", row.modelData.id], "restore") }
-                PillButton { text: page.ask === "d" + row.modelData.id ? "정말 삭제" : "삭제"; onClicked: page.confirm("d" + row.modelData.id, ["torii-backup", "delete", row.modelData.id], "delete") }
+                PillButton { text: page.ask === "r" + row.modelData.id ? "한 번 더 누르면 복원" : "복원"; onClicked: page.confirm("r" + row.modelData.id, ["buk-backup", "restore", row.modelData.id], "restore") }
+                PillButton { text: page.ask === "d" + row.modelData.id ? "정말 삭제" : "삭제"; onClicked: page.confirm("d" + row.modelData.id, ["buk-backup", "delete", row.modelData.id], "delete") }
             }
         }
     }
     Row {
         spacing: 6; visible: page.restored
-        PillButton { text: "지금 적용"; primary: true; onClicked: Quickshell.execDetached(["sh", "-c", "torii-wm reload; torii-ctl restart"]) }
+        PillButton { text: "지금 적용"; primary: true; onClicked: Quickshell.execDetached(["sh", "-c", "buk-wm reload; buk-ctl restart"]) }
         PillButton {
             visible: page.missing.length > 0; text: "빠진 앱 " + page.missing.length + "개 설치"
             onClicked: Quickshell.execDetached(["foot", "-e", "sh", "-c", "sudo pacman -S --needed -- \"$@\"; echo; echo Enter 를 누르면 닫혀요; read x", "sh"].concat(page.missing))
@@ -66,7 +66,7 @@ Column {
     Label { width: parent.width; wrapMode: Text.WordWrap; color: Theme.textDim; font.pixelSize: 11; text: "문서·사진·음악·동영상·바탕화면·다운로드와 복원 지점을 압축 파일 하나로 저장해요. 풀 때는 압축 앱에서 열면 돼요." }
     PillButton {
         text: "저장할 곳 고르기"
-        onClicked: page.run("files", ["sh", "-c", "d=$(zenity --file-selection --directory --title='백업을 저장할 곳') || exit 0; exec torii-backup files \"$d\""])
+        onClicked: page.run("files", ["sh", "-c", "d=$(zenity --file-selection --directory --title='백업을 저장할 곳') || exit 0; exec buk-backup files \"$d\""])
     }
     Label { visible: page.message !== ""; width: parent.width; wrapMode: Text.WordWrap; text: page.message; font.pixelSize: 11 }
 }

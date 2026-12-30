@@ -3,11 +3,11 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// 색과 크기는 ~/.config/torii-shell/config.json 에서 바꿉니다. 저장하면 바로 반영됩니다.
+// 색과 크기는 ~/.config/buklinux/config.json 에서 바꿉니다. 저장하면 바로 반영됩니다.
 Singleton {
     id: root
     readonly property string configPath:
-        (Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config") + "/torii-shell/config.json"
+        (Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config") + "/buklinux/config.json"
 
     readonly property color accent: conf.accent
     readonly property color text: conf.text
@@ -89,14 +89,14 @@ Singleton {
             property string dictateModel: "base"
             property string dictateLang: "ko"
             property string controlIcon: "star"
-            property string termIcon: "torii"
+            property string termIcon: "buk"
             property string termFont: ""
             property int termSize: 11
             property bool clipHistory: true
             property bool saverEffects: true
             property bool clockSeconds: false
             property real emblemSize: 0.24
-            property list<string> pinned: ["foot", "torii-files", "firefox"]
+            property list<string> pinned: ["foot", "buk-files", "firefox"]
             // 앱 화면에서 숨기는 항목 (개발·시험용 도구)
             property list<string> hiddenApps: ["footclient", "foot-server", "qv4l2", "qvidcap", "avahi-discover", "bssh", "bvnc", "lstopo"]
         }

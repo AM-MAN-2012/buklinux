@@ -1,5 +1,5 @@
 pragma Singleton
-// 캘린더 일정: ~/.config/torii-shell/events.json. 시간이 있는 일정은 그때 알림
+// 캘린더 일정: ~/.config/buklinux/events.json. 시간이 있는 일정은 그때 알림
 import QtQuick
 import Quickshell
 import Quickshell.Io
@@ -9,7 +9,7 @@ Singleton {
     id: root
     property var all: []          // [{id, date: "2026-12-30", time: "14:00" 또는 "", title}]
     property var told: ({})
-    readonly property string path: (Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config") + "/torii-shell/events.json"
+    readonly property string path: (Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config") + "/buklinux/events.json"
 
     // 매년 돌아오는 기념일(id 없음)을 앞에, 내가 적은 일정을 뒤에
     function on(date) {

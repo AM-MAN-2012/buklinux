@@ -7,7 +7,7 @@ PanelWindow {
     anchors { top: true; left: true; right: true }
     implicitHeight: Theme.barHeight
     exclusiveZone: Theme.barHeight
-    WlrLayershell.namespace: "torii-bar"
+    WlrLayershell.namespace: "buk-bar"
     color: Theme.panel
 
     readonly property var active: ToplevelManager.activeToplevel

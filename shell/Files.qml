@@ -84,7 +84,7 @@ FloatingWindow {
         if (!e) return
         if (e[1]) go(full(name))
         else if (inTrash) message = "먼저 되돌린 뒤에 열 수 있어요."
-        else if (e[4] === "archive") run(["torii-archive", "extract", full(name)])
+        else if (e[4] === "archive") run(["buk-archive", "extract", full(name)])
         else Quickshell.execDetached(["xdg-open", full(name)])
     }
     function click(index, mods) {
@@ -131,10 +131,10 @@ FloatingWindow {
         const paths = dragging, target = dropTarget, op = dragCopy ? "copy" : "move", away = outside
         cancelDrag()
         // 창 밖에서 놓으면: 빈 바탕화면이면 바탕화면 폴더로
-        if (away) return run(["torii-fs", "desktop-drop", op].concat(paths))
+        if (away) return run(["buk-fs", "desktop-drop", op].concat(paths))
         if (!target) return
-        if (target.endsWith("/Trash/files")) run(["torii-fs", "trash"].concat(paths))
-        else run(["torii-fs", op, target].concat(paths))
+        if (target.endsWith("/Trash/files")) run(["buk-fs", "trash"].concat(paths))
+        else run(["buk-fs", op, target].concat(paths))
     }
     function cancelDrag() { dragging = []; dropTarget = ""; outside = false }
 
@@ -143,10 +143,10 @@ FloatingWindow {
         // 바탕화면에서 끌어다 놓은 것: 마우스 아래 폴더, 없으면 지금 보는 폴더로
         function onDroppedOnFiles(paths, at, copy) {
             if (!win.visible) return
-            if (win.inTrash) return win.run(["torii-fs", "trash"].concat(paths))
+            if (win.inTrash) return win.run(["buk-fs", "trash"].concat(paths))
             const target = win.folderAt(at) || win.path
-            if (target.endsWith("/Trash/files")) win.run(["torii-fs", "trash"].concat(paths))
-            else win.run(["torii-fs", copy ? "copy" : "move", target].concat(paths))
+            if (target.endsWith("/Trash/files")) win.run(["buk-fs", "trash"].concat(paths))
+            else win.run(["buk-fs", copy ? "copy" : "move", target].concat(paths))
         }
     }
 
@@ -177,10 +177,10 @@ FloatingWindow {
     function copy(op) { if (selected.length) { clip = { op: op, paths: chosen() }; message = selected.length + "개를 " + (op === "move" ? "잘라냈어요." : "복사했어요.") } menuAt = null }
     function paste() {
         if (!clip.paths.length || inTrash) return
-        run(["torii-fs", clip.op, path].concat(clip.paths))
+        run(["buk-fs", clip.op, path].concat(clip.paths))
         if (clip.op === "move") clip = { op: "", paths: [] }
     }
-    function trash() { if (selected.length && !inTrash) run(["torii-fs", "trash"].concat(chosen())) }
+    function trash() { if (selected.length && !inTrash) run(["buk-fs", "trash"].concat(chosen())) }
     function ask(kind) {
         menuAt = null
         if (kind === "rename" && selected.length !== 1) return
@@ -192,13 +192,13 @@ FloatingWindow {
     }
     function commit() {
         const text = name.text.trim()
-        if (text) run(editing === "rename" ? ["torii-fs", "rename", full(selected[0]), text] : ["torii-fs", "mkdir", path, text])
+        if (text) run(editing === "rename" ? ["buk-fs", "rename", full(selected[0]), text] : ["buk-fs", "mkdir", path, text])
         editing = ""; selected = []; keys.forceActiveFocus()
     }
 
     Process {
         id: list
-        command: ["torii-fs", "list", win.path, win.hidden ? "1" : "0"]
+        command: ["buk-fs", "list", win.path, win.hidden ? "1" : "0"]
         stdout: StdioCollector {
             onStreamFinished: {
                 if (text === win.last || win.dragging.length) return
@@ -214,7 +214,7 @@ FloatingWindow {
     }
     Process {
         id: side
-        command: ["torii-fs", "places"]
+        command: ["buk-fs", "places"]
         stdout: StdioCollector { onStreamFinished: { try { win.places = JSON.parse(text) } catch (e) {} } }
     }
     Process {
@@ -294,7 +294,7 @@ FloatingWindow {
             id: tools
             anchors.right: parent.right; y: 10; spacing: 6
             PillButton { visible: !win.inTrash; text: "새 폴더"; onClicked: win.ask("mkdir") }
-            PillButton { visible: win.inTrash; text: "휴지통 비우기"; onClicked: Quickshell.execDetached(["torii-ctl", "settings-storage"]) }
+            PillButton { visible: win.inTrash; text: "휴지통 비우기"; onClicked: Quickshell.execDetached(["buk-ctl", "settings-storage"]) }
             PillButton { text: win.listView ? "아이콘" : "목록"; onClicked: win.listView = !win.listView }
             Rectangle {
                 width: 150; height: 28; radius: 8; color: Theme.raised
@@ -536,15 +536,15 @@ FloatingWindow {
                             const k = parent.modelData[0], paths = win.chosen()
                             win.menuAt = null
                             if (k === "open") { if (win.selected.length === 1) win.activate(win.selected[0]); else paths.forEach(p => Quickshell.execDetached(["xdg-open", p])) }
-                            else if (k === "extract") win.run(["torii-archive", "extract"].concat(paths))
-                            else if (k === "compress") win.run(["torii-archive", "compress"].concat(paths))
+                            else if (k === "extract") win.run(["buk-archive", "extract"].concat(paths))
+                            else if (k === "compress") win.run(["buk-archive", "compress"].concat(paths))
                             else if (k === "copy") win.copy("copy")
                             else if (k === "cut") win.copy("move")
                             else if (k === "paste") win.paste()
                             else if (k === "rename") win.ask("rename")
                             else if (k === "mkdir") win.ask("mkdir")
                             else if (k === "trash") win.trash()
-                            else if (k === "restore") win.run(["torii-fs", "restore"].concat(win.selected))
+                            else if (k === "restore") win.run(["buk-fs", "restore"].concat(win.selected))
                             else if (k === "wallpaper") Theme.set("wallpaper", paths[0])
                             else if (k === "terminal") Quickshell.execDetached(["foot", "--working-directory=" + win.path])
                             else if (k === "hidden") { win.hidden = !win.hidden; win.last = ""; win.refresh() }

@@ -9,7 +9,7 @@ PanelWindow {
     implicitWidth: Math.max(120, plate.width + 40)
     implicitHeight: Theme.iconSize + 62
     exclusiveZone: Theme.iconSize + 26
-    WlrLayershell.namespace: "torii-dock"
+    WlrLayershell.namespace: "buk-dock"
     color: "transparent"
     // Dock 판 바깥의 투명한 부분은 클릭이 뒤 창으로 통과
     mask: Region { item: plate }
@@ -57,12 +57,12 @@ PanelWindow {
             const h = minimized(w)
             if (!h || !Hyprland.focusedWorkspace) continue
             // 최소화하기 전의 위치와 크기로 되돌림 (titlebar.lua)
-            Quickshell.execDetached(["hyprctl", "eval", `torii.restore("${h.address}", ${Hyprland.focusedWorkspace.id})`])
+            Quickshell.execDetached(["hyprctl", "eval", `buk.restore("${h.address}", ${Hyprland.focusedWorkspace.id})`])
             return
         }
         // 윈도우 작업표시줄처럼: 창이 하나이고 지금 쓰는 중이면 최소화
         if (item.windows.length === 1 && item.windows[0].activated) {
-            Quickshell.execDetached(["torii-ctl", "minimize"])
+            Quickshell.execDetached(["buk-ctl", "minimize"])
             return
         }
         // 같은 앱의 창이 여러 개면 누를 때마다 다음 창으로

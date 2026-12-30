@@ -1,7 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=Disk Utility
-Name[ko]=디스크 유틸리티
-Icon=drive-harddisk
-Exec=torii-ctl disks
-Categories=Utility;

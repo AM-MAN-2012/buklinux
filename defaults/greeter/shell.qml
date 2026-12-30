@@ -27,7 +27,7 @@ ShellRoot {
                 else { win.message = message; Greetd.respond("") }
             }
             function onAuthFailure(message) { win.busy = false; win.message = "암호가 맞지 않아요."; password.text = ""; password.forceActiveFocus() }
-            function onReadyToLaunch() { Greetd.launch(["torii-session"], ["XDG_SESSION_TYPE=wayland", "XDG_CURRENT_DESKTOP=Hyprland"]) }
+            function onReadyToLaunch() { Greetd.launch(["buk-session"], ["XDG_SESSION_TYPE=wayland", "XDG_CURRENT_DESKTOP=Hyprland"]) }
             function onError(error) { win.busy = false; win.message = "로그인하지 못했어요: " + error }
         }
         Process {
@@ -55,7 +55,7 @@ ShellRoot {
             anchors.centerIn: parent
             anchors.verticalCenterOffset: 60
             spacing: 14
-            Image { anchors.horizontalCenter: parent.horizontalCenter; source: "file:///usr/share/torii-shell/shell/icons/emblem.png"; width: 140; height: 100; fillMode: Image.PreserveAspectFit; mipmap: true }
+            Image { anchors.horizontalCenter: parent.horizontalCenter; source: "file:///usr/share/buklinux/shell/icons/emblem.png"; width: 140; height: 100; fillMode: Image.PreserveAspectFit; mipmap: true }
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: win.users.length > 1 ? "‹  " + win.user + "  ›" : win.user

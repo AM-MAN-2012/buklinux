@@ -35,7 +35,7 @@ Column {
     Heading { text: "프린터" }
     Toggle {
         label: "인쇄 기능"; note: "켜면 같은 와이파이의 프린터를 자동으로 찾아요 (암호 필요)"
-        checked: page.on; onChanged: v => page.run(["pkexec", "/usr/bin/torii-admin", v ? "printer-on" : "printer-off"], "")
+        checked: page.on; onChanged: v => page.run(["pkexec", "/usr/bin/buk-admin", v ? "printer-on" : "printer-off"], "")
     }
     Label { visible: page.on && page.printers.length === 0; text: "아직 찾은 프린터가 없어요."; color: Theme.textDim }
     Repeater {
@@ -48,7 +48,7 @@ Column {
             Row {
                 anchors.right: parent.right; y: 3; spacing: 6
                 PillButton { text: "기본으로"; visible: page.main !== row.modelData; onClicked: page.run(["lpoptions", "-d", row.modelData], "기본 프린터를 바꿨어요.") }
-                PillButton { text: "테스트 인쇄"; onClicked: page.run(["lp", "-d", row.modelData, "/usr/share/torii-shell/defaults/testpage.pdf"], "테스트 페이지를 보냈어요.") }
+                PillButton { text: "테스트 인쇄"; onClicked: page.run(["lp", "-d", row.modelData, "/usr/share/buklinux/defaults/testpage.pdf"], "테스트 페이지를 보냈어요.") }
             }
         }
     }
