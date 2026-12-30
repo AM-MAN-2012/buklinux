@@ -12,7 +12,6 @@ FloatingWindow {
     color: Theme.background
 
     property int page: 0
-    property var pictures: []
     property var info: []
     readonly property var pages: ["화면", "Dock", "소리·밝기", "와이파이", "블루투스", "디스플레이", "정보",
         "입력", "전원·잠자기", "앱", "화면 효과", "접근성", "언어 및 시간", "저장 공간",
@@ -27,7 +26,7 @@ FloatingWindow {
     readonly property var apps: DesktopEntries.applications.values
         .filter(a => !a.noDisplay).sort((a, b) => a.name.localeCompare(b.name))
 
-    onVisibleChanged: if (visible) { Options.refresh(); list.running = true; about.running = true; Sys.refresh() }
+    onVisibleChanged: if (visible) { Options.refresh(); about.running = true; Sys.refresh() }
     // ✕로 닫아도 visible 이 true 로 남으므로, 열 때마다 창을 새로 띄움
     Connections {
         target: Ui
@@ -53,11 +52,6 @@ FloatingWindow {
         stdout: StdioCollector {
             onStreamFinished: { const path = text.replace(/\n$/, ""); if (path) Theme.set("wallpaper", path) }
         }
-    }
-    Process {
-        id: list
-        command: ["sh", "-c", "find \"$HOME/Pictures\" \"$HOME/Downloads\" \"$HOME/사진\" \"$HOME/다운로드\" -maxdepth 2 -type f \\( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.webp' \\) 2>/dev/null | head -n 60"]
-        stdout: StdioCollector { onStreamFinished: win.pictures = text.split("\n").filter(l => l) }
     }
     Process {
         id: about
@@ -143,21 +137,7 @@ FloatingWindow {
                 }
                 Label { text: "배경 사진"; font.weight: Font.Bold }
                 PillButton { text: "파일에서 선택…"; primary: true; onClicked: picker.running = true }
-                Label { visible: win.pictures.length === 0; text: "사진·다운로드 폴더의 사진은 여기에도 보여요."; color: Theme.textDim }
-                Flow {
-                    width: parent.width; spacing: 8
-                    Repeater {
-                        model: win.pictures
-                        Rectangle {
-                            required property string modelData
-                            width: 120; height: 70; color: Theme.raised
-                            border.width: Theme.wallpaper === modelData ? 3 : 0
-                            border.color: Theme.accent
-                            Image { anchors.fill: parent; anchors.margins: 3; source: Theme.fileUrl(parent.modelData); sourceSize.width: 240; fillMode: Image.PreserveAspectCrop; asynchronous: true }
-                            MouseArea { anchors.fill: parent; onClicked: Theme.set("wallpaper", parent.modelData) }
-                        }
-                    }
-                }
+                Label { visible: Theme.wallpaper !== ""; width: parent.width; color: Theme.textDim; elide: Text.ElideMiddle; text: "지금: " + Theme.wallpaper.split("/").pop() }
                 Rectangle {
                     width: 200; height: 30; radius: 8; color: Theme.raised
                     visible: Theme.wallpaper === ""

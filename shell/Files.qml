@@ -138,6 +138,18 @@ FloatingWindow {
     }
     function cancelDrag() { dragging = []; dropTarget = ""; outside = false }
 
+    Connections {
+        target: Ui
+        // 바탕화면에서 끌어다 놓은 것: 마우스 아래 폴더, 없으면 지금 보는 폴더로
+        function onDroppedOnFiles(paths, at, copy) {
+            if (!win.visible) return
+            if (win.inTrash) return win.run(["torii-fs", "trash"].concat(paths))
+            const target = win.folderAt(at) || win.path
+            if (target.endsWith("/Trash/files")) win.run(["torii-fs", "trash"].concat(paths))
+            else win.run(["torii-fs", copy ? "copy" : "move", target].concat(paths))
+        }
+    }
+
     readonly property var view: listView ? rows : grid
     function inContent(p) { const q = keys.mapToItem(view, p.x, p.y); return Qt.point(q.x + view.contentX, q.y + view.contentY) }
     function bandStart(p, mods) {

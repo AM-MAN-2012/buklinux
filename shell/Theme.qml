@@ -26,6 +26,7 @@ Singleton {
     readonly property string bellSound: conf.bellSound
     readonly property bool dnd: conf.dnd
     readonly property bool updateCheck: conf.updateCheck
+    readonly property var desktopSpots: conf.desktopSpots
     readonly property string dictateModel: conf.dictateModel
     readonly property string dictateLang: conf.dictateLang
     readonly property string controlIcon: conf.controlIcon
@@ -76,6 +77,7 @@ Singleton {
             property string bellSound: "soft"
             property bool dnd: false
             property bool updateCheck: true
+            property var desktopSpots: ({})
             property string dictateModel: "base"
             property string dictateLang: "ko"
             property string controlIcon: "star"
