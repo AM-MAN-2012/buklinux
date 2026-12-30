@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """창 관리자가 Hyprland 든 Wayfire 든 셸이 같은 말로 부탁할 수 있게 하는 번역기.
 Hyprland 에서는 인자를 그대로 hyprctl 에 넘기고, Wayfire 에서는 IPC·wlr-randr·설정 파일로 처리합니다."""
-import configparser, json, os, re, socket, struct, subprocess, sys, time
+import configparser, json, os, re, select, socket, struct, subprocess, sys, time
 
 CONF = os.path.join(os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config"), "buklinux")
 RUN = os.environ.get("XDG_RUNTIME_DIR") or "/tmp"
@@ -308,6 +308,32 @@ def activate(view_id):
     ipc("window-rules/focus-view", {"id": view_id})
 
 
+def watch_windows():
+    """창 위치가 바뀔 때마다 보이는 창들의 자리를 한 줄 JSON 으로 출력 (Dock 이 가려지는지 확인용)"""
+    s = socket.socket(socket.AF_UNIX)
+    s.connect(os.environ["WAYFIRE_SOCKET"])
+    body = json.dumps({"method": "window-rules/events/watch", "data": {}}).encode()
+    s.sendall(struct.pack("<I", len(body)) + body)
+    last = None
+    while True:
+        rects = []
+        for v in ipc("window-rules/list-views"):
+            if v.get("role") != "toplevel" or not v.get("mapped", True) or v.get("minimized"):
+                continue
+            g = v["geometry"]
+            rects.append({"o": v.get("output-name", ""), "x": g["x"], "y": g["y"], "w": g["width"], "h": g["height"]})
+        if rects != last:
+            last = rects
+            print(json.dumps(rects), flush=True)
+        # 다음 알림을 기다리고, 몰려오는 알림은 한꺼번에 비움
+        if not s.recv(65536):
+            return
+        end = time.time() + 0.2
+        while time.time() < end and select.select([s], [], [], 0.05)[0]:
+            if not s.recv(65536):
+                return
+
+
 def run(name, args):
     """buk.xxx(...) 부탁을 처리"""
     marked = os.path.join(RUN, "buk-marked")
@@ -404,6 +430,8 @@ def main(argv):
             run(name, json.loads("[" + inside + "]"))
     elif cmd == "minimize":
         run("minimize", [])
+    elif cmd == "watch-windows":
+        watch_windows()
     elif cmd == "thumbs":
         thumbs(words[1:])
     elif cmd == "activate":

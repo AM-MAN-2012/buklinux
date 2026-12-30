@@ -10,7 +10,8 @@ PanelWindow {
     implicitWidth: Math.max(640, plate.width + 40)
     // 위쪽 빈 곳은 창 목록이 뜨는 자리 (클릭은 뒤 창으로 통과)
     implicitHeight: Theme.iconSize + 330
-    exclusiveZone: covered ? 0 : Theme.iconSize + 26
+    exclusiveZone: covered && !Theme.dockFixed ? 0 : Theme.iconSize + 26
+    // (창을 끌어다 겹친 것만으로는 자리를 바꾸지 않아 다른 창이 움직이지 않음)
     WlrLayershell.namespace: "buk-dock"
     color: "transparent"
     // Dock 판 바깥의 투명한 부분은 클릭이 뒤 창으로 통과
@@ -72,10 +73,28 @@ PanelWindow {
     // 최대화·전체화면 창이 있으면 자리를 내주고, 1초 겹쳐 있다가 아래로 내려감
     readonly property bool covered: ToplevelManager.toplevels.values.some(w => !w.minimized && (w.maximized || w.fullscreen)
                                         && (w.screens.length === 0 || w.screens.includes(dock.screen)))
+    // 창을 아래로 끌어 Dock 에 겹쳤을 때도 같은 방식으로 내려감 (Wayfire: buk-wm watch-windows)
+    property var rects: []
+    readonly property bool overlapped: {
+        if (!dock.screen) return false
+        const left = (dock.screen.width - plate.width) / 2, right = left + plate.width
+        const top = dock.screen.height - plate.height - 6
+        return rects.some(v => v.o === dock.screen.name && v.x < right && v.x + v.w > left && v.y + v.h > top && v.y < dock.screen.height)
+    }
+    // 설정에서 고정하면 내려가지 않음
+    readonly property bool away: !Theme.dockFixed && (covered || overlapped)
+    Process {
+        id: watcher
+        running: dock.wayfire
+        command: ["buk-wm", "watch-windows"]
+        stdout: SplitParser { onRead: line => { try { dock.rects = JSON.parse(line) } catch (e) {} } }
+        onExited: if (dock.wayfire) rewatch.start()
+    }
+    Timer { id: rewatch; interval: 3000; onTriggered: watcher.running = true }
     property bool tucked: false
     property bool peek: false
     readonly property bool hovering: plateHover.hovered || edgeHover.hovered || listHover.hovered
-    onCoveredChanged: { if (covered) linger.restart(); else { linger.stop(); tucked = false; peek = false } }
+    onAwayChanged: { if (away) linger.restart(); else { linger.stop(); tucked = false; peek = false } }
     onHoveringChanged: { if (hovering) { leave.stop(); peek = true } else leave.restart() }
     Timer { id: linger; interval: 1000; onTriggered: dock.tucked = true }
     Timer { id: leave; interval: 600; onTriggered: dock.peek = false }
@@ -84,7 +103,7 @@ PanelWindow {
     Item {
         id: edge
         anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
-        height: dock.covered ? 3 : 0
+        height: dock.away ? 3 : 0
         HoverHandler { id: edgeHover }
     }
 

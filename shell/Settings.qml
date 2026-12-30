@@ -169,6 +169,7 @@ FloatingWindow {
                     valueText: Theme.iconSize + "px"
                     onMoved: v => Theme.set("dockIconSize", Math.round(32 + v * 40))
                 }
+                Toggle { label: "Dock 고정"; note: "항상 보이고 내려가지 않음"; checked: Theme.dockFixed; onChanged: v => Theme.set("dockFixed", v) }
                 Label { text: "Dock에 고정할 앱"; font.weight: Font.Bold }
                 Repeater {
                     model: win.page === 1 ? win.apps : []

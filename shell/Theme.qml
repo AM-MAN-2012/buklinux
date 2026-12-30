@@ -42,6 +42,7 @@ Singleton {
     readonly property bool clockSeconds: conf.clockSeconds
     readonly property var hiddenApps: conf.hiddenApps
     readonly property int iconSize: conf.dockIconSize
+    readonly property bool dockFixed: conf.dockFixed
     readonly property int barHeight: 30
     readonly property int radius: 14
     readonly property color background: conf.background
@@ -74,6 +75,7 @@ Singleton {
             property string wallpaperBottom: "#b79af0"
             property string font: "Noto Sans CJK KR"
             property int dockIconSize: 48
+            property bool dockFixed: false
             property bool showEmblem: true
             property bool clock24: false
             property int saverAt: 20
