@@ -8,11 +8,52 @@ PanelWindow {
     anchors { bottom: true }
     implicitWidth: Math.max(120, plate.width + 40)
     implicitHeight: Theme.iconSize + 62
-    exclusiveZone: Theme.iconSize + 26
+    exclusiveZone: covered ? 0 : Theme.iconSize + 26
     WlrLayershell.namespace: "buk-dock"
     color: "transparent"
     // Dock 판 바깥의 투명한 부분은 클릭이 뒤 창으로 통과
-    mask: Region { item: plate }
+    mask: Region { item: plate; Region { item: edge } }
+
+    // 최대화·전체화면 창이 있으면 자리를 내주고, 1초 겹쳐 있다가 아래로 내려감
+    readonly property bool covered: ToplevelManager.toplevels.values.some(w => !w.minimized && (w.maximized || w.fullscreen)
+                                        && (w.screens.length === 0 || w.screens.includes(dock.screen)))
+    property bool tucked: false
+    property bool peek: false
+    readonly property bool hovering: plateHover.hovered || edgeHover.hovered
+    onCoveredChanged: { if (covered) linger.restart(); else { linger.stop(); tucked = false; peek = false } }
+    onHoveringChanged: { if (hovering) { leave.stop(); peek = true } else leave.restart() }
+    Timer { id: linger; interval: 1000; onTriggered: dock.tucked = true }
+    Timer { id: leave; interval: 600; onTriggered: dock.peek = false }
+
+    // 숨었을 때 화면 맨 아래에 마우스를 대면 다시 올라옴
+    Item {
+        id: edge
+        anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
+        height: dock.covered ? 3 : 0
+        HoverHandler { id: edgeHover }
+    }
+
+    // 열려 있는 앱: 한 번 클릭은 그 창으로, 두 번 클릭은 새 창
+    property string clicked: ""
+    property var pending: null
+    Timer { id: single; interval: 280; onTriggered: { const item = dock.pending; dock.clicked = ""; if (item && item.windows.length) dock.press(item) } }
+    function tap(item) {
+        const again = single.running && clicked === item.name
+        if (item.windows.length === 0) {
+            // 아직 안 열린 앱은 바로 실행하고, 이어지는 두 번째 클릭은 무시
+            if (again) return
+            clicked = item.name; pending = null; single.restart()
+            Apps.launch(item.entry)
+            return
+        }
+        if (again) {
+            single.stop(); clicked = ""
+            if (pending) Apps.launch(item.entry)
+            return
+        }
+        if (single.running && pending) press(pending)
+        clicked = item.name; pending = item; single.restart()
+    }
 
     // 고정 앱 다음에, 실행 중이지만 고정되지 않은 앱
     readonly property var items: {
@@ -72,7 +113,10 @@ PanelWindow {
 
     Rectangle {
         id: plate
-        anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 6 }
+        anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom
+                  bottomMargin: dock.tucked && !dock.peek ? -(Theme.iconSize + 30) : 6 }
+        Behavior on anchors.bottomMargin { NumberAnimation { duration: 320; easing.type: Easing.InOutCubic } }
+        HoverHandler { id: plateHover }
         width: row.width + 20
         height: Theme.iconSize + 18
         radius: 18
@@ -131,7 +175,7 @@ PanelWindow {
                         hoverEnabled: true
                         acceptedButtons: Qt.LeftButton | Qt.MiddleButton
                         // 가운데 클릭: 새 창
-                        onClicked: e => e.button === Qt.MiddleButton ? Apps.launch(slot.modelData.entry) : dock.press(slot.modelData)
+                        onClicked: e => e.button === Qt.MiddleButton ? Apps.launch(slot.modelData.entry) : dock.tap(slot.modelData)
                     }
                 }
             }
