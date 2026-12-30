@@ -111,6 +111,21 @@ PanelWindow {
         item.windows[(now + 1) % item.windows.length].activate()
     }
 
+    // 창마다 Dock 아이콘 자리를 알려줘서, 최소화하면 그 아이콘으로 들어가게 함
+    // (Dock 이 내려가 있어도 올라와 있을 때의 자리를 알려줌)
+    function place() {
+        if (!dock.wayfire) return
+        for (let i = 0; i < icons.count; i++) {
+            const slot = icons.itemAt(i)
+            if (!slot) continue
+            const at = Qt.rect(plate.x + row.x + slot.x, dock.height - plate.height, Theme.iconSize, Theme.iconSize)
+            for (const w of slot.modelData.windows) w.setRectangle(dock, at)
+        }
+    }
+    readonly property var placeKey: [items, width, height, plate.width]
+    onPlaceKeyChanged: placeLater.restart()
+    Timer { id: placeLater; interval: 60; running: true; onTriggered: dock.place() }
+
     Rectangle {
         id: plate
         anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom
@@ -143,6 +158,7 @@ PanelWindow {
             Rectangle { width: 1; height: Theme.iconSize - 8; y: 4; color: Theme.line; visible: dock.items.length > 0 }
 
             Repeater {
+                id: icons
                 model: dock.items
                 Item {
                     id: slot
