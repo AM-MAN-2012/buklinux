@@ -9,12 +9,12 @@ Arch Linux CLI에서 설치하는 데스크톱 환경입니다. 상단바, Dock,
 Arch Linux(x86_64)를 Minimal로 설치하고 일반 사용자로 로그인한 뒤:
 
     sudo pacman -Syu --needed base-devel git
-    git clone https://github.com/AM-MAN-2012/torii-shell.git
-    cd torii-shell
+    git clone https://github.com/AM-MAN-2012/buklinux.git
+    cd buklinux
     makepkg -si
     buk-session
 
-업데이트: `cd torii-shell && git pull && makepkg -sif` 후 다시 로그인.
+업데이트: `cd buklinux && git pull && makepkg -sif` 후 다시 로그인.
 
 둥근 창 모서리는 3D 가속이 필요합니다. 가속이 없는 가상 머신에서는 화면이 멈출 수 있습니다.
 
