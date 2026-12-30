@@ -1,8 +1,8 @@
 pkgname=buklinux
-pkgver=0.19.0
+pkgver=0.20.0
 pkgrel=1
 pkgdesc="A macOS-like desktop shell written from scratch with Quickshell"
-arch=('any')
+arch=('x86_64')
 license=('custom')
 options=('!debug')
 # 예전 이름(torii-shell) 패키지를 대신함
@@ -22,11 +22,21 @@ depends=('hyprland' 'quickshell' 'qt6-svg' 'qt6-wayland' 'qt6-imageformats' 'web
          'cups' 'cups-filters' 'avahi' 'nss-mdns' 'ipp-usb' 'ufw'
          'whisper-cpp' 'wtype' 'git' 'less'
          'noto-fonts-emoji' 'fprintd' 'networkmanager-openvpn' 'dnsmasq' 'wireguard-tools' 'curl'
-         'wayfire' 'wlr-randr' 'wlopm' 'wlsunset' 'xdg-desktop-portal-wlr')
+         'wayfire' 'wlr-randr' 'wlopm' 'wlsunset' 'xdg-desktop-portal-wlr' 'gtk4')
+# Wayfire 둥근 창 모서리 플러그인 (MIT). 시험한 커밋으로 고정
+makedepends=('git' 'meson' 'ninja' 'cmake' 'glm' 'vulkan-headers')
+source=("pixdecor::git+https://github.com/soreau/pixdecor.git#commit=bbe05b472d7b81537ebadc594f0b6fe70b94c20d")
+sha256sums=('SKIP')
 optdepends=('firefox: web browser pinned to the dock'
             'fcitx5-configtool: input method settings')
 
+build() {
+  meson setup --wipe "$srcdir/build-pixdecor" "$srcdir/pixdecor" --prefix=/usr
+  ninja -C "$srcdir/build-pixdecor"
+}
+
 package() {
+  DESTDIR="$pkgdir" meson install -C "$srcdir/build-pixdecor"
   local share="$pkgdir/usr/share/buklinux"
   install -d "$share"
   cp -r --no-preserve=ownership "$startdir/shell" "$startdir/defaults" "$share/"
