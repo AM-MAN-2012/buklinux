@@ -75,7 +75,7 @@ PanelWindow {
             active: Ui.panel === "control"
             onClicked: Ui.toggle("control")
             Image { source: "icons/wifi.svg"; width: 17; height: 17; sourceSize: Qt.size(34, 34); opacity: Sys.wifi ? 1 : 0.4 }
-            Image { source: "icons/control.svg"; width: 17; height: 17; sourceSize: Qt.size(34, 34) }
+            Image { source: "icons/control-" + Theme.controlIcon + ".svg"; width: 17; height: 17; sourceSize: Qt.size(34, 34) }
         }
         BarButton {
             active: Ui.panel === "notify"

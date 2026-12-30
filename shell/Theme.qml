@@ -25,6 +25,10 @@ Singleton {
     readonly property bool powerOn: conf.powerOn
     readonly property string bellSound: conf.bellSound
     readonly property bool dnd: conf.dnd
+    readonly property string controlIcon: conf.controlIcon
+    readonly property string termIcon: conf.termIcon
+    readonly property string termFont: conf.termFont
+    readonly property int termSize: conf.termSize
     readonly property bool clipHistory: conf.clipHistory
     readonly property bool saverEffects: conf.saverEffects
     readonly property bool clockSeconds: conf.clockSeconds
@@ -68,6 +72,10 @@ Singleton {
             property bool powerOn: true
             property string bellSound: "soft"
             property bool dnd: false
+            property string controlIcon: "star"
+            property string termIcon: "torii"
+            property string termFont: ""
+            property int termSize: 11
             property bool clipHistory: true
             property bool saverEffects: true
             property bool clockSeconds: false

@@ -175,6 +175,7 @@ FloatingWindow {
                     valueText: Math.round(Theme.panelOpacity * 100) + "%"
                     onMoved: v => Theme.set("panelOpacity", 0.3 + v * 0.7)
                 }
+                StylePicks { width: parent.width }
             }
 
             Column {

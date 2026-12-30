@@ -99,3 +99,4 @@ PIN 입력이 필요한 장치(일부 키보드)는 `bluetoothctl` 로 페어링
 - PDF 보기 (`torii-ctl pdf`)
 - 클립보드 기록 (Super+V)
 - 화면·영역 녹화 (`torii-record`, 캡처 막대에서)
+- 0.10.1: 설정 → 화면에서 제어센터 아이콘, 터미널 아이콘·글꼴 고르기 (`torii-term`)
