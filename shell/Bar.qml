@@ -35,6 +35,19 @@ PanelWindow {
     Row {
         anchors { right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
         spacing: 2
+        // 방송 현황: 왼쪽 클릭은 방송 중이면 바로 열기, 오른쪽 클릭은 메뉴
+        BarButton {
+            visible: Theme.liveShow
+            active: Ui.panel === "live"
+            onClicked: if (Live.status === "OPEN") Live.open(Live.liveUrl); else Ui.toggle("live")
+            onRightClicked: Ui.toggle("live")
+            Rectangle { width: 8; height: 8; radius: 4; anchors.verticalCenter: parent.verticalCenter; color: Live.status === "OPEN" ? "#ff4d5e" : Theme.line }
+            Label {
+                text: Live.member[1] + (Live.status === "OPEN" ? " 방송 중" : "")
+                color: Live.status === "OPEN" ? Theme.text : Theme.textDim
+                font.weight: Live.status === "OPEN" ? Font.Bold : Font.Normal
+            }
+        }
         BarButton {
             visible: Theme.updateCheck && Updates.count > 0
             onClicked: Updates.run()

@@ -27,6 +27,10 @@ Singleton {
     readonly property bool dnd: conf.dnd
     readonly property bool updateCheck: conf.updateCheck
     readonly property var desktopSpots: conf.desktopSpots
+    readonly property bool stelDays: conf.stelDays
+    readonly property bool liveShow: conf.liveShow
+    readonly property bool liveAutoOpen: conf.liveAutoOpen
+    readonly property string liveMember: conf.liveMember
     readonly property string dictateModel: conf.dictateModel
     readonly property string dictateLang: conf.dictateLang
     readonly property string controlIcon: conf.controlIcon
@@ -78,6 +82,10 @@ Singleton {
             property bool dnd: false
             property bool updateCheck: true
             property var desktopSpots: ({})
+            property bool stelDays: true
+            property bool liveShow: true
+            property bool liveAutoOpen: false
+            property string liveMember: "부키"
             property string dictateModel: "base"
             property string dictateLang: "ko"
             property string controlIcon: "star"

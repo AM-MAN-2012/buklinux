@@ -38,6 +38,7 @@ ShellRoot {
     Calculator { id: calculator }
     Calendar { id: calendar }
     EmojiPanel {}
+    LivePanel {}
 
     // 터미널 경고음 연결
     Component.onCompleted: {

@@ -1,5 +1,5 @@
 pkgname=torii-shell
-pkgver=0.15.0
+pkgver=0.16.0
 pkgrel=1
 pkgdesc="A macOS-like desktop shell written from scratch with Quickshell"
 arch=('x86_64')
@@ -17,7 +17,7 @@ depends=('hyprland' 'quickshell' 'qt6-svg' 'qt6-wayland' 'qt6-imageformats' 'web
          'greetd' 'greetd-agreety' 'cage' 'pacman-contrib'
          'cups' 'cups-filters' 'avahi' 'nss-mdns' 'ipp-usb' 'ufw'
          'whisper-cpp' 'wtype' 'git' 'less'
-         'noto-fonts-emoji' 'fprintd' 'networkmanager-openvpn' 'dnsmasq' 'wireguard-tools')
+         'noto-fonts-emoji' 'fprintd' 'networkmanager-openvpn' 'dnsmasq' 'wireguard-tools' 'curl')
 makedepends=('git' 'gcc' 'make' 'pkgconf')
 # 창 버튼용 공식 플러그인. Hyprland 0.57.2에 맞춘 커밋으로 고정
 source=("hyprland-plugins::git+https://github.com/hyprwm/hyprland-plugins.git#commit=2e03a09a92ba8b0adcd2840a69d84ffc2174b886")

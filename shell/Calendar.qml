@@ -111,18 +111,23 @@ FloatingWindow {
             }
             Label { visible: win.message !== ""; width: parent.width; wrapMode: Text.WordWrap; text: win.message; font.pixelSize: 11 }
         }
+        Toggle {
+            anchors { left: parent.left; right: parent.right; bottom: parent.bottom; margins: 12 }
+            width: undefined
+            label: "스텔라이브 기념일"; checked: Theme.stelDays; onChanged: v => Theme.set("stelDays", v)
+        }
         ListView {
-            anchors { fill: parent; margins: 12; topMargin: 130 }
+            anchors { fill: parent; margins: 12; topMargin: 130; bottomMargin: 56 }
             clip: true; spacing: 6; boundsBehavior: Flickable.StopAtBounds
             model: Events.on(win.picked)
             delegate: Rectangle {
                 required property var modelData
                 width: ListView.view.width; height: 44; radius: 8; color: Theme.background
                 Label { x: 8; y: 3; width: parent.width - 34; height: 20; text: parent.modelData.title; textFormat: Text.PlainText }
-                Label { x: 8; y: 22; height: 18; text: parent.modelData.time || "하루 종일"; font.pixelSize: 11; color: Theme.textDim }
+                Label { x: 8; y: 22; height: 18; text: parent.modelData.id === 0 ? "매년" : parent.modelData.time || "하루 종일"; font.pixelSize: 11; color: Theme.textDim }
                 Label {
                     anchors { right: parent.right; rightMargin: 10 }
-                    height: 44; text: "✕"; color: Theme.textDim
+                    height: 44; text: "✕"; color: Theme.textDim; visible: modelData.id !== 0
                     MouseArea { anchors.fill: parent; anchors.margins: -6; onClicked: Events.remove(modelData.id) }
                 }
             }

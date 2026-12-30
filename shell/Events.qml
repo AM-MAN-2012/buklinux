@@ -3,6 +3,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import "stellive.js" as Stel
 
 Singleton {
     id: root
@@ -10,7 +11,11 @@ Singleton {
     property var told: ({})
     readonly property string path: (Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config") + "/torii-shell/events.json"
 
-    function on(date) { return all.filter(e => e.date === date).sort((a, b) => a.time.localeCompare(b.time)) }
+    // 매년 돌아오는 기념일(id 없음)을 앞에, 내가 적은 일정을 뒤에
+    function on(date) {
+        const days = Theme.stelDays ? Stel.on(date).map(t => ({ id: 0, date: date, time: "", title: t })) : []
+        return days.concat(all.filter(e => e.date === date).sort((a, b) => a.time.localeCompare(b.time)))
+    }
     function add(date, time, title) { save(all.concat({ id: Date.now(), date: date, time: time, title: title })) }
     function remove(id) { save(all.filter(e => e.id !== id)) }
     function save(next) { all = next; file.setText(JSON.stringify(next)) }
@@ -19,6 +24,12 @@ Singleton {
     // 지난 5분 안에 시작한 일정만 알림 (꺼져 있던 동안의 것은 건너뜀)
     function check() {
         const now = new Date()
+        // 오늘이 기념일이면 켠 뒤에 한 번 알려 줌
+        const today = key(now)
+        if (Theme.stelDays && !told[today]) {
+            told[today] = true
+            for (const t of Stel.on(today)) Quickshell.execDetached(["notify-send", "-a", "캘린더", "--", t, "오늘이에요"])
+        }
         for (const e of all) {
             if (!e.time || told[e.id]) continue
             const late = now - new Date(e.date + "T" + e.time + ":00")

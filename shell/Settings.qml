@@ -157,6 +157,7 @@ FloatingWindow {
                     onMoved: v => Theme.set("panelOpacity", 0.3 + v * 0.7)
                 }
                 StylePicks { width: parent.width }
+                Toggle { label: "상단바에 방송 현황"; checked: Theme.liveShow; onChanged: v => Theme.set("liveShow", v) }
             }
 
             Column {
