@@ -80,7 +80,7 @@ FloatingWindow {
         for (const e in g.engines) rows.push([e, Math.round(g.engines[e]) + "%"])
         rows.push(g.total ? ["전용 메모리", size(g.used) + " / " + size(g.total)] : ["메모리 (공유)", g.used ? size(g.used) : "알 수 없음"])
         if (g.mhz) rows.push(["클럭", g.mhz + " MHz"])
-        rows.push(["온도", g.temp === null ? "알 수 없음" : g.temp + "°C"])
+        rows.push([g.chip ? "온도 (CPU 칩)" : "온도", g.temp === null ? "알 수 없음" : g.temp + "°C"])
         return rows
     }
 
@@ -219,8 +219,8 @@ FloatingWindow {
             Graph {
                 id: big
                 visible: !(detail.cpu && detail.perCore)
-                anchors { left: parent.left; right: parent.right; top: heading.bottom; topMargin: 10 }
-                height: parent.height - 190
+                // 아래 항목이 몇 줄이든 잘리지 않게, 남는 높이를 그래프가 씀
+                anchors { left: parent.left; right: parent.right; top: heading.bottom; topMargin: 10; bottom: info.top; bottomMargin: 24 }
                 values: win.current ? win.past(win.current.graph) : []
                 second: detail.key.startsWith("net:") ? win.past("up:" + detail.key.slice(4)) : []
                 max: win.current ? win.current.max : 100
@@ -243,7 +243,8 @@ FloatingWindow {
             }
             Label { anchors { right: big.right; top: big.bottom } height: 18; font.pixelSize: 11; color: Theme.textDim; text: "최근 60초" }
             Flow {
-                anchors { left: parent.left; right: parent.right; top: big.bottom; topMargin: 24; bottom: parent.bottom }
+                id: info
+                anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
                 spacing: 12
                 Repeater {
                     model: win.facts

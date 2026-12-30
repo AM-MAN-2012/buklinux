@@ -181,6 +181,10 @@ def gpus(span):
             if slot.lower() in smi:
                 use, used, total, heat = smi[slot.lower()]
                 g.update(use=use, used=(used or 0) * 1048576, total=(total or 0) * 1048576, temp=heat)
+        # 인텔 내장 그래픽은 자체 온도 센서가 없어서, 같은 칩에 있는 CPU 온도를 보여 줌
+        if g["temp"] is None and vendor == "0x8086" and slot.startswith("0000:00:02"):
+            g["temp"] = sensor("coretemp")
+            g["chip"] = g["temp"] is not None
         out.append(g)
     # 전용 메모리가 큰 쪽(외장 그래픽)을 먼저
     return sorted(out, key=lambda g: -g["total"])
