@@ -21,6 +21,12 @@ Singleton {
     readonly property string font: conf.font
     readonly property var pinned: conf.pinned
     readonly property bool clock24: conf.clock24
+    readonly property int saverAt: conf.saverAt
+    readonly property bool powerOn: conf.powerOn
+    readonly property string bellSound: conf.bellSound
+    readonly property bool dnd: conf.dnd
+    readonly property bool clipHistory: conf.clipHistory
+    readonly property bool saverEffects: conf.saverEffects
     readonly property bool clockSeconds: conf.clockSeconds
     readonly property var hiddenApps: conf.hiddenApps
     readonly property int iconSize: conf.dockIconSize
@@ -58,6 +64,12 @@ Singleton {
             property int dockIconSize: 48
             property bool showEmblem: true
             property bool clock24: false
+            property int saverAt: 20
+            property bool powerOn: true
+            property string bellSound: "soft"
+            property bool dnd: false
+            property bool clipHistory: true
+            property bool saverEffects: true
             property bool clockSeconds: false
             property real emblemSize: 0.24
             property list<string> pinned: ["foot", "torii-files", "firefox"]

@@ -11,7 +11,7 @@ Overlay {
     readonly property var entries: [
         { label: "앱 검색", panel: "launcher" },
         { label: "터미널", command: ["foot"] },
-        { label: "파일", command: ["thunar"] },
+        { label: "파일", command: ["torii-ctl", "files"] },
         { label: "시스템 설정", settings: true },
         {},
         { label: "잠자기", command: ["systemctl", "suspend"] },

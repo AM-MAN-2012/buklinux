@@ -36,8 +36,18 @@ PanelWindow {
         anchors { right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
         spacing: 2
         BarButton {
+            visible: Rec.recording
+            onClicked: Rec.stop()
+            Label { text: "● " + Math.floor(Rec.seconds / 60) + ":" + String(Rec.seconds % 60).padStart(2, "0") + "  정지"; color: "#ff7a85"; font.weight: Font.Bold }
+        }
+        BarButton {
             onClicked: Quickshell.execDetached(["fcitx5-remote", "-t"])
             Label { width: 16; horizontalAlignment: Text.AlignHCenter; font.weight: Font.Bold; text: Sys.hangul ? "한" : "A" }
+        }
+        BarButton {
+            visible: Theme.powerOn && Power.mode !== "" && Power.mode !== "balanced"
+            onClicked: Ui.openSettings(8)
+            Label { text: Power.names[Power.mode] || ""; color: Power.mode === "power-saver" ? "#6ee7a0" : Power.mode === "max" ? "#ff7a85" : "#fbbf24"; font.weight: Font.Bold }
         }
         BarButton {
             visible: Sys.battery >= 0
@@ -67,10 +77,12 @@ PanelWindow {
             Image { source: "icons/wifi.svg"; width: 17; height: 17; sourceSize: Qt.size(34, 34); opacity: Sys.wifi ? 1 : 0.4 }
             Image { source: "icons/control.svg"; width: 17; height: 17; sourceSize: Qt.size(34, 34) }
         }
-        Label {
-            height: 24
-            leftPadding: 6; rightPadding: 6
-            text: clock.date.toLocaleString(Qt.locale("ko_KR"), "M월 d일 (ddd)  " + (Theme.clock24 ? "HH:mm" : "AP h:mm") + (Theme.clockSeconds ? ":ss" : ""))
+        BarButton {
+            active: Ui.panel === "notify"
+            onClicked: Ui.toggle("notify")
+            Rectangle { visible: Notify.count > 0; width: 7; height: 7; radius: 4; color: Theme.accent; anchors.verticalCenter: parent.verticalCenter }
+            Label { visible: Theme.dnd; text: "방해 금지"; color: Theme.textDim; font.pixelSize: 11 }
+            Label { text: clock.date.toLocaleString(Qt.locale("ko_KR"), "M월 d일 (ddd)  " + (Theme.clock24 ? "HH:mm" : "AP h:mm") + (Theme.clockSeconds ? ":ss" : "")) }
         }
     }
 }

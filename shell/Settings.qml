@@ -208,6 +208,7 @@ FloatingWindow {
                 SliderRow { width: parent.width; label: Sys.muted ? "소리 (음소거)" : "소리"; value: Sys.volume; onMoved: v => Sys.setVolume(v) }
                 OutputList { width: parent.width }
                 SliderRow { width: parent.width; label: "밝기"; visible: Sys.brightness >= 0; value: Math.max(0, Sys.brightness); onMoved: v => Sys.setBrightness(v) }
+                BellSound { width: parent.width }
             }
 
             WifiPage { visible: win.page === 3; width: parent.width; active: win.visible && win.page === 3 }

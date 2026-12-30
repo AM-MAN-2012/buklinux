@@ -36,7 +36,7 @@ FloatingWindow {
         add("mem", 100 * data.mem.used / data.mem.total)
         for (const d of data.disks) { add("disk:" + d.name, d.use); add("read:" + d.name, d.read); add("write:" + d.name, d.write) }
         for (const n of data.nets) { add("down:" + n.name, n.down); add("up:" + n.name, n.up) }
-        for (const g of data.gpus) { add("gpu:" + g.name, g.use); add("vram:" + g.name, g.total ? 100 * g.used / g.total : 0) }
+        for (const g of data.gpus) { add("gpu:" + g.name, g.use || 0); add("vram:" + g.name, g.total ? 100 * g.used / g.total : 0) }
         history = next
         stats = data
     }
@@ -49,7 +49,7 @@ FloatingWindow {
                      { key: "mem", name: "메모리", sub: size(s.mem.used) + " / " + size(s.mem.total), graph: "mem", max: 100 }]
         for (const d of s.disks) out.push({ key: "disk:" + d.name, name: "디스크 " + d.name, sub: d.use.toFixed(0) + "%", graph: "disk:" + d.name, max: 100 })
         for (const n of s.nets) out.push({ key: "net:" + n.name, name: (/^wl/.test(n.name) ? "Wi-Fi " : "이더넷 ") + n.name, sub: "↓" + size(n.down) + " ↑" + size(n.up), graph: "down:" + n.name, max: 0 })
-        s.gpus.forEach((g, i) => out.push({ key: "gpu:" + g.name, name: "GPU " + i, sub: g.use + "%" + (g.temp !== null ? "  " + g.temp + "°C" : ""), graph: "gpu:" + g.name, max: 100 }))
+        s.gpus.forEach((g, i) => out.push({ key: "gpu:" + g.name, name: "GPU " + i, sub: (g.use === null ? (g.mhz ? g.mhz + " MHz" : "측정 불가") : Math.round(g.use) + "%") + (g.temp !== null ? "  " + g.temp + "°C" : ""), graph: "gpu:" + g.name, max: 100 }))
         return out
     }
     readonly property var current: items.find(i => i.key === picked) || items[0] || null
@@ -75,7 +75,13 @@ FloatingWindow {
             return n ? [["받기 (보라)", size(n.down) + "/s"], ["보내기 (노랑)", size(n.up) + "/s"]] : []
         }
         const g = s.gpus.find(g => g.name === name)
-        return g ? [["사용률", g.use + "%"], ["전용 메모리", size(g.used) + " / " + size(g.total)], ["온도", g.temp === null ? "알 수 없음" : g.temp + "°C"]] : []
+        if (!g) return []
+        const rows = [["사용률", g.use === null ? "알 수 없음" : Math.round(g.use) + "%"]]
+        for (const e in g.engines) rows.push([e, Math.round(g.engines[e]) + "%"])
+        rows.push(g.total ? ["전용 메모리", size(g.used) + " / " + size(g.total)] : ["메모리 (공유)", g.used ? size(g.used) : "알 수 없음"])
+        if (g.mhz) rows.push(["클럭", g.mhz + " MHz"])
+        rows.push(["온도", g.temp === null ? "알 수 없음" : g.temp + "°C"])
+        return rows
     }
 
     readonly property var rows: {
@@ -207,7 +213,7 @@ FloatingWindow {
             property bool perCore: false
 
             Label { id: heading; width: parent.width - 120; height: 28; font.pixelSize: 18; font.weight: Font.Bold
-                text: !win.current ? "측정하는 중…" : detail.cpu ? win.stats.cpu.name : win.current.name; elide: Text.ElideRight }
+                text: !win.current ? "측정하는 중…" : detail.cpu ? win.stats.cpu.name : detail.key.startsWith("gpu:") ? (win.stats.gpus.find(g => "gpu:" + g.name === detail.key) || { model: win.current.name }).model : win.current.name; elide: Text.ElideRight }
             PillButton { visible: detail.cpu; anchors.right: parent.right; text: detail.perCore ? "전체 보기" : "코어별 보기"; onClicked: detail.perCore = !detail.perCore }
 
             Graph {

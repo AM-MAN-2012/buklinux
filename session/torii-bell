@@ -1,0 +1,53 @@
+#!/usr/bin/python3 -I
+"""터미널 경고음. torii-bell [소리] | torii-bell --setup (foot 터미널에 연결)"""
+import fcntl, json, os, subprocess, sys
+
+conf = os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config")
+SOUNDS = "/usr/share/torii-shell/defaults/sounds"
+LINE = "include=/usr/share/torii-shell/defaults/foot-bell.ini"
+
+
+def setup():
+    path = os.path.join(conf, "foot", "foot.ini")
+    try:
+        with open(path, encoding="utf-8") as f:
+            old = f.read()
+    except FileNotFoundError:
+        old = ""
+    if LINE in old.splitlines():
+        return
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    # 맨 앞에 넣어야 함. 뒤쪽에 적어 둔 내 설정이 있으면 그것이 우선
+    with open(path, "w", encoding="utf-8") as f:
+        f.write("# torii-shell: 터미널 경고음\n" + LINE + "\n" + old)
+
+
+def play(name):
+    if not name:
+        try:
+            with open(os.path.join(conf, "torii-shell", "config.json"), encoding="utf-8") as f:
+                name = json.load(f).get("bellSound")
+        except (OSError, ValueError):
+            pass
+    name = name or "soft"
+    if name == "none":
+        return
+    path = name if name.startswith("/") else os.path.join(SOUNDS, os.path.basename(name) + ".wav")
+    if not os.path.isfile(path):
+        path = os.path.join(SOUNDS, "soft.wav")
+    # 키를 누르고 있어도 소리가 겹치지 않게
+    lock = open(os.path.join(os.environ.get("XDG_RUNTIME_DIR") or "/tmp", "torii-bell.lock"), "w")
+    try:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        return
+    try:
+        subprocess.run(["pw-play", "--volume=0.6", path], timeout=3)
+    except subprocess.TimeoutExpired:
+        pass
+
+
+if sys.argv[1:] == ["--setup"]:
+    setup()
+else:
+    play(sys.argv[1] if len(sys.argv) > 1 else "")

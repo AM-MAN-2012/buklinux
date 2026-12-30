@@ -1,5 +1,6 @@
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import Quickshell.Networking
 
 Column {
@@ -16,7 +17,28 @@ Column {
 
     // 이 화면이 열려 있을 때만 주변 네트워크를 검색
     Binding { target: page.device; property: "scannerEnabled"; value: page.active; when: page.device !== null }
-    onActiveChanged: if (!active) { target = null; message = "" }
+    onActiveChanged: if (!active) { target = null; message = ""; hiddenOpen = false; secret.text = "" }
+
+    property bool hiddenOpen: false
+    property string hiddenNote: ""
+    function joinHidden() {
+        if (join.running) return
+        if (!ssid.text) { hiddenNote = "네트워크 이름을 입력해 주세요."; return }
+        if (secret.text && secret.text.length < 8) { hiddenNote = "비밀번호는 8자 이상이어야 해요."; return }
+        hiddenNote = "연결 중…"
+        join.command = ["torii-system", "wifi-hidden", ssid.text]
+        join.stdinEnabled = true
+        join.running = true
+    }
+    Process {
+        id: join
+        onStarted: { write(secret.text + "\n"); stdinEnabled = false }
+        stderr: StdioCollector { id: joinError }
+        onExited: code => {
+            page.hiddenNote = code === 0 ? "연결했어요." : joinError.text.trim().split("\n").pop()
+            if (code === 0) secret.text = ""
+        }
+    }
 
     function isOpen(n) { return n.security === WifiSecurityType.Open || n.security === WifiSecurityType.Owe }
     function choose(n) {
@@ -99,5 +121,38 @@ Column {
                 PillButton { visible: row.modelData.known; text: "잊기"; onClicked: row.modelData.forget() }
             }
         }
+    }
+
+    PillButton {
+        visible: !!page.device && Networking.wifiEnabled
+        text: page.hiddenOpen ? "닫기" : "숨겨진 네트워크 연결"
+        onClicked: { page.hiddenOpen = !page.hiddenOpen; page.hiddenNote = ""; secret.text = ""; if (page.hiddenOpen) ssid.forceActiveFocus() }
+    }
+    Column {
+        visible: page.hiddenOpen
+        spacing: 8
+        Rectangle {
+            width: 260; height: 28; radius: 8; color: Theme.raised
+            TextInput {
+                id: ssid
+                anchors { fill: parent; leftMargin: 10; rightMargin: 10 }
+                verticalAlignment: TextInput.AlignVCenter; color: Theme.text; clip: true
+                KeyNavigation.tab: secret
+                Label { visible: !parent.text; height: parent.height; text: "네트워크 이름 (대소문자 구분)"; color: Theme.textDim }
+            }
+        }
+        Rectangle {
+            width: 260; height: 28; radius: 8; color: Theme.raised
+            TextInput {
+                id: secret
+                anchors { fill: parent; leftMargin: 10; rightMargin: 10 }
+                verticalAlignment: TextInput.AlignVCenter; color: Theme.text; clip: true
+                echoMode: TextInput.Password
+                onAccepted: page.joinHidden()
+                Label { visible: !parent.text; height: parent.height; text: "비밀번호 (없으면 비워 두기)"; color: Theme.textDim }
+            }
+        }
+        PillButton { text: "연결"; primary: true; onClicked: page.joinHidden() }
+        Label { text: page.hiddenNote; color: Theme.textDim }
     }
 }

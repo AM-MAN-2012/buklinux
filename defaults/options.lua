@@ -119,6 +119,14 @@ function torii.option(key, value)
   else idle(s) end
 end
 
+-- 절전일 때 효과를 끄고, 벗어나면 설정에서 고른 값으로 되돌림
+function torii.saver(on)
+  local s = load()
+  for _, key in ipairs({ "animations", "blur", "shadow" }) do
+    set_path(specs[key][2], not on and s[key] ~= "false")
+  end
+end
+
 function torii.zoom(step)
   local now = tonumber(load().zoom) or 1
   torii.option("zoom", string.format("%.2f", math.max(1, math.min(5, step == 0 and 1 or now + step))))

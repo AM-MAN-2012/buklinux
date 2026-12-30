@@ -12,6 +12,8 @@ hl.on("hyprland.start", function() hl.exec_cmd("systemctl --user start hyprpolki
 
 -- Super+E 는 파일 앱. 설정을 다 읽은 뒤에 예전 Thunar 단축키를 바꿈
 local function files_key()
+  hl.unbind("SUPER + V")
+  hl.bind("SUPER + V", hl.dsp.exec_cmd("torii-ctl clip"))
   hl.unbind("SUPER + E")
   hl.bind("SUPER + E", hl.dsp.exec_cmd("torii-ctl files"))
 end

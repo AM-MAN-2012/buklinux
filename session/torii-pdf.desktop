@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=PDF Viewer
+Name[ko]=PDF 보기
+Icon=application-pdf
+Exec=torii-ctl pdf %f
+MimeType=application/pdf;
+Categories=Office;Viewer;

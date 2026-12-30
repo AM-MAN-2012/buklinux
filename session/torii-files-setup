@@ -58,3 +58,19 @@ if not os.path.exists(done):
                 json.dump(data, f, indent=4, ensure_ascii=False)
     os.makedirs(os.path.dirname(done), exist_ok=True)
     open(done, "w").close()
+
+# 사진·동영상은 뷰어, 글은 메모장으로 열기 (한 번만. 이후에는 설정의 앱에서 바꿀 수 있음)
+done = os.path.join(conf, "torii-shell", "viewer-migrated")
+if not os.path.exists(done):
+    subprocess.run(["xdg-mime", "default", "torii-viewer.desktop", "image/png", "image/jpeg", "image/gif", "image/webp", "image/bmp",
+                    "video/mp4", "video/x-matroska", "video/webm", "video/quicktime", "video/x-msvideo"])
+    subprocess.run(["xdg-mime", "default", "torii-notes.desktop", "text/plain", "text/markdown"])
+    os.makedirs(os.path.dirname(done), exist_ok=True)
+    open(done, "w").close()
+
+# PDF 는 PDF 보기로 열기 (한 번만)
+done = os.path.join(conf, "torii-shell", "pdf-migrated")
+if not os.path.exists(done):
+    subprocess.run(["xdg-mime", "default", "torii-pdf.desktop", "application/pdf"])
+    os.makedirs(os.path.dirname(done), exist_ok=True)
+    open(done, "w").close()

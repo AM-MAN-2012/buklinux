@@ -25,7 +25,21 @@ ShellRoot {
     ShotPreview { id: shotPreview }
     DiskUtility { id: diskUtility }
     Files { id: files }
+    Notes { id: notes }
+    Viewer { id: viewer }
     ActivityMonitor { id: activity }
+    CameraApp { id: cameraApp }
+    PdfView { id: pdfView }
+    Popups {}
+    NotifyCenter {}
+    ClipPanel {}
+
+    // 터미널 경고음 연결
+    Component.onCompleted: {
+        Quickshell.execDetached(["torii-bell", "--setup"])
+        Quickshell.execDetached(["torii-files-setup"])
+        Clip.objectName = "clip"   // 클립보드 기록 시작
+    }
 
     // 터미널/단축키에서: torii-ctl launcher
     IpcHandler {
@@ -34,6 +48,10 @@ ShellRoot {
         function settings(): void { Ui.openSettings() }
         function shot(path: string): void { shotPreview.show(path) }
         function files(path: string): void { Ui.close(); files.open(path) }
+        function notes(path: string): void { Ui.close(); notes.open(path) }
+        function view(path: string): void { Ui.close(); viewer.open(path) }
+        function pdf(path: string): void { Ui.close(); pdfView.open(path) }
+        function camera(): void { Ui.close(); cameraApp.open() }
         function storage(): void { Ui.openSettings(13) }
         function disks(): void { Ui.close(); diskUtility.open() }
         function activity(): void { Ui.close(); activity.open() }

@@ -1,32 +1,39 @@
 import QtQuick
-import Quickshell
-import Quickshell.Io
 
 Column {
     id: page
     spacing: 10
     property bool active: false
-    property string profile: ""
-    onActiveChanged: if (active) get.running = true
-
-    Process {
-        id: get
-        command: ["powerprofilesctl", "get"]
-        stdout: StdioCollector { onStreamFinished: page.profile = text.trim() }
-    }
-    Process { id: put; onExited: get.running = true }
+    onActiveChanged: if (active) Power.refresh()
 
     Heading { text: "전원 모드" }
-    Choice {
-        visible: page.profile !== ""
-        label: "성능"
-        options: [["power-saver", "절전"], ["balanced", "균형"], ["performance", "최고 성능"]]
-        value: page.profile
-        onChosen: v => { put.command = ["powerprofilesctl", "set", v]; put.running = true }
-    }
-    Label {
-        visible: page.profile === ""; width: parent.width; wrapMode: Text.Wrap; color: Theme.textDim
-        text: "전원 모드를 쓰려면 터미널에서 한 번만 실행하세요:\nsudo systemctl enable --now power-profiles-daemon"
+    Toggle { label: "전원 모드"; note: Power.state; checked: Power.on; onChanged: v => Power.toggle(v) }
+    Label { visible: Power.message !== ""; text: Power.message; color: Theme.textDim; font.pixelSize: 11 }
+    Column {
+        visible: Power.on
+        width: page.width; spacing: 10
+        PowerModes {}
+        Label {
+            width: parent.width; wrapMode: Text.Wrap; color: Theme.textDim; font.pixelSize: 11
+            text: "최고의 성능: CPU·GPU 클럭을 낮추지 않고, 화면 효과와 잠자기를 멈춰요. 켜고 끌 때 암호가 필요하고, 열과 팬 소리·배터리 소모가 늘어요. 이 모드에서는 자동 절전이 작동하지 않아요."
+        }
+        Label {
+            visible: Power.profile !== "" && !Power.available.includes("performance")
+            text: "이 컴퓨터는 고성능 모드를 지원하지 않아요."; color: Theme.textDim
+        }
+        Choice {
+            visible: Power.hasBattery
+            label: "배터리로 쓸 때 자동 절전"
+            options: [["0", "안 함"], ["10", "10% 이하"], ["20", "20% 이하"], ["30", "30% 이하"], ["50", "50% 이하"], ["100", "항상"]]
+            value: String(Theme.saverAt)
+            onChosen: v => { Theme.set("saverAt", Number(v)); Power.wanted = false; Qt.callLater(Power.refresh) }
+        }
+        Toggle {
+            label: "절전일 때 효과 줄이기"
+            note: Power.hasBattery ? "흐림·그림자·애니메이션을 끄고 밝기를 40%로" : "흐림·그림자·애니메이션 끄기"
+            checked: Theme.saverEffects
+            onChanged: v => { Theme.set("saverEffects", v); Qt.callLater(Power.refresh) }
+        }
     }
     Heading { text: "자동으로" }
     Choice {

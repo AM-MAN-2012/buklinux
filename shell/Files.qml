@@ -28,6 +28,13 @@ FloatingWindow {
     property string last: ""
     property var menuAt: null        // 오른쪽 클릭 메뉴 위치
 
+    // 끌어서 옮기기
+    property var dragging: []        // 끌고 있는 경로
+    property point dragAt: Qt.point(0, 0)
+    property bool dragCopy: false    // Ctrl 을 누르면 복사
+    property bool dragged: false     // 끌고 난 뒤의 클릭은 무시
+    property string dropTarget: ""
+
     readonly property var shown: query ? entries.filter(e => e[0].toLowerCase().includes(query.toLowerCase())) : entries
     readonly property bool inTrash: path.endsWith("/Trash/files")
 
@@ -35,6 +42,7 @@ FloatingWindow {
         visible = false
         if (where) { path = where; past = []; future = [] }
         selected = []; editing = ""; menuAt = null; message = ""; last = ""
+        cancelDrag()
         Qt.callLater(() => { visible = true; side.running = true; refresh(); keys.forceActiveFocus() })
     }
     function refresh() { if (!list.running) list.running = true }
@@ -82,6 +90,44 @@ FloatingWindow {
         } else selected = [name]
         anchor = index
     }
+    function press() { dragged = false }
+    // p 는 창 기준 좌표. 조금 움직인 것은 클릭으로 봄
+    function drag(name, from, p, mods) {
+        if (inTrash) return
+        if (!dragging.length) {
+            if (Math.abs(p.x - from.x) + Math.abs(p.y - from.y) < 10) return
+            if (!selected.includes(name)) selected = [name]
+            dragging = chosen(); dragged = true; menuAt = null; editing = ""
+        }
+        dragAt = p
+        dragCopy = (mods & Qt.ControlModifier) !== 0
+        aim()
+    }
+    // 마우스 아래에 있는 폴더
+    function folderAt(p) {
+        const view = p.x < sidebar.width ? places_ : listView ? rows : grid
+        const q = keys.mapToItem(view, p.x, p.y)
+        if (q.x < 0 || q.y < 0 || q.x >= view.width || q.y >= view.height) return ""
+        const item = view.itemAt(q.x + view.contentX, q.y + view.contentY)
+        if (!item || !item.modelData) return ""
+        if (view === places_) return item.modelData[1]
+        return item.modelData[1] ? full(item.modelData[0]) : ""
+    }
+    function aim() {
+        const t = folderAt(dragAt)
+        const parent = x => x.slice(0, x.lastIndexOf("/")) || "/"
+        dropTarget = !t || dragging.includes(t) || (!dragCopy && dragging.every(x => parent(x) === t)) ? "" : t
+    }
+    function drop() {
+        if (!dragging.length) return
+        const paths = dragging, target = dropTarget, op = dragCopy ? "copy" : "move"
+        cancelDrag()
+        if (!target) return
+        if (target.endsWith("/Trash/files")) run(["torii-fs", "trash"].concat(paths))
+        else run(["torii-fs", op, target].concat(paths))
+    }
+    function cancelDrag() { dragging = []; dropTarget = "" }
+
     function copy(op) { if (selected.length) { clip = { op: op, paths: chosen() }; message = selected.length + "개를 " + (op === "move" ? "잘라냈어요." : "복사했어요.") } menuAt = null }
     function paste() {
         if (!clip.paths.length || inTrash) return
@@ -109,7 +155,7 @@ FloatingWindow {
         command: ["torii-fs", "list", win.path, win.hidden ? "1" : "0"]
         stdout: StdioCollector {
             onStreamFinished: {
-                if (text === win.last) return
+                if (text === win.last || win.dragging.length) return
                 let d
                 try { d = JSON.parse(text) } catch (e) { return }
                 if (d.path !== win.path) return
@@ -152,7 +198,7 @@ FloatingWindow {
             else if ((e.modifiers & Qt.AltModifier) && e.key === Qt.Key_Left) win.back()
             else if ((e.modifiers & Qt.AltModifier) && e.key === Qt.Key_Right) win.forward()
             else if ((e.key === Qt.Key_Return || e.key === Qt.Key_Enter) && win.selected.length === 1) win.activate(win.selected[0])
-            else if (e.key === Qt.Key_Escape) { win.selected = []; win.menuAt = null }
+            else if (e.key === Qt.Key_Escape) { if (win.dragging.length) win.cancelDrag(); else { win.selected = []; win.menuAt = null } }
             else return
             e.accepted = true
         }
@@ -164,6 +210,7 @@ FloatingWindow {
         width: 170; height: parent.height
         color: Theme.raised
         ListView {
+            id: places_
             anchors { fill: parent; margins: 8; topMargin: 12 }
             model: win.places; spacing: 2; clip: true; boundsBehavior: Flickable.StopAtBounds
             header: Label { height: 24; x: 8; text: "즐겨찾기"; color: Theme.textDim; font.pixelSize: 11; font.weight: Font.Bold }
@@ -172,6 +219,7 @@ FloatingWindow {
                 readonly property bool here: win.path === modelData[1]
                 width: ListView.view.width; height: 30; radius: 8
                 color: here ? Theme.line : area.containsMouse ? Theme.raised : "transparent"
+                border.color: win.dropTarget === modelData[1] ? Theme.accent : "transparent"; border.width: 2
                 Rectangle { x: 10; y: 10; width: 10; height: 10; radius: parent.modelData[0] === "휴지통" ? 2 : 5; color: parent.here ? Theme.accent : Theme.textDim }
                 Label { x: 28; height: 30; width: parent.width - 34; text: parent.modelData[0] }
                 MouseArea { id: area; anchors.fill: parent; hoverEnabled: true; onClicked: { win.go(parent.modelData[1]); keys.forceActiveFocus() } }
@@ -236,7 +284,7 @@ FloatingWindow {
                 readonly property bool on: win.selected.includes(modelData[0])
                 width: grid.cellWidth; height: grid.cellHeight
                 opacity: win.clip.op === "move" && win.clip.paths.includes(win.full(modelData[0])) ? 0.45 : 1
-                Rectangle { anchors.fill: parent; anchors.margins: 3; radius: 10; color: cell.on ? Theme.line : mouse.containsMouse ? Theme.raised : "transparent" }
+                Rectangle { anchors.fill: parent; anchors.margins: 3; radius: 10; color: cell.on ? Theme.line : mouse.containsMouse ? Theme.raised : "transparent"; border.width: 2; border.color: win.dropTarget === win.full(cell.modelData[0]) ? Theme.accent : "transparent" }
                 FileIcon { x: (parent.width - 64) / 2; y: 8; width: 64; height: 64; kind: cell.modelData[4]; ext: cell.modelData[5]; path: win.full(cell.modelData[0]) }
                 Label {
                     x: 6; y: 76; width: parent.width - 12; height: 30
@@ -246,12 +294,19 @@ FloatingWindow {
                 MouseArea {
                     id: mouse
                     anchors.fill: parent; hoverEnabled: true; acceptedButtons: Qt.LeftButton | Qt.RightButton
+                    preventStealing: true
+                    property point from
+                    onPressed: e => { win.press(); from = mapToItem(keys, e.x, e.y) }
+                    onPositionChanged: e => { if (pressedButtons & Qt.LeftButton) win.drag(cell.modelData[0], from, mapToItem(keys, e.x, e.y), e.modifiers) }
+                    onReleased: win.drop()
+                    onCanceled: win.cancelDrag()
                     onClicked: e => {
+                        if (win.dragged) return
                         keys.forceActiveFocus(); win.editing = ""
                         if (e.button === Qt.RightButton) { if (!cell.on) win.click(cell.index, 0); win.menuAt = mapToItem(keys, e.x, e.y) }
                         else { win.menuAt = null; win.click(cell.index, e.modifiers) }
                     }
-                    onDoubleClicked: e => { if (e.button === Qt.LeftButton) win.activate(cell.modelData[0]) }
+                    onDoubleClicked: e => { if (!win.dragged && e.button === Qt.LeftButton) win.activate(cell.modelData[0]) }
                 }
             }
         }
@@ -267,6 +322,7 @@ FloatingWindow {
                 readonly property bool on: win.selected.includes(modelData[0])
                 width: rows.width; height: 30; radius: 6
                 color: on ? Theme.line : rowMouse.containsMouse ? Theme.raised : "transparent"
+                border.width: 2; border.color: win.dropTarget === win.full(modelData[0]) ? Theme.accent : "transparent"
                 FileIcon { x: 6; y: 3; width: 24; height: 24; kind: row.modelData[4]; ext: row.modelData[5]; path: win.full(row.modelData[0]) }
                 Label { x: 38; height: 30; width: parent.width - 300; text: row.modelData[0] }
                 Label { x: parent.width - 250; height: 30; width: 150; color: Theme.textDim; text: Qt.formatDateTime(new Date(row.modelData[3] * 1000), "yyyy-MM-dd HH:mm") }
@@ -274,12 +330,19 @@ FloatingWindow {
                 MouseArea {
                     id: rowMouse
                     anchors.fill: parent; hoverEnabled: true; acceptedButtons: Qt.LeftButton | Qt.RightButton
+                    preventStealing: true
+                    property point from
+                    onPressed: e => { win.press(); from = mapToItem(keys, e.x, e.y) }
+                    onPositionChanged: e => { if (pressedButtons & Qt.LeftButton) win.drag(row.modelData[0], from, mapToItem(keys, e.x, e.y), e.modifiers) }
+                    onReleased: win.drop()
+                    onCanceled: win.cancelDrag()
                     onClicked: e => {
+                        if (win.dragged) return
                         keys.forceActiveFocus(); win.editing = ""
                         if (e.button === Qt.RightButton) { if (!row.on) win.click(row.index, 0); win.menuAt = mapToItem(keys, e.x, e.y) }
                         else { win.menuAt = null; win.click(row.index, e.modifiers) }
                     }
-                    onDoubleClicked: e => { if (e.button === Qt.LeftButton) win.activate(row.modelData[0]) }
+                    onDoubleClicked: e => { if (!win.dragged && e.button === Qt.LeftButton) win.activate(row.modelData[0]) }
                 }
             }
         }
@@ -293,6 +356,35 @@ FloatingWindow {
         Label {
             height: 26; width: parent.width; color: Theme.textDim; font.pixelSize: 11
             text: win.message || (win.selected.length ? win.selected.length + "개 선택" : win.shown.length + "개 항목")
+        }
+    }
+
+    Rectangle {
+        visible: win.dragging.length > 0
+        z: 10
+        x: win.dragAt.x + 14; y: win.dragAt.y + 10
+        width: ghost.implicitWidth + 20; height: 28; radius: 8
+        color: Theme.accent; opacity: 0.95
+        Label {
+            id: ghost
+            anchors.centerIn: parent; color: "#17122a"
+            text: {
+                const what = win.dragging.length === 1 ? win.dragging[0].split("/").pop() : win.dragging.length + "개"
+                const trash = win.dropTarget.endsWith("/Trash/files")
+                return what + (!win.dropTarget ? "" : trash ? "  →  휴지통" : win.dragCopy ? "  복사" : "  이동")
+            }
+        }
+    }
+    Timer {
+        interval: 30; repeat: true; running: win.dragging.length > 0
+        onTriggered: {
+            const view = win.listView ? rows : grid
+            const q = keys.mapToItem(view, win.dragAt.x, win.dragAt.y)
+            if (q.x < 0 || view.contentHeight <= view.height) return
+            const step = q.y < 30 ? -10 : q.y > view.height - 30 ? 10 : 0
+            if (!step) return
+            view.contentY = Math.max(0, Math.min(view.contentHeight - view.height, view.contentY + step))
+            win.aim()
         }
     }
 

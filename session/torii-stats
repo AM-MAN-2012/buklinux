@@ -1,6 +1,6 @@
 #!/usr/bin/python3
 """활성 상태 보기에 1초마다 시스템 정보를 JSON 한 줄씩 보냄"""
-import glob, json, os, pwd, shutil, sys, time
+import glob, json, os, pwd, shutil, subprocess, sys, time
 
 TICK = os.sysconf("SC_CLK_TCK")
 PAGE = os.sysconf("SC_PAGE_SIZE")
@@ -64,16 +64,125 @@ def sensor(*names):
     return None
 
 
-def gpus():
-    out = []
-    for busy in sorted(glob.glob("/sys/class/drm/card[0-9]*/device/gpu_busy_percent")):
-        d = os.path.dirname(busy)
-        temps = glob.glob(d + "/hwmon/hwmon*/temp1_input")
+VENDORS = {"0x1002": "AMD", "0x8086": "Intel", "0x10de": "NVIDIA"}
+ENGINES = {"render": "3D", "rcs": "3D", "gfx": "3D", "video": "비디오", "vcs": "비디오", "dec": "비디오 디코드", "enc": "비디오 인코드",
+           "enc_1": "비디오 인코드", "video-enhance": "화질 보정", "vecs": "화질 보정", "copy": "복사", "bcs": "복사", "dma": "복사",
+           "compute": "연산", "ccs": "연산"}
+names = {}
+gpu_before = {}
+
+
+def gpu_name(dev, vendor):
+    slot = os.path.basename(os.path.realpath(dev))
+    if slot not in names:
+        label = ""
+        if shutil.which("lspci"):
+            r = subprocess.run(["lspci", "-mm", "-s", slot], capture_output=True, text=True)
+            parts = r.stdout.split('"')
+            label = parts[5] if len(parts) > 5 else ""
+            if "[" in label:
+                label = label[label.find("[") + 1:label.rfind("]")]
+        names[slot] = (VENDORS.get(vendor, "") + " " + label).strip() or "그래픽"
+    return slot, names[slot]
+
+
+def fdinfo():
+    """이 사용자의 프로그램들이 GPU 를 얼마나 썼는지 (드라이버 종류에 상관없이 커널이 알려 줌)"""
+    out = {}
+    for link in glob.glob("/proc/[0-9]*/fd/*"):
+        try:
+            if not os.readlink(link).startswith("/dev/dri/"):
+                continue
+        except OSError:
+            continue
+        info = {}
+        for line in read(link.replace("/fd/", "/fdinfo/")).splitlines():
+            key, _, value = line.partition(":")
+            info[key] = value.strip()
+        if "drm-pdev" in info:
+            out[(info["drm-pdev"], info.get("drm-client-id", link))] = info
+    return out
+
+
+def engine_use(span):
+    """{슬롯: {엔진: %}}, {슬롯: 쓰는 메모리}. 지원하지 않는 드라이버는 빠짐"""
+    global gpu_before
+    now, use, memory = fdinfo(), {}, {}
+    for key, info in now.items():
+        pdev, old = key[0], gpu_before.get(key)
+        for field, value in info.items():
+            amount = value.split()[0] if value else ""
+            if field.startswith(("drm-resident-", "drm-memory-")) and amount.isdigit():
+                unit = value.split()[-1]
+                memory[pdev] = memory.get(pdev, 0) + int(amount) * {"KiB": 1024, "MiB": 1048576}.get(unit, 1)
+                continue
+            if field.startswith("drm-engine-") and not field.startswith("drm-engine-capacity-"):
+                engine = field[11:]
+                part = 0
+                if old and field in old:
+                    capacity = int(info.get("drm-engine-capacity-" + engine, "1") or 1)
+                    part = (int(amount) - int(old[field].split()[0])) / (span * 1e9 * capacity)
+            elif field.startswith("drm-cycles-"):  # Intel xe
+                engine = field[11:]
+                part = 0
+                total = "drm-total-cycles-" + engine
+                if old and field in old and total in info and total in old:
+                    elapsed = int(info[total]) - int(old[total])
+                    capacity = int(info.get("drm-engine-capacity-" + engine, "1") or 1)
+                    part = (int(amount) - int(old[field])) / (elapsed * capacity) if elapsed > 0 else 0
+            else:
+                continue
+            table = use.setdefault(pdev, {})
+            label = ENGINES.get(engine, engine)
+            table[label] = table.get(label, 0) + max(0, part) * 100
+    gpu_before = now
+    return use, memory
+
+
+def nvidia():
+    if not shutil.which("nvidia-smi"):
+        return {}
+    try:
+        r = subprocess.run(["nvidia-smi", "--query-gpu=pci.bus_id,utilization.gpu,memory.used,memory.total,temperature.gpu",
+                            "--format=csv,noheader,nounits"], capture_output=True, text=True, timeout=3)
+    except (OSError, subprocess.TimeoutExpired):
+        return {}
+    out = {}
+    for line in r.stdout.splitlines() if r.returncode == 0 else []:
+        f = [x.strip() for x in line.split(",")]
+        if len(f) == 5:
+            value = [int(x) if x.isdigit() else None for x in f[1:]]
+            out[f[0][-12:].lower()] = value
+    return out
+
+
+def gpus(span):
+    engines, memory = engine_use(span)
+    smi, out = None, []
+    for card in sorted(glob.glob("/sys/class/drm/card[0-9]*")):
+        dev = card + "/device"
+        vendor = read(dev + "/vendor").strip()
+        if "-" in os.path.basename(card) or not vendor:
+            continue
+        slot, name = gpu_name(dev, vendor)
+        temps = glob.glob(dev + "/hwmon/hwmon*/temp1_input")
         temp = number(temps[0]) if temps else None
-        out.append({"name": os.path.basename(os.path.dirname(d)), "use": number(busy) or 0,
-                    "used": number(d + "/mem_info_vram_used") or 0, "total": number(d + "/mem_info_vram_total") or 0,
-                    "temp": None if temp is None else round(temp / 1000)})
-    # 메모리가 큰 쪽(외장 그래픽)을 먼저
+        table = {k: round(min(100, v), 1) for k, v in engines.get(slot, {}).items()}
+        clock = number(card + "/gt_cur_freq_mhz") or number(dev + "/tile0/gt0/freq0/cur_freq")
+        g = {"name": os.path.basename(card), "model": name, "use": max(table.values()) if table else None, "engines": table,
+             "used": memory.get(slot, 0), "total": number(dev + "/mem_info_vram_total") or 0, "mhz": clock,
+             "temp": None if temp is None else round(temp / 1000)}
+        busy = number(dev + "/gpu_busy_percent")
+        if busy is not None:  # AMD 는 카드 전체 값을 직접 알려 줌
+            g["use"] = busy
+            g["used"] = number(dev + "/mem_info_vram_used") or 0
+        if vendor == "0x10de":
+            smi = nvidia() if smi is None else smi
+            if slot.lower() in smi:
+                use, used, total, heat = smi[slot.lower()]
+                g.update(use=use, used=(used or 0) * 1048576, total=(total or 0) * 1048576, temp=heat)
+        out.append(g)
+    # 전용 메모리가 큰 쪽(외장 그래픽)을 먼저
     return sorted(out, key=lambda g: -g["total"])
 
 
@@ -118,6 +227,7 @@ def processes():
 def main():
     model = next((l.split(":", 1)[1].strip() for l in read("/proc/cpuinfo").splitlines() if l.startswith("model name")), "CPU")
     old_cpu, old_disk, old_net, old_proc, then = cpu_times(), disks(), networks(), processes(), time.monotonic()
+    engine_use(1)
     time.sleep(0.3)
     while True:
         cpu, disk, net, proc, now = cpu_times(), disks(), networks(), processes(), time.monotonic()
@@ -141,7 +251,7 @@ def main():
                        "use": min(100, round((v[2] - old_disk.get(n, v)[2]) / span / 10, 1))} for n, v in sorted(disk.items())],
             "nets": [{"name": n, "down": max(0, v[0] - old_net.get(n, v)[0]) / span, "up": max(0, v[1] - old_net.get(n, v)[1]) / span}
                      for n, v in sorted(net.items())],
-            "gpus": gpus(),
+            "gpus": gpus(span),
             "procs": rows,
         }
         print(json.dumps(data), flush=True)

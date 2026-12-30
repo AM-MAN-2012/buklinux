@@ -32,6 +32,10 @@ Overlay {
                 text: capture.delay ? capture.delay + "초 뒤" : "바로"
                 onClicked: capture.delay = capture.delay === 0 ? 5 : capture.delay === 5 ? 10 : 0
             }
+            Rectangle { width: 1; height: 28; color: Theme.line }
+            PillButton { text: "화면 녹화"; onClicked: { Ui.close(); Rec.start("screen") } }
+            PillButton { text: "영역 녹화"; onClicked: { Ui.close(); Rec.start("area") } }
+            PillButton { text: "소리 함께"; primary: Rec.audio; onClicked: Rec.audio = !Rec.audio }
         }
     }
 }

@@ -60,6 +60,12 @@ Overlay {
                     text: !bt.adapter ? "사용할 수 없음" : !bt.on ? "꺼짐" : bt.linked.length ? bt.linked.map(d => d.name).join(", ") : "켜짐"
                 }
             }
+            Column {
+                width: parent.width; spacing: 8
+                Toggle { label: "전원 모드"; note: Power.state; checked: Power.on; onChanged: v => Power.toggle(v) }
+                PowerModes { visible: Power.on }
+                Label { visible: Power.message !== ""; width: parent.width; wrapMode: Text.Wrap; text: Power.message; color: Theme.textDim; font.pixelSize: 11 }
+            }
             SliderRow { width: parent.width; label: Sys.muted ? "소리 (음소거)" : "소리"; value: Sys.volume; onMoved: v => Sys.setVolume(v) }
             OutputList { width: parent.width }
             SliderRow { width: parent.width; visible: Sys.brightness >= 0; label: "밝기"; value: Math.max(0, Sys.brightness); onMoved: v => Sys.setBrightness(v) }
