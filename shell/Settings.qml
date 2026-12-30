@@ -228,6 +228,7 @@ FloatingWindow {
                         Label { width: stack.width - 112; text: parent.modelData.value }
                     }
                 }
+                Label { width: parent.width; wrapMode: Text.WordWrap; text: "스텔라이브의 공식 활동이 아닌, 팬심으로 만든 2차 팬 제작물입니다."; color: Theme.textDim; font.pixelSize: 12 }
                 CliButton { width: parent.width }
             }
         }

@@ -1,9 +1,9 @@
 pkgname=buklinux
-pkgver=0.24.1
+pkgver=1.0.0
 pkgrel=1
 pkgdesc="A macOS-like desktop shell written from scratch with Quickshell"
 arch=('x86_64')
-license=('custom')
+license=('MIT')
 options=('!debug')
 # 예전 이름(torii-shell) 패키지를 대신함
 replaces=('torii-shell')
@@ -42,6 +42,7 @@ package() {
   DESTDIR="$pkgdir" meson install -C "$srcdir/build-pixdecor"
   install -Dm755 "$srcdir/libbuk-thumb.so" "$pkgdir/usr/lib/wayfire/libbuk-thumb.so"
   install -Dm644 "$startdir/plugin/buk-thumb.xml" "$pkgdir/usr/share/wayfire/metadata/buk-thumb.xml"
+  install -Dm644 "$startdir/LICENSE" "$pkgdir/usr/share/licenses/buklinux/LICENSE"
   local share="$pkgdir/usr/share/buklinux"
   install -d "$share"
   cp -r --no-preserve=ownership "$startdir/shell" "$startdir/defaults" "$share/"

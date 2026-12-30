@@ -38,8 +38,8 @@ buk-files-setup || true
 
 export XMODIFIERS=@im=fcitx QT_IM_MODULE=fcitx
 export QT_QPA_PLATFORM="wayland;xcb" QS_ICON_THEME="${QS_ICON_THEME:-Papirus}"
-# 창 관리자는 buk-ctl wm 으로 고름 (기본은 Hyprland)
-if [ "$(cat "$conf/buklinux/wm" 2>/dev/null)" = wayfire ]; then
+# 창 관리자는 buk-ctl wm 으로 고름 (기본은 Wayfire)
+if [ "$(cat "$conf/buklinux/wm" 2>/dev/null)" != hyprland ]; then
   export XDG_CURRENT_DESKTOP=wlroots XDG_SESSION_DESKTOP=buk
   # 앱이 직접 그리는 제목줄(파이어폭스 등)에도 최소화 버튼이 나오게
   gsettings set org.gnome.desktop.wm.preferences button-layout ':minimize,maximize,close' 2>/dev/null || true
