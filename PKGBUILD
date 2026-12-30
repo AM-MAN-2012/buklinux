@@ -1,5 +1,5 @@
 pkgname=buklinux
-pkgver=0.21.1
+pkgver=0.21.2
 pkgrel=1
 pkgdesc="A macOS-like desktop shell written from scratch with Quickshell"
 arch=('x86_64')

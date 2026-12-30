@@ -7,6 +7,13 @@ Column {
     readonly property bool wayfire: !!Quickshell.env("WAYFIRE_SOCKET")
     Heading { text: "창" }
     Toggle { label: "애니메이션"; checked: Options.on("animations", true); onChanged: v => Options.set("animations", v) }
+    Choice {
+        visible: page.wayfire
+        label: "애니메이션 속도"
+        options: [["400", "빠름"], ["800", "보통"], ["1200", "느림"], ["1800", "아주 느림"]]
+        value: Options.get("anim_speed", "800")
+        onChosen: v => Options.set("anim_speed", v)
+    }
     Toggle { visible: !page.wayfire; label: "흐림 효과"; note: "끄면 가벼워져요"; checked: Options.on("blur", true); onChanged: v => Options.set("blur", v) }
     Toggle { visible: !page.wayfire; label: "창 그림자"; checked: Options.on("shadow", true); onChanged: v => Options.set("shadow", v) }
     SliderRow {

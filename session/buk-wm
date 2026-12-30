@@ -209,6 +209,9 @@ def build():
         for k, v in section.items():
             put("output:" + name, k, v)
     ini.read(os.path.join(CONF, "wayfire.user.ini"), encoding="utf-8")
+    # 설정에서 고른 속도는 직접 적은 설정보다 우선
+    if o.get("anim_speed", "").isdigit():
+        put("animate", "duration", o["anim_speed"] + "ms sigmoid")
     os.makedirs(CONF, exist_ok=True)
     tmp = OUT + ".new"
     with open(tmp, "w", encoding="utf-8") as f:
