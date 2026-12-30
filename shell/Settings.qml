@@ -239,6 +239,7 @@ FloatingWindow {
                         Label { width: stack.width - 112; text: parent.modelData.value }
                     }
                 }
+                CliButton { width: parent.width }
             }
         }
     }
