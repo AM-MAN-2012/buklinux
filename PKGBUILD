@@ -1,11 +1,11 @@
 pkgname=torii-shell
-pkgver=0.14.0
+pkgver=0.14.1
 pkgrel=1
 pkgdesc="A macOS-like desktop shell written from scratch with Quickshell"
 arch=('x86_64')
 license=('custom')
 options=('!debug')
-depends=('hyprland' 'quickshell' 'qt6-svg' 'qt6-wayland' 'qt6-imageformats' 'webp-pixbuf-loader' 'foot' 'thunar' 'nano'
+depends=('hyprland' 'quickshell' 'qt6-svg' 'qt6-wayland' 'qt6-imageformats' 'webp-pixbuf-loader' 'ghostscript' 'foot' 'thunar' 'nano'
          'networkmanager' 'bluez' 'bluez-utils' 'pipewire-audio' 'util-linux' 'zenity' 'upower' 'brightnessctl' 'wireplumber' 'pipewire-pulse'
          'fcitx5' 'fcitx5-hangul' 'fcitx5-gtk' 'fcitx5-qt'
          'noto-fonts-cjk' 'papirus-icon-theme' 'xdg-desktop-portal-hyprland'

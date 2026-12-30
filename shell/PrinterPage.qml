@@ -48,7 +48,7 @@ Column {
             Row {
                 anchors.right: parent.right; y: 3; spacing: 6
                 PillButton { text: "기본으로"; visible: page.main !== row.modelData; onClicked: page.run(["lpoptions", "-d", row.modelData], "기본 프린터를 바꿨어요.") }
-                PillButton { text: "테스트 인쇄"; onClicked: page.run(["lp", "-d", row.modelData, "/usr/share/torii-shell/defaults/testpage.txt"], "테스트 페이지를 보냈어요.") }
+                PillButton { text: "테스트 인쇄"; onClicked: page.run(["lp", "-d", row.modelData, "/usr/share/torii-shell/defaults/testpage.pdf"], "테스트 페이지를 보냈어요.") }
             }
         }
     }
