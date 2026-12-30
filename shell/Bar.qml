@@ -14,6 +14,9 @@ PanelWindow {
     readonly property var activeEntry: active ? Apps.find(active.appId, active.title) : null
     readonly property bool charging: Sys.power === "Charging"
 
+    // Hyprland 에서는 선택한 창의 버튼을 상단바에 둠 (Wayfire 는 창마다 버튼이 있음)
+    readonly property bool windowButtons: !Quickshell.env("WAYFIRE_SOCKET")
+
     SystemClock { id: clock; precision: Theme.clockSeconds ? SystemClock.Seconds : SystemClock.Minutes }
 
     Row {
@@ -23,6 +26,35 @@ PanelWindow {
             active: Ui.panel === "menu"
             onClicked: Ui.toggle("menu")
             Image { source: "icons/emblem.png"; width: 22; height: 18; fillMode: Image.PreserveAspectFit; mipmap: true }
+        }
+        Row {
+            visible: bar.windowButtons && bar.active !== null
+            height: 24
+            leftPadding: 4
+            rightPadding: 6
+            // 왼쪽부터: 닫기, 최소화, 최대화
+            Repeater {
+                model: [["#ff5f57", "×"], ["#febc2e", "−"], ["#28c840", "+"]]
+                MouseArea {
+                    id: dot
+                    required property var modelData
+                    required property int index
+                    width: 22; height: 24
+                    hoverEnabled: true
+                    onClicked: {
+                        if (index === 0) bar.active.close()
+                        else if (index === 1) Quickshell.execDetached(["buk-ctl", "minimize"])
+                        else Quickshell.execDetached(["buk-wm", "eval", "buk.maximize()"])
+                    }
+                    Rectangle {
+                        anchors.centerIn: parent
+                        width: 14; height: 14; radius: 7
+                        color: dot.modelData[0]
+                        opacity: dot.containsMouse ? 1 : 0.85
+                        Text { anchors.centerIn: parent; anchors.verticalCenterOffset: -1; visible: dot.containsMouse; text: dot.modelData[1]; font.pixelSize: 12; font.bold: true; color: "#3a2a2a" }
+                    }
+                }
+            }
         }
         Label {
             height: 24

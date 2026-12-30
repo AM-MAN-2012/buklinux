@@ -1,5 +1,8 @@
--- 창 제목줄과 macOS식 버튼 (공식 hyprbars 플러그인)
-pcall(function() hl.plugin.load("/usr/lib/buklinux/hyprbars.so") end)
+-- 창 관리 (플러그인 없이 Hyprland 기본 기능만 사용). 닫기·최소화·최대화 버튼은 상단바에 있음
+-- 파일 이름은 예전 설정의 dofile 이 계속 동작하도록 그대로 둠
+hl.config({ misc = { disable_hyprland_logo = true, disable_splash_rendering = true } })
+-- 상단바 버튼을 누르러 가는 길에 선택한 창이 바뀌지 않게, 클릭해야 창이 선택됨
+hl.config({ input = { follow_mouse = 2 } })
 
 -- 창 가장자리·모서리를 마우스로 끌어 크기 조절 (Super+오른쪽 드래그도 됨)
 hl.config({ general = { resize_on_border = true, extend_border_grab_area = 15, hover_icon_on_border = true } })
@@ -26,7 +29,7 @@ local function place(w, b)
   hl.dispatch(hl.dsp.window.move({ x = b.x, y = b.y, window = w }))
 end
 
--- 상단바와 Dock 사이의 빈 공간 (제목줄 28 + 테두리 1 은 창 위에 붙음)
+-- 상단바와 Dock 사이의 빈 공간 (테두리 1 은 창 바깥에 붙음)
 local function area(mon)
   local r = mon.reserved
   local mw, mh = math.floor(mon.width / mon.scale), math.floor(mon.height / mon.scale)
@@ -51,8 +54,8 @@ local zones = {
 local function zone_box(mon, name)
   local a, z = area(mon), zones[name]
   return {
-    x = a.x + math.floor(a.w * z[1]) + 1, y = a.y + math.floor(a.h * z[2]) + 29,
-    w = math.floor(a.w * z[3]) - 2, h = math.floor(a.h * z[4]) - 30,
+    x = a.x + math.floor(a.w * z[1]) + 1, y = a.y + math.floor(a.h * z[2]) + 1,
+    w = math.floor(a.w * z[3]) - 2, h = math.floor(a.h * z[4]) - 2,
   }
 end
 
@@ -156,84 +159,104 @@ function buk.desktop()
   end
 end
 
--- 제목줄을 끌다 놓았을 때 (PKGBUILD 에서 hyprbars 에 넣은 호출)
-function buk.drop()
-  local w, c = current(), hl.get_cursor_pos()
-  if not w or not c then return end
-  local a, mon = area(w.monitor), w.monitor
+-- 떠 있는 창의 윗부분이 상단바 밑으로 들어가면 바로 아래로 내림
+local border = 1
+-- 끄는 중에 건드리면 떨리므로, 0.5초 동안 가만히 있는 창만 내림
+local seen = {}
+hl.timer(function()
+  if buk.holding then return end -- 끄는 중
+  for _, w in ipairs(hl.get_windows()) do
+    local mon = w.monitor
+    if mon and w.mapped and w.floating and not w.hidden and w.fullscreen == 0 then
+      local top = math.ceil(mon.y + mon.reserved.top) + border
+      local last = seen[w.address]
+      if not last or last.x ~= w.at.x or last.y ~= w.at.y then
+        last = { x = w.at.x, y = w.at.y, still = 0 }
+        seen[w.address] = last
+      else
+        last.still = last.still + 1
+      end
+      if w.at.y < top and last.still >= 5 then
+        hl.dispatch(hl.dsp.window.move({ x = w.at.x, y = top, window = w }))
+      end
+    end
+  end
+end, { timeout = 100, type = "repeat" })
+
+-- 창을 끌어 화면 가장자리에 놓으면 붙임: 위=최대화, 옆=반쪽, 모서리=4분의 1
+local pressed, shown -- 누른 순간의 창 위치들, 지금 미리보기 중인 칸
+
+local function zone_at(mon, c)
+  local a = area(mon)
   local left, right = c.x <= mon.x + 4, c.x >= mon.x + a.mw - 5
   local top, bottom = c.y <= a.y + 4, c.y >= mon.y + a.mh - 5
-  local zone
   if left or right then
     local side = left and "left" or "right"
-    if c.y <= a.y + 100 then zone = "top" .. side
-    elseif c.y >= mon.y + a.mh - 100 then zone = "bottom" .. side
-    else zone = side end
-  elseif top then zone = "max"
-  elseif bottom then return
+    if c.y <= a.y + 100 then return "top" .. side end
+    if c.y >= mon.y + a.mh - 100 then return "bottom" .. side end
+    return side
   end
+  if top then return "max" end
+  if bottom then return nil, true end -- Dock 쪽에 놓으면 그대로 둠
+end
 
+-- 누른 뒤로 크기는 그대로인데 자리가 바뀐 창 = 끌고 있는 창
+local function dragged()
+  if not pressed then return end
+  for _, w in ipairs(hl.get_windows()) do
+    local o = pressed[w.address]
+    if o and w.monitor and (o.x ~= w.at.x or o.y ~= w.at.y) and o.w == w.size.x and o.h == w.size.y then return w end
+  end
+end
+
+local function preview(mon, zone)
+  local key = zone and (mon.name .. zone) or nil
+  if key == shown then return end
+  shown = key
+  local call = "qs -p /usr/share/buklinux/shell ipc call preview "
+  if not zone then hl.exec_cmd(call .. "clear") return end
+  local b = zone_box(mon, zone)
+  hl.exec_cmd(call .. string.format("draw '%s' %d %d %d %d", mon.name,
+    math.floor(b.x - mon.x), math.floor(b.y - mon.y), math.floor(b.w), math.floor(b.h)))
+end
+
+function buk.press()
+  buk.holding = true
+  pressed = {}
+  for _, w in ipairs(hl.get_windows()) do pressed[w.address] = box(w) end
+end
+
+function buk.release()
+  local w, c = dragged(), hl.get_cursor_pos()
+  local before = w and pressed[w.address]
+  pressed, buk.holding = nil, false
+  preview(nil, nil)
+  if not w or not c then return end
+  local mon = w.monitor
+  local zone, keep = zone_at(mon, c)
   if zone then
-    -- 끌기 전에 붙어 있던 창은 처음 크기를 그대로 기억
-    if not snapped[w.address] then saved[w.address] = box(w) end
+    -- 끌기 전 크기를 기억 (이미 붙어 있던 창은 처음 크기를 그대로)
+    if not snapped[w.address] then saved[w.address] = before end
     snapped[w.address] = zone
     place(w, zone_box(mon, zone))
-  elseif snapped[w.address] and saved[w.address] then
+  elseif not keep and snapped[w.address] and saved[w.address] then
     -- 붙어 있던 창을 떼어 내면 원래 크기로
-    local t, n, o = zone_box(mon, snapped[w.address]), box(w), saved[w.address]
-    if near(t.w, n.w) and near(t.h, n.h) then
-      place(w, { x = math.floor(c.x - o.w / 2), y = n.y, w = o.w, h = o.h })
-    end
+    local n, o = box(w), saved[w.address]
+    place(w, { x = math.floor(c.x - o.w / 2), y = n.y, w = o.w, h = o.h })
     snapped[w.address] = nil
   end
 end
 
--- 플러그인이 로드되면 설정이 한 번 더 읽히면서 아래가 적용됨
-if hl.plugin.hyprbars then
-  hl.config({ plugin = { hyprbars = {
-    bar_height = 28,
-    bar_color = "rgb(1d1830)",
-    col = { text = "rgb(f7f4ff)" },
-    bar_text_size = 10,
-    bar_text_font = "Noto Sans CJK KR",
-    bar_buttons_alignment = "left",
-    bar_padding = 10,
-    bar_button_padding = 8,
-    icon_on_hover = true,
-    on_double_click = "hyprctl eval 'buk.maximize()'",
-  } } })
-
-  local function button(color, icon, action)
-    hl.plugin.hyprbars.add_button({ bg_color = color, fg_color = "rgb(3a2a2a)", size = 13, icon = icon, action = action })
+pcall(function()
+  for _, key in ipairs({ "mouse:272", "SUPER + mouse:272" }) do
+    hl.bind(key, function() buk.press() end, { non_consuming = true })
+    hl.bind(key, function() buk.release() end, { release = true, non_consuming = true })
   end
-  -- 왼쪽부터: 닫기, 최소화, 최대화
-  button("rgb(ff5f57)", "×", "hyprctl dispatch 'hl.dsp.window.close()'")
-  button("rgb(febc2e)", "−", "buk-ctl minimize")
-  button("rgb(28c840)", "+", "hyprctl eval 'buk.maximize()'")
-
-  -- 떠 있는 창의 제목줄이 상단바 밑으로 들어가면 바로 아래로 내림
-  local titlebar = 29 -- 제목줄 28 + 테두리 1
-  -- 끄는 중에 건드리면 떨리므로, 0.5초 동안 가만히 있는 창만 내림
-  local seen = {}
   hl.timer(function()
-    for _, w in ipairs(hl.get_windows()) do
-      local mon = w.monitor
-      if mon and w.mapped and w.floating and not w.hidden and w.fullscreen == 0 then
-        local top = math.ceil(mon.y + mon.reserved.top) + titlebar
-        local last = seen[w.address]
-        if not last or last.x ~= w.at.x or last.y ~= w.at.y then
-          last = { x = w.at.x, y = w.at.y, still = 0 }
-          seen[w.address] = last
-        else
-          last.still = last.still + 1
-        end
-        if w.at.y < top and last.still >= 5 then
-          hl.dispatch(hl.dsp.window.move({ x = w.at.x, y = top, window = w }))
-        end
-      end
-    end
-  end, { timeout = 100, type = "repeat" })
-end
+    local w, c = dragged(), hl.get_cursor_pos()
+    if w and c then preview(w.monitor, (zone_at(w.monitor, c))) else preview(nil, nil) end
+  end, { timeout = 50, type = "repeat" })
+end)
 
 -- 모니터 설정 (확장·복제·클램쉘)
 pcall(dofile, "/usr/share/buklinux/defaults/display.lua")

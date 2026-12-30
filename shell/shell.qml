@@ -34,6 +34,7 @@ ShellRoot {
     NotifyCenter {}
     ClipPanel {}
     SnapPanel {}
+    SnapPreview {}
     DictateBadge {}
     Calculator { id: calculator }
     Calendar { id: calendar }

@@ -30,16 +30,23 @@ done
 grep -q 'titlebar.lua' "$conf/buklinux/hyprland.lua" ||
   printf '\ndofile("%s/defaults/titlebar.lua")\n' "$share" >> "$conf/buklinux/hyprland.lua"
 
+# 터미널 설정에 남은 예전 경로 고치기
+[ ! -f "$conf/foot/foot.ini" ] || sed -i 's#to''rii-shell#buklinux#g' "$conf/foot/foot.ini"
+
 # 파일 관리자의 압축 메뉴 (실패해도 로그인은 계속)
 buk-files-setup || true
 
 export XMODIFIERS=@im=fcitx QT_IM_MODULE=fcitx
 export QT_QPA_PLATFORM="wayland;xcb" QS_ICON_THEME="${QS_ICON_THEME:-Papirus}"
-# 창 관리자는 buk-ctl wm 으로 고름 (시험하는 동안 기본은 Hyprland)
+# 창 관리자는 buk-ctl wm 으로 고름 (기본은 Hyprland)
 if [ "$(cat "$conf/buklinux/wm" 2>/dev/null)" = wayfire ]; then
   export XDG_CURRENT_DESKTOP=wlroots XDG_SESSION_DESKTOP=buk
+  # 앱이 직접 그리는 제목줄(파이어폭스 등)에도 최소화 버튼이 나오게
+  gsettings set org.gnome.desktop.wm.preferences button-layout ':minimize,maximize,close' 2>/dev/null || true
   buk-wm config
   exec wayfire -c "$conf/buklinux/wayfire.ini"
 fi
+# Hyprland 는 앱의 최소화 요청을 받지 않으므로 앱 자체 버튼은 닫기만 (최소화는 상단바)
+gsettings set org.gnome.desktop.wm.preferences button-layout ':close' 2>/dev/null || true
 export XDG_CURRENT_DESKTOP=Hyprland
 exec start-hyprland -- --config "$conf/buklinux/hyprland.lua"
