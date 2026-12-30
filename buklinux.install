@@ -8,12 +8,25 @@ post_install() {
     cp etc/greetd/config.toml.before-torii etc/greetd/config.toml.before-buk
   fi
   if [ -d var/lib/torii ] && [ ! -e var/lib/buklinux ]; then mv var/lib/torii var/lib/buklinux; fi
+  # 지문 기능을 뺐으므로, 예전에 BukLinux 가 넣은 줄만 지움
   for f in etc/pam.d/*; do
-    [ -f "$f" ] && grep -q 'pam_fprintd.so  # torii-shell' "$f" && sed -i 's/# torii-shell$/# buklinux/' "$f"
+    [ -f "$f" ] && sed -i '/pam_fprintd\.so  # \(buklinux\|torii-shell\)$/d' "$f"
+  done
+  return 0
+}
+
+# 핫스팟 기능을 뺐으므로, 남은 핫스팟 연결과 방화벽 규칙을 지움
+remove_hotspot() {
+  nmcli connection delete buk-hotspot >/dev/null 2>&1
+  for d in $(ufw show added 2>/dev/null | sed -n 's/^ufw allow in on \([^ ]*\) to any port 67 proto udp$/\1/p'); do
+    ufw delete allow in on "$d" to any port 67 proto udp >/dev/null 2>&1
+    ufw delete allow in on "$d" to any port 53 >/dev/null 2>&1
+    ufw route delete allow in on "$d" >/dev/null 2>&1
   done
   return 0
 }
 
 post_upgrade() {
   post_install
+  if [ "$(vercmp "$2" 1.0.2-1)" -lt 0 ]; then remove_hotspot; fi
 }

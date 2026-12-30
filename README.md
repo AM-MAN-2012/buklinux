@@ -75,6 +75,10 @@ Arch Linux(x86_64)를 Minimal로 설치하고 일반 사용자로 로그인한 �
 
 ## 바뀐 내용
 
+### 1.0.2
+- 핫스팟과 지문 기능 제거 (불안정)
+- VPN 설정을 와이파이 화면 안으로 옮김
+
 ### 1.0.1
 - 제어 센터와 상단바: 유선이면 "이더넷", VPN 이 켜져 있으면 VPN 연결 중 표시
 
@@ -133,8 +137,8 @@ Arch Linux(x86_64)를 Minimal로 설치하고 일반 사용자로 로그인한 �
 
 ### 0.15.0
 - 계산기, 캘린더(일정과 알림, 시계를 누르면 버튼), 이모지 입력 (Super+.)
-- 설정 → VPN·핫스팟: OpenVPN(.ovpn)·WireGuard(.conf) 가져오기, 와이파이 핫스팟
-- 설정 → 사용자·지문: 계정 추가·삭제·암호, 관리자 권한, 지문 등록
+- 설정 → 와이파이 → VPN: OpenVPN(.ovpn)·WireGuard(.conf) 가져오기
+- 설정 → 사용자 계정: 계정 추가·삭제·암호, 관리자 권한
 - LibreOffice 는 따로 설치: `sudo pacman -S libreoffice-fresh libreoffice-fresh-ko`
 
 ### 0.14.1

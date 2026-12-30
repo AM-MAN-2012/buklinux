@@ -41,7 +41,7 @@ Overlay {
                 }
                 Label { x: 60; y: 11; text: "VPN"; font.weight: Font.Bold }
                 Label { x: 60; y: 31; width: parent.width - 72; elide: Text.ElideRight; text: "연결 중 · " + Sys.vpn; color: Theme.textDim; font.pixelSize: 12 }
-                MouseArea { id: vpnArea; anchors.fill: parent; hoverEnabled: true; onClicked: Ui.openSettings(18) }
+                MouseArea { id: vpnArea; anchors.fill: parent; hoverEnabled: true; onClicked: Ui.openSettings(3) }
             }
             Rectangle {
                 id: bt

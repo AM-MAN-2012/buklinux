@@ -1,4 +1,4 @@
-// 설정 > VPN·핫스팟
+// 설정 > 와이파이 아래쪽의 VPN
 import QtQuick
 import Quickshell
 import Quickshell.Io
@@ -8,8 +8,6 @@ Column {
     spacing: 10
     property bool active: false
     property var vpns: []
-    property string wifi: ""
-    property string hotspot: ""
     property string login: ""       // 계정을 적는 중인 VPN 의 uuid
     property string message: ""
     onActiveChanged: if (active) { message = ""; login = ""; refresh() }
@@ -19,35 +17,25 @@ Column {
         id: read
         command: ["buk-net", "status"]
         stdout: StdioCollector {
-            onStreamFinished: { try { const d = JSON.parse(text); page.vpns = d.vpn; page.wifi = d.wifi; page.hotspot = d.hotspot } catch (e) {} }
+            onStreamFinished: { try { const d = JSON.parse(text); page.vpns = d.vpn } catch (e) {} }
         }
     }
     Process {
         id: act
         property string input: ""
-        property var after: null
         stdinEnabled: true
         onStarted: { write(input + "\n"); input = ""; stdinEnabled = false }
-        stdout: StdioCollector { id: out }
         stderr: StdioCollector { id: errors }
         onExited: code => {
             page.message = code === 0 ? "" : errors.text.trim() || "하지 못했어요."
-            const next = after; after = null
-            if (code === 0 && next) next(out.text.trim())
             page.refresh()
         }
     }
-    function run(args, input, after) {
+    function run(args, input) {
         if (act.running) return
-        message = ""; act.input = input || ""; act.after = after || null
+        message = ""; act.input = input || ""
         act.command = args; act.stdinEnabled = true; act.running = true
     }
-    // 방화벽이 켜져 있을 때만 핫스팟용 규칙을 넣고 뺌 (암호 창)
-    function firewall(action, device) {
-        if (!device) return
-        Quickshell.execDetached(["sh", "-c", "grep -q '^ENABLED=yes' /etc/ufw/ufw.conf && exec pkexec /usr/bin/buk-admin \"$1\" \"$2\"", "sh", action, device])
-    }
-
     Process {
         id: picker
         command: ["sh", "-c", "exec zenity --file-selection --title='VPN 설정 파일' --filename=\"$HOME/\" --file-filter='VPN | *.ovpn *.conf'"]
@@ -83,21 +71,5 @@ Column {
     }
     PillButton { text: "설정 파일 가져오기…"; onClicked: if (!picker.running) picker.running = true }
 
-    Heading { text: "핫스팟" }
-    Label { width: parent.width; wrapMode: Text.WordWrap; color: Theme.textDim; text: "이 컴퓨터를 와이파이 공유기처럼 써요. 와이파이 장치가 하나면 켜는 동안 지금 와이파이는 끊겨요. 인터넷을 나눠 주려면 유선이나 휴대폰 USB 연결이 있어야 해요." }
-    Label { visible: page.wifi === ""; text: "와이파이 장치가 없어요."; color: Theme.textDim }
-    Column {
-        visible: page.wifi !== "" && page.hotspot === ""
-        spacing: 6
-        Field { id: ssid; hint: "핫스팟 이름"; text: "buki-hotspot" }
-        Field { id: key; hint: "암호 (8자 이상)"; secret: true }
-        PillButton { text: "핫스팟 켜기"; primary: true; onClicked: page.run(["buk-net", "hotspot-on", ssid.text], key.text, d => page.firewall("hotspot-allow", d)) }
-    }
-    Row {
-        visible: page.hotspot !== ""
-        spacing: 10
-        Label { height: 28; text: "● 켜짐: " + page.hotspot }
-        PillButton { text: "끄기"; onClicked: page.run(["buk-net", "hotspot-off"], "", d => page.firewall("hotspot-deny", d)) }
-    }
     Label { visible: page.message !== ""; width: parent.width; wrapMode: Text.WordWrap; text: page.message; font.pixelSize: 11 }
 }

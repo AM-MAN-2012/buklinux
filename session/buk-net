@@ -1,13 +1,10 @@
 #!/usr/bin/env python3
-"""VPN 과 핫스팟 (NetworkManager). buk-net status | import 파일 | up UUID | down UUID |
-delete UUID | hotspot-on 이름 (암호는 표준 입력) | hotspot-off"""
+"""VPN (NetworkManager). buk-net status | import 파일 | up UUID [이름] | down UUID | delete UUID"""
 import json
 import os
 import re
 import subprocess
 import sys
-
-HOTSPOT = "buk-hotspot"
 
 
 def nmcli(*args, stdin=None):
@@ -27,18 +24,12 @@ def rows(*args):
     return [fields(l) for l in nmcli("-t", *args).splitlines() if l]
 
 
-def wifi_device():
-    return next((r[0] for r in rows("-f", "DEVICE,TYPE", "device") if r[1] == "wifi"), None)
-
-
 def status():
-    vpns, hotspot = [], ""
+    vpns = []
     for name, kind, uuid, active in rows("-f", "NAME,TYPE,UUID,ACTIVE", "connection", "show"):
         if kind in ("vpn", "wireguard"):
             vpns.append({"name": name, "kind": "WireGuard" if kind == "wireguard" else "OpenVPN 등", "uuid": uuid, "on": active == "yes"})
-        if name == HOTSPOT and active == "yes":
-            hotspot = nmcli("-g", "802-11-wireless.ssid", "connection", "show", uuid).strip()
-    return {"vpn": vpns, "wifi": wifi_device() or "", "hotspot": hotspot}
+    return {"vpn": vpns}
 
 
 def main(args):
@@ -65,21 +56,6 @@ def main(args):
             nmcli("connection", "up", "uuid", args[1])
     elif len(args) == 2 and args[0] in ("down", "delete"):
         nmcli("connection", args[0], "uuid", args[1])
-    elif len(args) == 2 and args[0] == "hotspot-on":
-        secret, device = sys.stdin.readline().rstrip("\n"), wifi_device()
-        if not device:
-            sys.exit("와이파이 장치가 없어요.")
-        if not 1 <= len(args[1].encode()) <= 32:
-            sys.exit("이름은 1~32바이트로 적어 주세요 (한글은 10자 안).")
-        if not re.fullmatch(r"[ -~]{8,63}", secret):
-            sys.exit("암호는 영어·숫자·기호 8~63자로 적어 주세요.")
-        subprocess.run(["nmcli", "connection", "delete", HOTSPOT], capture_output=True)
-        nmcli("device", "wifi", "hotspot", "ifname", device, "con-name", HOTSPOT, "ssid", args[1], "password", secret)
-        print(device)
-    elif args == ["hotspot-off"]:
-        device = wifi_device() or ""
-        nmcli("connection", "down", HOTSPOT)
-        print(device)
     else:
         sys.exit(__doc__)
 

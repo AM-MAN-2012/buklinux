@@ -8,9 +8,6 @@ import sys
 
 STATE = "/var/lib/buklinux/firewall-ssh"
 NSS = "/etc/nsswitch.conf"
-PAM = "/etc/pam.d"
-PAM_VENDOR = "/usr/lib/pam.d"
-FINGER = "auth\t\tsufficient\tpam_fprintd.so  # buklinux\n"
 
 
 def run(*cmd):
@@ -110,39 +107,6 @@ def users(args):
         run("userdel", name)  # 홈 폴더의 파일은 지우지 않음
 
 
-def finger(on):
-    """sudo 와 암호 창에서 지문도 받게 함. 지문이 안 되면 그대로 암호를 물음"""
-    for service in ("sudo", "polkit-1"):
-        path = os.path.join(PAM, service)
-        source = path if os.path.exists(path) else os.path.join(PAM_VENDOR, service)
-        if not os.path.exists(source):
-            continue
-        with open(source) as f:
-            lines = [l for l in f.readlines() if "# buklinux" not in l]
-        if on:
-            at = next((i for i, l in enumerate(lines) if l.split()[:1] in (["auth"], ["-auth"])), len(lines))
-            lines.insert(at, FINGER)
-        with open(path + ".buk-new", "w") as f:
-            f.writelines(lines)
-        os.chmod(path + ".buk-new", 0o644)
-        os.replace(path + ".buk-new", path)  # 쓰다가 끊겨도 반쪽 파일이 남지 않게
-
-
-def hotspot(device, on):
-    """방화벽이 켜져 있으면 핫스팟에 붙은 기기가 주소를 받고 인터넷을 쓰게 열어 줌"""
-    if not re.fullmatch(r"[A-Za-z0-9_.-]{1,15}", device):
-        sys.exit("장치 이름이 올바르지 않아요.")
-    rules = [["allow", "in", "on", device, "to", "any", "port", "67", "proto", "udp"],
-             ["allow", "in", "on", device, "to", "any", "port", "53"],
-             ["route", "allow", "in", "on", device]]
-    for rule in rules:
-        if on:
-            run("ufw", *rule)
-        else:
-            at = 1 if rule[0] == "route" else 0
-            subprocess.run(["ufw", *rule[:at], "delete", *rule[at:]], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-
-
 def main(args):
     if args == ["printer-on"]:
         mdns()
@@ -162,12 +126,8 @@ def main(args):
         ssh(args[1] == "on")
     elif len(args) >= 2 and args[0].startswith("user-"):
         users(args)
-    elif args in (["finger-auth", "on"], ["finger-auth", "off"]):
-        finger(args[1] == "on")
-    elif len(args) == 2 and args[0] in ("hotspot-allow", "hotspot-deny"):
-        hotspot(args[1], args[0] == "hotspot-allow")
     else:
-        sys.exit("사용법: buk-admin printer-on|printer-off|firewall-on|firewall-off|firewall-ssh on|off|user-*|finger-auth on|off|hotspot-allow|hotspot-deny")
+        sys.exit("사용법: buk-admin printer-on|printer-off|firewall-on|firewall-off|firewall-ssh on|off|user-*")
 
 
 if __name__ == "__main__":

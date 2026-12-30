@@ -1,5 +1,5 @@
 pkgname=buklinux
-pkgver=1.0.1
+pkgver=1.0.2
 pkgrel=1
 pkgdesc="A macOS-like desktop shell written from scratch with Quickshell"
 arch=('x86_64')
@@ -21,7 +21,7 @@ depends=('hyprland' 'quickshell' 'qt6-svg' 'qt6-wayland' 'qt6-imageformats' 'web
          'greetd' 'greetd-agreety' 'cage' 'pacman-contrib'
          'cups' 'cups-filters' 'avahi' 'nss-mdns' 'ipp-usb' 'ufw'
          'whisper-cpp' 'wtype' 'git' 'less'
-         'noto-fonts-emoji' 'fprintd' 'networkmanager-openvpn' 'dnsmasq' 'wireguard-tools' 'curl'
+         'noto-fonts-emoji' 'networkmanager-openvpn' 'wireguard-tools' 'curl'
          'wayfire' 'wlr-randr' 'wlopm' 'wlsunset' 'xdg-desktop-portal-wlr' 'gtk4')
 # Wayfire 둥근 창 모서리 플러그인 (MIT). 시험한 커밋으로 고정
 makedepends=('git' 'meson' 'ninja' 'cmake' 'glm' 'vulkan-headers')

@@ -155,4 +155,6 @@ Column {
         PillButton { text: "연결"; primary: true; onClicked: page.joinHidden() }
         Label { text: page.hiddenNote; color: Theme.textDim }
     }
+
+    VpnSection { width: parent.width; active: page.active }
 }
