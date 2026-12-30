@@ -1,0 +1,7 @@
+<?xml version="1.0"?>
+<wayfire>
+	<plugin name="buk-thumb">
+		<_short>BukLinux window thumbnails</_short>
+		<category>Utility</category>
+	</plugin>
+</wayfire>

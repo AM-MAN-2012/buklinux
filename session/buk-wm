@@ -286,6 +286,28 @@ def clients():
     return out
 
 
+def thumbs(appids):
+    """그 앱의 창 목록을 미리보기 그림과 함께 JSON 으로 출력"""
+    out = []
+    views = [v for v in ipc("window-rules/list-views")
+             if v.get("role") == "toplevel" and v.get("mapped", True) and v.get("app-id", "") in appids]
+    for n, v in enumerate(sorted(views, key=lambda v: v["id"])[:5]):
+        path = os.path.join(RUN, "buk-thumb-%d.png" % v["id"])
+        try:
+            if ipc("buk/thumbnail", {"id": v["id"], "path": path}).get("result") != "ok":
+                path = ""
+        except Exception:
+            path = ""
+        out.append({"id": v["id"], "title": v.get("title", ""), "minimized": bool(v.get("minimized")),
+                    "activated": bool(v.get("activated")), "image": path})
+    print(json.dumps(out, ensure_ascii=False))
+
+
+def activate(view_id):
+    ipc("wm-actions/set-minimized", {"view_id": view_id, "state": False})
+    ipc("window-rules/focus-view", {"id": view_id})
+
+
 def run(name, args):
     """buk.xxx(...) 부탁을 처리"""
     marked = os.path.join(RUN, "buk-marked")
@@ -382,6 +404,10 @@ def main(argv):
             run(name, json.loads("[" + inside + "]"))
     elif cmd == "minimize":
         run("minimize", [])
+    elif cmd == "thumbs":
+        thumbs(words[1:])
+    elif cmd == "activate":
+        activate(int(words[1]))
     elif cmd == "reload":
         build()
     elif cmd == "watch":

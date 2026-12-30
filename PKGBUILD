@@ -1,5 +1,5 @@
 pkgname=buklinux
-pkgver=0.22.0
+pkgver=0.23.0
 pkgrel=1
 pkgdesc="A macOS-like desktop shell written from scratch with Quickshell"
 arch=('x86_64')
@@ -33,10 +33,15 @@ optdepends=('firefox: web browser pinned to the dock'
 build() {
   meson setup --wipe "$srcdir/build-pixdecor" "$srcdir/pixdecor" --prefix=/usr
   ninja -C "$srcdir/build-pixdecor"
+  # 부키 창 미리보기 플러그인 (plugin/buk-thumb.cpp)
+  g++ -shared -fPIC -O2 -std=c++17 -DWLR_USE_UNSTABLE -DWAYFIRE_PLUGIN $(pkg-config --cflags wayfire cairo) \
+    "$startdir/plugin/buk-thumb.cpp" -o "$srcdir/libbuk-thumb.so" $(pkg-config --libs cairo)
 }
 
 package() {
   DESTDIR="$pkgdir" meson install -C "$srcdir/build-pixdecor"
+  install -Dm755 "$srcdir/libbuk-thumb.so" "$pkgdir/usr/lib/wayfire/libbuk-thumb.so"
+  install -Dm644 "$startdir/plugin/buk-thumb.xml" "$pkgdir/usr/share/wayfire/metadata/buk-thumb.xml"
   local share="$pkgdir/usr/share/buklinux"
   install -d "$share"
   cp -r --no-preserve=ownership "$startdir/shell" "$startdir/defaults" "$share/"

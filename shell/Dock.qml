@@ -2,11 +2,12 @@ import QtQuick
 import Quickshell
 import Quickshell.Wayland
 import Quickshell.Hyprland
+import Quickshell.Io
 
 PanelWindow {
     id: dock
     anchors { bottom: true }
-    implicitWidth: Math.max(340, plate.width + 40)
+    implicitWidth: Math.max(640, plate.width + 40)
     // 위쪽 빈 곳은 창 목록이 뜨는 자리 (클릭은 뒤 창으로 통과)
     implicitHeight: Theme.iconSize + 330
     exclusiveZone: covered ? 0 : Theme.iconSize + 26
@@ -20,6 +21,44 @@ PanelWindow {
     property real listX: 0
     readonly property var listItem: items.find(i => i.name === listName && i.windows.length > 1) || null
     Timer { id: listClose; interval: 350; onTriggered: dock.listName = "" }
+    // Wayfire: 창 내용 미리보기 (buk-wm thumbs). 못 만들면 제목만 보여줌
+    property var thumbs: []
+    property int chosenRow: 0
+    onListNameChanged: {
+        thumbs = []; chosenRow = 0
+        shot.running = false
+        if (listName !== "") shotLater.restart()
+    }
+    Timer {
+        id: shotLater; interval: 120
+        onTriggered: {
+            if (!dock.wayfire || !dock.listItem) return
+            const ids = dock.listItem.windows.map(w => w.appId).filter((v, i, a) => a.indexOf(v) === i)
+            shot.asked = dock.listName
+            shot.command = ["buk-wm", "thumbs"].concat(ids)
+            shot.running = true
+        }
+    }
+    Process {
+        id: shot
+        property string asked: ""
+        stdout: StdioCollector {
+            onStreamFinished: {
+                if (shot.asked !== dock.listName) return
+                try { dock.thumbs = JSON.parse(text) } catch (e) { dock.thumbs = [] }
+            }
+        }
+    }
+    readonly property var rows: {
+        if (!listItem) return []
+        if (thumbs.length > 1) return thumbs
+        return listItem.windows.slice(0, 5).map(w => ({ title: w.title, minimized: w.minimized, activated: w.activated, image: "", win: w }))
+    }
+    function choose(row) {
+        if (row.win) focusWindow(row.win)
+        else Quickshell.execDetached(["buk-wm", "activate", String(row.id)])
+        listName = ""
+    }
     function focusWindow(w) {
         const h = dock.wayfire ? null : minimized(w)
         if (h && Hyprland.focusedWorkspace) {
@@ -236,37 +275,60 @@ PanelWindow {
             color: Theme.panel; border.color: Theme.line
         }
     }
-    Column {
+    // 왼쪽은 창 제목, 오른쪽은 가리킨 창의 내용
+    Row {
         id: windowList
         visible: dock.listItem !== null && !(dock.tucked && !dock.peek)
         x: Math.max(4, Math.min(dock.width - width - 4, dock.listX - width / 2))
         y: plate.y - height - 10
         z: 1
-        width: 300; padding: 6; spacing: 2
+        padding: 6; spacing: 8
+        readonly property var current: dock.rows[Math.min(dock.chosenRow, dock.rows.length - 1)]
+        readonly property bool pictured: dock.rows.some(r => r.image !== "")
 
-        Repeater {
-            // 창이 아주 많으면 앞의 7개까지
-            model: dock.listItem ? dock.listItem.windows.slice(0, 7) : []
-            Rectangle {
-                id: entryRow
-                required property var modelData
-                width: 288; height: 32; radius: 8
-                color: rowHover.containsMouse ? Theme.accent : "transparent"
-                Label {
-                    anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter; margins: 10 }
-                    elide: Text.ElideRight
-                    font.pixelSize: 12
-                    font.bold: entryRow.modelData.activated
-                    opacity: entryRow.modelData.minimized ? 0.6 : 1
-                    text: (entryRow.modelData.title || dock.listName) + (entryRow.modelData.minimized ? "  (최소화)" : "")
+        Column {
+            spacing: 2
+            Repeater {
+                model: dock.rows
+                Rectangle {
+                    id: entryRow
+                    required property var modelData
+                    required property int index
+                    width: 250; height: 32; radius: 8
+                    color: rowHover.containsMouse || (windowList.pictured && dock.chosenRow === index) ? Theme.accent : "transparent"
+                    Label {
+                        anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter; margins: 10 }
+                        elide: Text.ElideRight
+                        font.pixelSize: 12
+                        font.bold: entryRow.modelData.activated
+                        opacity: entryRow.modelData.minimized ? 0.7 : 1
+                        text: (entryRow.modelData.title || dock.listName) + (entryRow.modelData.minimized ? "  (최소화)" : "")
+                    }
+                    MouseArea {
+                        id: rowHover
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        onContainsMouseChanged: if (containsMouse) { listClose.stop(); dock.chosenRow = entryRow.index }
+                        onClicked: dock.choose(entryRow.modelData)
+                    }
                 }
-                MouseArea {
-                    id: rowHover
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    onContainsMouseChanged: if (containsMouse) listClose.stop()
-                    onClicked: { dock.focusWindow(entryRow.modelData); dock.listName = "" }
-                }
+            }
+        }
+        Rectangle {
+            visible: windowList.pictured
+            width: 320; height: 214; radius: 8
+            color: "#66000000"
+            Image {
+                anchors { fill: parent; margins: 4 }
+                fillMode: Image.PreserveAspectFit
+                cache: false
+                source: windowList.current && windowList.current.image ? "file://" + windowList.current.image : ""
+            }
+            MouseArea {
+                anchors.fill: parent
+                hoverEnabled: true
+                onContainsMouseChanged: if (containsMouse) listClose.stop()
+                onClicked: if (windowList.current) dock.choose(windowList.current)
             }
         }
     }
