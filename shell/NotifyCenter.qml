@@ -18,8 +18,11 @@ Overlay {
             x: 12; y: 12; width: parent.width - 24; spacing: 8
             Label { text: "알림"; font.weight: Font.Bold; font.pixelSize: 16 }
             Toggle { label: "방해 금지"; note: "급한 알림만 팝업으로 보여요"; checked: Theme.dnd; onChanged: v => Theme.set("dnd", v) }
+            Toggle { label: "업데이트 알림"; note: Updates.checking ? "확인 중…" : Updates.count > 0 ? Updates.count + "개 있어요" : "하루에 몇 번 확인해요"; checked: Theme.updateCheck; onChanged: v => { Theme.set("updateCheck", v); if (v) Updates.refresh() } }
             Row {
                 spacing: 8
+                PillButton { text: "지금 확인"; onClicked: Updates.refresh() }
+                PillButton { visible: Updates.count > 0; text: "업데이트 설치"; primary: true; onClicked: Updates.run() }
                 PillButton { visible: Notify.count > 0; text: "모두 지우기"; onClicked: Notify.clear() }
                 Label { visible: Notify.count === 0; text: "새 알림이 없어요."; color: Theme.textDim }
             }

@@ -44,6 +44,8 @@ local zones = {
   left = { 0, 0, 0.5, 1 }, right = { 0.5, 0, 0.5, 1 },
   topleft = { 0, 0, 0.5, 0.5 }, topright = { 0.5, 0, 0.5, 0.5 },
   bottomleft = { 0, 0.5, 0.5, 0.5 }, bottomright = { 0.5, 0.5, 0.5, 0.5 },
+  wide = { 0, 0, 2 / 3, 1 }, narrow = { 2 / 3, 0, 1 / 3, 1 },
+  third1 = { 0, 0, 1 / 3, 1 }, third2 = { 1 / 3, 0, 1 / 3, 1 }, third3 = { 2 / 3, 0, 1 / 3, 1 },
 }
 
 local function zone_box(mon, name)
@@ -93,6 +95,20 @@ end
 function torii.snap(name)
   local w = current()
   if w then snap(w, name) end
+end
+
+-- Super+Z: 배치 고르기. 패널이 뜨기 전에 어느 창인지 기억해 둠
+local marked
+function torii.mark()
+  local w = current()
+  marked = w and w.address or nil
+end
+
+function torii.snapmarked(name)
+  local w = marked and find(marked)
+  if not w or not w.monitor or not zones[name] then return end
+  snap(w, name)
+  hl.dispatch(hl.dsp.focus({ window = w }))
 end
 
 local function minimize(w)
@@ -229,6 +245,8 @@ hl.bind("SUPER + comma", hl.dsp.exec_cmd("torii-ctl settings"))
 hl.bind("SUPER + M", hl.dsp.exec_cmd("torii-ctl minimize"))
 
 -- 윈도우식 단축키
+hl.unbind("SUPER + Z")
+hl.bind("SUPER + Z", hl.dsp.exec_cmd("hyprctl eval 'torii.mark()'; torii-ctl snap"))
 hl.bind("SUPER + left", hl.dsp.exec_cmd([[hyprctl eval 'torii.snap("left")']]))
 hl.bind("SUPER + right", hl.dsp.exec_cmd([[hyprctl eval 'torii.snap("right")']]))
 hl.bind("SUPER + up", hl.dsp.exec_cmd([[hyprctl eval 'torii.snap("max")']]))

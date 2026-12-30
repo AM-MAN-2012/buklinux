@@ -36,6 +36,11 @@ PanelWindow {
         anchors { right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
         spacing: 2
         BarButton {
+            visible: Theme.updateCheck && Updates.count > 0
+            onClicked: Updates.run()
+            Label { text: "업데이트 " + Updates.count; color: Theme.accent; font.weight: Font.Bold }
+        }
+        BarButton {
             visible: Rec.recording
             onClicked: Rec.stop()
             Label { text: "● " + Math.floor(Rec.seconds / 60) + ":" + String(Rec.seconds % 60).padStart(2, "0") + "  정지"; color: "#ff7a85"; font.weight: Font.Bold }

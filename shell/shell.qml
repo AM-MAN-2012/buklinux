@@ -33,6 +33,7 @@ ShellRoot {
     Popups {}
     NotifyCenter {}
     ClipPanel {}
+    SnapPanel {}
 
     // 터미널 경고음 연결
     Component.onCompleted: {

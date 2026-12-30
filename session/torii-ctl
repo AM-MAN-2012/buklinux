@@ -4,7 +4,7 @@ shell=/usr/share/torii-shell/shell
 case "${1:-}" in
   start)   exec qs -p "$shell" ;;
   restart) qs -p "$shell" kill 2>/dev/null; exec qs -p "$shell" -d ;;
-  launcher|menu|control|project|capture|notify|clip) exec qs -p "$shell" ipc call ui toggle "$1" ;;
+  launcher|menu|control|project|capture|notify|clip|snap) exec qs -p "$shell" ipc call ui toggle "$1" ;;
   settings) exec qs -p "$shell" ipc call ui settings ;;
   disks) exec qs -p "$shell" ipc call ui disks ;;
   files|notes|view|pdf)
@@ -16,5 +16,5 @@ case "${1:-}" in
   camera) exec qs -p "$shell" ipc call ui camera ;;
   activity) exec qs -p "$shell" ipc call ui activity ;;
   minimize) exec hyprctl eval 'torii.minimize()' ;;
-  *) echo "사용법: torii-ctl start|restart|launcher|menu|control|capture|notify|clip|pdf|disks|activity|camera|files|notes|view|settings|minimize" >&2; exit 2 ;;
+  *) echo "사용법: torii-ctl start|restart|launcher|menu|control|capture|notify|clip|snap|pdf|disks|activity|camera|files|notes|view|settings|minimize" >&2; exit 2 ;;
 esac

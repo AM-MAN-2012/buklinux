@@ -100,3 +100,9 @@ PIN 입력이 필요한 장치(일부 키보드)는 `bluetoothctl` 로 페어링
 - 클립보드 기록 (Super+V)
 - 화면·영역 녹화 (`torii-record`, 캡처 막대에서)
 - 0.10.1: 설정 → 화면에서 제어센터 아이콘, 터미널 아이콘·글꼴 고르기 (`torii-term`)
+
+## 0.11
+
+- 로그인 화면: `sudo torii-greeter enable` (끄기: `disable`). 문제가 생기면 Ctrl+Alt+F2 → 로그인 → `sudo torii-greeter disable`
+- 창 배치 고르기: Super+Z
+- 업데이트 알림: 상단바, 시계를 누르면 켜고 끄기

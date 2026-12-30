@@ -25,6 +25,7 @@ Singleton {
     readonly property bool powerOn: conf.powerOn
     readonly property string bellSound: conf.bellSound
     readonly property bool dnd: conf.dnd
+    readonly property bool updateCheck: conf.updateCheck
     readonly property string controlIcon: conf.controlIcon
     readonly property string termIcon: conf.termIcon
     readonly property string termFont: conf.termFont
@@ -72,6 +73,7 @@ Singleton {
             property bool powerOn: true
             property string bellSound: "soft"
             property bool dnd: false
+            property bool updateCheck: true
             property string controlIcon: "star"
             property string termIcon: "torii"
             property string termFont: ""
