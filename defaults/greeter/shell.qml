@@ -27,7 +27,7 @@ ShellRoot {
                 else { win.message = message; Greetd.respond("") }
             }
             function onAuthFailure(message) { win.busy = false; win.message = "암호가 맞지 않아요."; password.text = ""; password.forceActiveFocus() }
-            function onReadyToLaunch() { Greetd.launch(["/bin/sh", "-lc", "exec torii-session"], ["XDG_SESSION_TYPE=wayland", "XDG_CURRENT_DESKTOP=Hyprland"]) }
+            function onReadyToLaunch() { Greetd.launch(["torii-session"], ["XDG_SESSION_TYPE=wayland", "XDG_CURRENT_DESKTOP=Hyprland"]) }
             function onError(error) { win.busy = false; win.message = "로그인하지 못했어요: " + error }
         }
         Process {
