@@ -9,7 +9,9 @@ NSS = "/etc/nsswitch.conf"
 
 
 def run(*cmd):
-    subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL)
+    done = subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)
+    if done.returncode:  # 설정 화면에 보일 수 있게 마지막 오류 줄만 남김
+        sys.exit((done.stderr.strip().splitlines() or [" ".join(cmd) + " 실패"])[-1])
 
 
 def mdns():
@@ -61,7 +63,7 @@ def main(args):
         run("ufw", "default", "allow", "outgoing")
         ssh(saved_ssh())
         run("ufw", "--force", "enable")
-        run("systemctl", "enable", "ufw.service")
+        run("systemctl", "enable", "--now", "ufw.service")
     elif args == ["firewall-off"]:
         run("ufw", "disable")
         run("systemctl", "disable", "ufw.service")

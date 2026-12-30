@@ -1,11 +1,11 @@
 pkgname=torii-shell
-pkgver=0.13.1
+pkgver=0.14.0
 pkgrel=1
 pkgdesc="A macOS-like desktop shell written from scratch with Quickshell"
 arch=('x86_64')
 license=('custom')
 options=('!debug')
-depends=('hyprland' 'quickshell' 'qt6-svg' 'qt6-wayland' 'qt6-imageformats' 'foot' 'thunar' 'nano'
+depends=('hyprland' 'quickshell' 'qt6-svg' 'qt6-wayland' 'qt6-imageformats' 'webp-pixbuf-loader' 'foot' 'thunar' 'nano'
          'networkmanager' 'bluez' 'bluez-utils' 'pipewire-audio' 'util-linux' 'zenity' 'upower' 'brightnessctl' 'wireplumber' 'pipewire-pulse'
          'fcitx5' 'fcitx5-hangul' 'fcitx5-gtk' 'fcitx5-qt'
          'noto-fonts-cjk' 'papirus-icon-theme' 'xdg-desktop-portal-hyprland'
@@ -48,7 +48,7 @@ package() {
   install -Dm755 "$startdir/session/torii-session" "$pkgdir/usr/bin/torii-session"
   install -Dm755 "$startdir/session/torii-ctl" "$pkgdir/usr/bin/torii-ctl"
   local tool
-  for tool in torii-shot torii-archive torii-files-setup torii-stats torii-system torii-fs torii-text torii-pkg torii-perf torii-bell torii-record torii-term torii-greeter torii-admin torii-backup torii-dictate torii-cast; do
+  for tool in torii-shot torii-archive torii-files-setup torii-stats torii-system torii-fs torii-text torii-pkg torii-perf torii-bell torii-record torii-term torii-greeter torii-admin torii-backup torii-dictate torii-cast torii-print; do
     install -Dm755 "$startdir/session/$tool" "$pkgdir/usr/bin/$tool"
   done
   for tool in settings screenshot disks archive activity files notes viewer camera pdf; do

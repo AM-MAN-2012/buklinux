@@ -32,6 +32,7 @@ FloatingWindow {
     }
     function show(where) {
         player.stop()
+        printer.visible = false
         path = where; zoom = 1; turn = 0; message = ""
         flick.contentX = 0; flick.contentY = 0
         const dir = where.replace(/\/[^\/]*$/, "") || "/"
@@ -41,6 +42,7 @@ FloatingWindow {
         if (video) player.play()
     }
     function step(d) { if (files.length > 1 && at >= 0) show(files[(at + d + files.length) % files.length]) }
+    function askPrint() { if (path && !video && photo.status === Image.Ready) printer.show(path, 1, 1, turn) }
     function toggle() { if (player.playbackState === MediaPlayer.PlayingState) player.pause(); else player.play() }
     function clock(ms) { const s = Math.floor(ms / 1000); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0") }
     function scale(factor) { zoom = Math.max(1, Math.min(8, zoom * factor)) }
@@ -84,6 +86,7 @@ FloatingWindow {
             else if (e.key === Qt.Key_Plus || e.key === Qt.Key_Equal) win.scale(1.25)
             else if (e.key === Qt.Key_Minus) win.scale(0.8)
             else if (e.key === Qt.Key_0) win.zoom = 1
+            else if (e.key === Qt.Key_P && (e.modifiers & Qt.ControlModifier)) win.askPrint()
             else if (e.key === Qt.Key_R) win.turn = (win.turn + 90) % 360
             else return
             e.accepted = true
@@ -153,6 +156,7 @@ FloatingWindow {
             PillButton { visible: !win.video; text: "−"; onClicked: win.scale(0.8) }
             PillButton { visible: !win.video; text: "+"; onClicked: win.scale(1.25) }
             PillButton { visible: !win.video; text: "회전"; onClicked: win.turn = (win.turn + 90) % 360 }
+            PillButton { visible: !win.video && win.path !== ""; text: "인쇄"; onClicked: win.askPrint() }
         }
         Row {
             anchors { right: parent.right; rightMargin: 12; bottom: parent.bottom; bottomMargin: 8 }
@@ -161,4 +165,6 @@ FloatingWindow {
             Seek { id: volume; visible: win.video; width: 90; anchors.verticalCenter: parent.verticalCenter; value: 1; onMoved: v => value = v }
         }
     }
+
+    PrintDialog { id: printer; onVisibleChanged: if (!visible) keys.forceActiveFocus() }
 }

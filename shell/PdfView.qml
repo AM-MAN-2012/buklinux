@@ -29,11 +29,14 @@ FloatingWindow {
         })
     }
     function show(where) {
+        printer.visible = false
         path = where; pages = 0; zoom = 1; message = ""
         info.running = false
         info.command = ["pdfinfo", where]
         Qt.callLater(() => info.running = true)
     }
+    function pageNow() { return Math.max(1, view.indexAt(view.width / 2, view.contentY + view.height / 2) + 1) }
+    function askPrint() { if (pages > 0) printer.show(path, pages, pageNow(), 0) }
     function scale(f) { zoom = Math.max(0.5, Math.min(3, zoom * f)) }
 
     Process {
@@ -62,7 +65,8 @@ FloatingWindow {
         focus: true
         Keys.onPressed: event => {
             const step = view.height * 0.85
-            if (event.key === Qt.Key_Plus || event.key === Qt.Key_Equal) win.scale(1.2)
+            if (event.key === Qt.Key_P && (event.modifiers & Qt.ControlModifier)) win.askPrint()
+            else if (event.key === Qt.Key_Plus || event.key === Qt.Key_Equal) win.scale(1.2)
             else if (event.key === Qt.Key_Minus) win.scale(1 / 1.2)
             else if (event.key === Qt.Key_PageDown || event.key === Qt.Key_Space) view.contentY = Math.min(view.contentY + step, view.originY + Math.max(0, view.contentHeight - view.height))
             else if (event.key === Qt.Key_PageUp) view.contentY = Math.max(view.originY, view.contentY - step)
@@ -78,8 +82,9 @@ FloatingWindow {
                 PillButton { text: "−"; onClicked: win.scale(1 / 1.2) }
                 PillButton { text: Math.round(win.zoom * 100) + "%"; onClicked: win.zoom = 1 }
                 PillButton { text: "+"; onClicked: win.scale(1.2) }
+                PillButton { text: "인쇄"; visible: win.pages > 0; onClicked: win.askPrint() }
                 Label { height: 28; text: win.pages ? Math.max(1, view.indexAt(view.width / 2, view.contentY + view.height / 2) + 1) + " / " + win.pages + "쪽" : ""; color: Theme.textDim }
-                Label { height: 28; width: Math.max(0, win.width - 360); elide: Text.ElideMiddle; text: win.path.split("/").pop() }
+                Label { height: 28; width: Math.max(0, win.width - 420); elide: Text.ElideMiddle; text: win.path.split("/").pop() }
             }
         }
         ListView {
@@ -119,4 +124,6 @@ FloatingWindow {
         }
         Label { anchors.centerIn: parent; visible: win.message !== ""; text: win.message; color: Theme.textDim }
     }
+
+    PrintDialog { id: printer; onVisibleChanged: if (!visible) keys.forceActiveFocus() }
 }

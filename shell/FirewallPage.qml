@@ -13,14 +13,20 @@ Column {
 
     Process {
         id: read
-        command: ["sh", "-c", "grep -q '^ENABLED=yes' /etc/ufw/ufw.conf 2>/dev/null && systemctl is-active -q ufw && echo on || echo off; cat /var/lib/torii/firewall-ssh 2>/dev/null"]
+        command: ["sh", "-c", "grep -q '^ENABLED=yes' /etc/ufw/ufw.conf 2>/dev/null && systemctl is-enabled -q ufw && echo on || echo off; cat /var/lib/torii/firewall-ssh 2>/dev/null"]
         stdout: StdioCollector {
             onStreamFinished: { const l = text.split("\n"); page.on = l[0] === "on"; page.ssh = l[1] === "on" }
         }
     }
     Process {
         id: act
-        onExited: code => { page.message = code === 0 ? "" : "바꾸지 못했어요. 암호 확인을 취소했는지 확인해 주세요."; read.running = true }
+        stderr: StdioCollector { id: errors }
+        onExited: code => {
+            // 126·127 은 암호 창을 닫았거나 확인에 실패한 경우
+            page.message = code === 0 ? "" : code === 126 || code === 127 ? "암호 확인이 안 돼서 바꾸지 않았어요."
+                : "바꾸지 못했어요. 업데이트한 뒤라면 다시 시작해 보세요.\n" + errors.text.trim()
+            read.running = true
+        }
     }
     function run(args) { if (act.running) return; page.message = ""; act.command = ["pkexec", "/usr/bin/torii-admin"].concat(args); act.running = true }
 
