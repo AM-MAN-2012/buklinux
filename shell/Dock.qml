@@ -6,20 +6,36 @@ import Quickshell.Hyprland
 PanelWindow {
     id: dock
     anchors { bottom: true }
-    implicitWidth: Math.max(120, plate.width + 40)
-    implicitHeight: Theme.iconSize + 62
+    implicitWidth: Math.max(340, plate.width + 40)
+    // 위쪽 빈 곳은 창 목록이 뜨는 자리 (클릭은 뒤 창으로 통과)
+    implicitHeight: Theme.iconSize + 330
     exclusiveZone: covered ? 0 : Theme.iconSize + 26
     WlrLayershell.namespace: "buk-dock"
     color: "transparent"
     // Dock 판 바깥의 투명한 부분은 클릭이 뒤 창으로 통과
-    mask: Region { item: plate; Region { item: edge } }
+    mask: Region { item: plate; Region { item: edge } Region { item: windowList.visible ? bridge : null } }
+
+    // 창이 2개 이상인 앱에 포인터를 올리면 창 목록
+    property string listName: ""
+    property real listX: 0
+    readonly property var listItem: items.find(i => i.name === listName && i.windows.length > 1) || null
+    Timer { id: listClose; interval: 350; onTriggered: dock.listName = "" }
+    function focusWindow(w) {
+        const h = dock.wayfire ? null : minimized(w)
+        if (h && Hyprland.focusedWorkspace) {
+            Quickshell.execDetached(["hyprctl", "eval", `buk.restore("${h.address}", ${Hyprland.focusedWorkspace.id})`])
+            return
+        }
+        if (w.minimized) w.minimized = false
+        w.activate()
+    }
 
     // 최대화·전체화면 창이 있으면 자리를 내주고, 1초 겹쳐 있다가 아래로 내려감
     readonly property bool covered: ToplevelManager.toplevels.values.some(w => !w.minimized && (w.maximized || w.fullscreen)
                                         && (w.screens.length === 0 || w.screens.includes(dock.screen)))
     property bool tucked: false
     property bool peek: false
-    readonly property bool hovering: plateHover.hovered || edgeHover.hovered
+    readonly property bool hovering: plateHover.hovered || edgeHover.hovered || listHover.hovered
     onCoveredChanged: { if (covered) linger.restart(); else { linger.stop(); tucked = false; peek = false } }
     onHoveringChanged: { if (hovering) { leave.stop(); peek = true } else leave.restart() }
     Timer { id: linger; interval: 1000; onTriggered: dock.tucked = true }
@@ -172,14 +188,17 @@ PanelWindow {
                         transformOrigin: Item.Bottom
                         Behavior on scale { NumberAnimation { duration: 110; easing.type: Easing.OutCubic } }
                     }
-                    Rectangle {
-                        visible: slot.modelData.windows.length > 0
-                        width: 4; height: 4; radius: 2
-                        color: Theme.text
+                    // 열린 창 수만큼 점 (최대 3개)
+                    Row {
                         anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom }
+                        spacing: 3
+                        Repeater {
+                            model: Math.min(3, slot.modelData.windows.length)
+                            Rectangle { width: 4; height: 4; radius: 2; color: Theme.text }
+                        }
                     }
                     Rectangle {
-                        visible: area.containsMouse
+                        visible: area.containsMouse && slot.modelData.windows.length < 2
                         anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.top; bottomMargin: 12 }
                         width: tip.implicitWidth + 18; height: 24; radius: 7
                         color: Theme.panel; border.color: Theme.line
@@ -189,10 +208,64 @@ PanelWindow {
                         id: area
                         anchors.fill: parent
                         hoverEnabled: true
+                        onContainsMouseChanged: {
+                            if (!containsMouse) { listClose.restart(); return }
+                            listClose.stop()
+                            dock.listX = plate.x + row.x + slot.x + slot.width / 2
+                            dock.listName = slot.modelData.name
+                        }
                         acceptedButtons: Qt.LeftButton | Qt.MiddleButton
                         // 가운데 클릭: 새 창
                         onClicked: e => e.button === Qt.MiddleButton ? Apps.launch(slot.modelData.entry) : dock.tap(slot.modelData)
                     }
+                }
+            }
+        }
+    }
+
+    // 창 목록과 Dock 사이를 지나가도 안 닫히게 잇는 영역
+    Item {
+        id: bridge
+        visible: windowList.visible
+        x: windowList.x; y: windowList.y
+        width: windowList.width; height: plate.y - windowList.y
+        HoverHandler { id: listHover; onHoveredChanged: { if (hovered) listClose.stop(); else listClose.restart() } }
+
+        Rectangle {
+            width: parent.width; height: windowList.height; radius: 12
+            color: Theme.panel; border.color: Theme.line
+        }
+    }
+    Column {
+        id: windowList
+        visible: dock.listItem !== null && !(dock.tucked && !dock.peek)
+        x: Math.max(4, Math.min(dock.width - width - 4, dock.listX - width / 2))
+        y: plate.y - height - 10
+        z: 1
+        width: 300; padding: 6; spacing: 2
+
+        Repeater {
+            // 창이 아주 많으면 앞의 7개까지
+            model: dock.listItem ? dock.listItem.windows.slice(0, 7) : []
+            Rectangle {
+                id: entryRow
+                required property var modelData
+                width: 288; height: 32; radius: 8
+                color: rowHover.containsMouse ? Theme.accent : "transparent"
+                Label {
+                    anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter; margins: 10 }
+                    elide: Text.ElideRight
+                    font.pixelSize: 12
+                    font.bold: entryRow.modelData.activated
+                    opacity: entryRow.modelData.minimized ? 0.6 : 1
+                    text: (entryRow.modelData.title || dock.listName) + (entryRow.modelData.minimized ? "  (최소화)" : "")
+                }
+                MouseArea {
+                    id: rowHover
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    onContainsMouseChanged: if (containsMouse) listClose.stop()
+                    onClicked: { dock.focusWindow(entryRow.modelData); dock.listName = "" }
                 }
             }
         }
