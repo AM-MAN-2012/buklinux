@@ -1,0 +1,24 @@
+#!/bin/sh
+# 화면 미러링 (GNOME Network Displays). AUR 프로그램이라 설치 전에 내용을 직접 확인함
+if command -v gnome-network-displays >/dev/null; then exec gnome-network-displays; fi
+if [ "${1:-}" != install ]; then exec foot -e torii-cast install; fi
+
+dir="$HOME/aur/gnome-network-displays"
+done_() { echo; echo "Enter 를 누르면 닫혀요."; read -r _; exit "${1:-0}"; }
+mkdir -p "$HOME/aur"
+if [ -d "$dir/.git" ]; then git -C "$dir" pull --ff-only || done_ 1
+else git clone https://aur.archlinux.org/gnome-network-displays.git "$dir" || done_ 1; fi
+cd "$dir" || done_ 1
+clear
+echo "AUR 은 누구나 올릴 수 있는 곳이에요. 설치 전에 PKGBUILD 를 확인하세요."
+echo "  - source= 주소가 gitlab.gnome.org 인지"
+echo "  - curl 이나 wget 으로 다른 파일을 받아 실행하는 줄이 없는지"
+echo "잘 모르겠으면 화면을 사진으로 찍어 물어보고, 지금은 N 을 누르세요."
+echo "받은 파일: $(ls)"
+echo "Enter 를 누르면 PKGBUILD 를 보여줘요. 다 보면 q 를 누르세요."
+read -r _
+for f in PKGBUILD *.install; do [ -f "$f" ] && less "$f"; done
+printf '설치할까요? [y/N] '
+read -r answer
+case "$answer" in y|Y) makepkg -si && echo "설치했어요. 화면 미러링을 다시 누르세요." ;; *) echo "설치하지 않았어요." ;; esac
+done_

@@ -34,6 +34,13 @@ FloatingWindow {
     property bool dragCopy: false    // Ctrl 을 누르면 복사
     property bool dragged: false     // 끌고 난 뒤의 클릭은 무시
     property string dropTarget: ""
+    property bool outside: false     // 창 밖(바탕화면)으로 끌고 있음
+
+    // 빈 곳에서 끌어 여러 개 고르기 (좌표는 목록 안쪽 기준)
+    property var bandFrom: null
+    property point bandTo: Qt.point(0, 0)
+    property var bandBase: []
+    property point bandMouse: Qt.point(0, 0)
 
     readonly property var shown: query ? entries.filter(e => e[0].toLowerCase().includes(query.toLowerCase())) : entries
     readonly property bool inTrash: path.endsWith("/Trash/files")
@@ -42,7 +49,7 @@ FloatingWindow {
         visible = false
         if (where) { path = where; past = []; future = [] }
         selected = []; editing = ""; menuAt = null; message = ""; last = ""
-        cancelDrag()
+        cancelDrag(); bandEnd()
         Qt.callLater(() => { visible = true; side.running = true; refresh(); keys.forceActiveFocus() })
     }
     function refresh() { if (!list.running) list.running = true }
@@ -101,6 +108,7 @@ FloatingWindow {
         }
         dragAt = p
         dragCopy = (mods & Qt.ControlModifier) !== 0
+        outside = p.x < 0 || p.y < 0 || p.x > keys.width || p.y > keys.height
         aim()
     }
     // 마우스 아래에 있는 폴더
@@ -120,13 +128,39 @@ FloatingWindow {
     }
     function drop() {
         if (!dragging.length) return
-        const paths = dragging, target = dropTarget, op = dragCopy ? "copy" : "move"
+        const paths = dragging, target = dropTarget, op = dragCopy ? "copy" : "move", away = outside
         cancelDrag()
+        // 창 밖에서 놓으면: 빈 바탕화면이면 바탕화면 폴더로
+        if (away) return run(["torii-fs", "desktop-drop", op].concat(paths))
         if (!target) return
         if (target.endsWith("/Trash/files")) run(["torii-fs", "trash"].concat(paths))
         else run(["torii-fs", op, target].concat(paths))
     }
-    function cancelDrag() { dragging = []; dropTarget = "" }
+    function cancelDrag() { dragging = []; dropTarget = ""; outside = false }
+
+    readonly property var view: listView ? rows : grid
+    function inContent(p) { const q = keys.mapToItem(view, p.x, p.y); return Qt.point(q.x + view.contentX, q.y + view.contentY) }
+    function bandStart(p, mods) {
+        keys.forceActiveFocus(); editing = ""; menuAt = null
+        bandBase = (mods & Qt.ControlModifier) ? selected : []
+        selected = bandBase; bandMouse = p; bandTo = inContent(p); bandFrom = bandTo
+    }
+    function bandMove(p) {
+        if (bandFrom === null) return
+        bandMouse = p; bandTo = inContent(p)
+        const x1 = Math.min(bandFrom.x, bandTo.x), x2 = Math.max(bandFrom.x, bandTo.x)
+        const y1 = Math.min(bandFrom.y, bandTo.y), y2 = Math.max(bandFrom.y, bandTo.y)
+        const columns = Math.max(1, Math.floor(grid.width / grid.cellWidth))
+        const hit = shown.filter((e, i) => {
+            const x = listView ? 0 : (i % columns) * grid.cellWidth + 12
+            const y = listView ? i * 30 : Math.floor(i / columns) * grid.cellHeight + 8
+            const w = listView ? rows.width : grid.cellWidth - 24
+            const h = listView ? 30 : grid.cellHeight - 16
+            return x < x2 && x + w > x1 && y < y2 && y + h > y1
+        }).map(e => e[0])
+        selected = bandBase.concat(hit.filter(n => !bandBase.includes(n)))
+    }
+    function bandEnd() { bandFrom = null }
 
     function copy(op) { if (selected.length) { clip = { op: op, paths: chosen() }; message = selected.length + "개를 " + (op === "move" ? "잘라냈어요." : "복사했어요.") } menuAt = null }
     function paste() {
@@ -276,6 +310,18 @@ FloatingWindow {
             visible: !win.listView
             anchors.fill: parent; clip: true; boundsBehavior: Flickable.StopAtBounds
             cellWidth: 108; cellHeight: 112
+
+            MouseArea {
+                parent: grid.contentItem; z: -1
+                width: grid.width; height: Math.max(grid.contentHeight, grid.height)
+                acceptedButtons: Qt.LeftButton | Qt.RightButton
+                preventStealing: true
+                onPressed: e => { if (e.button === Qt.LeftButton) win.bandStart(mapToItem(keys, e.x, e.y), e.modifiers) }
+                onPositionChanged: e => win.bandMove(mapToItem(keys, e.x, e.y))
+                onReleased: win.bandEnd()
+                onCanceled: win.bandEnd()
+                onClicked: e => { if (e.button === Qt.RightButton) { win.selected = []; win.menuAt = mapToItem(keys, e.x, e.y) } }
+            }
             model: visible ? win.shown : []
             delegate: Item {
                 id: cell
@@ -293,7 +339,7 @@ FloatingWindow {
                 }
                 MouseArea {
                     id: mouse
-                    anchors.fill: parent; hoverEnabled: true; acceptedButtons: Qt.LeftButton | Qt.RightButton
+                    anchors.fill: parent; anchors.leftMargin: 12; anchors.rightMargin: 12; anchors.topMargin: 6; hoverEnabled: true; acceptedButtons: Qt.LeftButton | Qt.RightButton
                     preventStealing: true
                     property point from
                     onPressed: e => { win.press(); from = mapToItem(keys, e.x, e.y) }
@@ -314,6 +360,18 @@ FloatingWindow {
             id: rows
             visible: win.listView
             anchors.fill: parent; clip: true; boundsBehavior: Flickable.StopAtBounds
+
+            MouseArea {
+                parent: rows.contentItem; z: -1
+                width: rows.width; height: Math.max(rows.contentHeight, rows.height)
+                acceptedButtons: Qt.LeftButton | Qt.RightButton
+                preventStealing: true
+                onPressed: e => { if (e.button === Qt.LeftButton) win.bandStart(mapToItem(keys, e.x, e.y), e.modifiers) }
+                onPositionChanged: e => win.bandMove(mapToItem(keys, e.x, e.y))
+                onReleased: win.bandEnd()
+                onCanceled: win.bandEnd()
+                onClicked: e => { if (e.button === Qt.RightButton) { win.selected = []; win.menuAt = mapToItem(keys, e.x, e.y) } }
+            }
             model: visible ? win.shown : []
             delegate: Rectangle {
                 id: row
@@ -346,6 +404,14 @@ FloatingWindow {
                 }
             }
         }
+        Rectangle {
+            visible: win.bandFrom !== null
+            x: visible ? Math.min(win.bandFrom.x, win.bandTo.x) - win.view.contentX : 0
+            y: visible ? Math.min(win.bandFrom.y, win.bandTo.y) - win.view.contentY : 0
+            width: visible ? Math.abs(win.bandTo.x - win.bandFrom.x) : 0
+            height: visible ? Math.abs(win.bandTo.y - win.bandFrom.y) : 0
+            color: "#40a78bfa"; border.color: Theme.accent; radius: 2
+        }
         Label { anchors.centerIn: parent; visible: win.shown.length === 0; color: Theme.textDim; text: win.query ? "찾는 항목이 없어요" : "비어 있어요" }
     }
 
@@ -356,6 +422,18 @@ FloatingWindow {
         Label {
             height: 26; width: parent.width; color: Theme.textDim; font.pixelSize: 11
             text: win.message || (win.selected.length ? win.selected.length + "개 선택" : win.shown.length + "개 항목")
+        }
+    }
+
+    Timer {
+        interval: 30; repeat: true; running: win.bandFrom !== null
+        onTriggered: {
+            const view = win.view
+            const q = keys.mapToItem(view, win.bandMouse.x, win.bandMouse.y)
+            const step = q.y < 20 ? -10 : q.y > view.height - 20 ? 10 : 0
+            if (!step || view.contentHeight <= view.height) return
+            view.contentY = Math.max(0, Math.min(view.contentHeight - view.height, view.contentY + step))
+            win.bandMove(win.bandMouse)
         }
     }
 

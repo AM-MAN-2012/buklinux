@@ -35,4 +35,10 @@ PanelWindow {
         fillMode: Image.PreserveAspectCrop
         asynchronous: true
     }
+    // 아이콘은 첫 번째 화면에만
+    Loader {
+        anchors { fill: parent; topMargin: 44; bottomMargin: 100; leftMargin: 16; rightMargin: 16 }
+        active: win.screen === Quickshell.screens[0]
+        sourceComponent: DesktopIcons {}
+    }
 }

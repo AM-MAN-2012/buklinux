@@ -13,8 +13,9 @@ case "${1:-}" in
     [ -z "$path" ] || path=$(realpath -- "$path")
     exec qs -p "$shell" ipc call ui "$1" "$path" ;;
   settings-storage) exec qs -p "$shell" ipc call ui storage ;;
+  dictate) exec qs -p "$shell" ipc call ui dictate ;;
   camera) exec qs -p "$shell" ipc call ui camera ;;
   activity) exec qs -p "$shell" ipc call ui activity ;;
   minimize) exec hyprctl eval 'torii.minimize()' ;;
-  *) echo "사용법: torii-ctl start|restart|launcher|menu|control|capture|notify|clip|snap|pdf|disks|activity|camera|files|notes|view|settings|minimize" >&2; exit 2 ;;
+  *) echo "사용법: torii-ctl start|restart|launcher|menu|control|capture|notify|clip|snap|pdf|disks|activity|camera|dictate|files|notes|view|settings|minimize" >&2; exit 2 ;;
 esac

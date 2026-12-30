@@ -4,6 +4,9 @@ hl.bind("SHIFT + Print", hl.dsp.exec_cmd("torii-shot area"))
 hl.bind("SUPER + SHIFT + S", hl.dsp.exec_cmd("torii-shot area"))
 hl.bind("SUPER + Print", hl.dsp.exec_cmd("torii-ctl capture"))
 
+-- 받아쓰기 (윈도우의 Win+H)
+hl.bind("SUPER + H", hl.dsp.exec_cmd("torii-ctl dictate"))
+
 -- 윈도우의 작업 관리자 단축키
 hl.bind("CTRL + SHIFT + Escape", hl.dsp.exec_cmd("torii-ctl activity"))
 

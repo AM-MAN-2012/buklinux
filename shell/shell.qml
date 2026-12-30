@@ -34,6 +34,7 @@ ShellRoot {
     NotifyCenter {}
     ClipPanel {}
     SnapPanel {}
+    DictateBadge {}
 
     // 터미널 경고음 연결
     Component.onCompleted: {
@@ -52,6 +53,7 @@ ShellRoot {
         function notes(path: string): void { Ui.close(); notes.open(path) }
         function view(path: string): void { Ui.close(); viewer.open(path) }
         function pdf(path: string): void { Ui.close(); pdfView.open(path) }
+        function dictate(): void { Dictate.toggle() }
         function camera(): void { Ui.close(); cameraApp.open() }
         function storage(): void { Ui.openSettings(13) }
         function disks(): void { Ui.close(); diskUtility.open() }
