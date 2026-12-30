@@ -55,7 +55,7 @@ Column {
     }
     Row {
         spacing: 6; visible: page.restored
-        PillButton { text: "지금 적용"; primary: true; onClicked: Quickshell.execDetached(["sh", "-c", "hyprctl reload; torii-ctl restart"]) }
+        PillButton { text: "지금 적용"; primary: true; onClicked: Quickshell.execDetached(["sh", "-c", "torii-wm reload; torii-ctl restart"]) }
         PillButton {
             visible: page.missing.length > 0; text: "빠진 앱 " + page.missing.length + "개 설치"
             onClicked: Quickshell.execDetached(["foot", "-e", "sh", "-c", "sudo pacman -S --needed -- \"$@\"; echo; echo Enter 를 누르면 닫혀요; read x", "sh"].concat(page.missing))

@@ -42,8 +42,16 @@ PanelWindow {
         return Hyprland.toplevels.values.find(h => h.wayland === win && h.workspace && h.workspace.name === "special:minimized")
     }
 
+    readonly property bool wayfire: !!Quickshell.env("WAYFIRE_SOCKET")
+
     function press(item) {
         if (item.windows.length === 0) { Apps.launch(item.entry); return }
+        // Wayfire 는 표준 창 목록으로 최소화와 되돌리기를 바로 할 수 있음
+        if (dock.wayfire) {
+            const hidden = item.windows.find(w => w.minimized)
+            if (hidden) { hidden.minimized = false; hidden.activate(); return }
+            if (item.windows.length === 1 && item.windows[0].activated) { item.windows[0].minimized = true; return }
+        }
         // 최소화한 창이 있으면 지금 작업공간으로 먼저 꺼냄
         for (const w of item.windows) {
             const h = minimized(w)

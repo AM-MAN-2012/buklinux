@@ -12,12 +12,12 @@ sleep "${2:-0}"
 case "$mode" in
   screen) grim "$file" ;;
   monitor)
-    out=$(hyprctl monitors -j | python3 -c 'import json,sys; print(next(m["name"] for m in json.load(sys.stdin) if m["focused"]))')
+    out=$(torii-wm monitors -j | python3 -c 'import json,sys; print(next(m["name"] for m in json.load(sys.stdin) if m["focused"]))')
     grim -o "$out" "$file" ;;
   area) area=$(slurp) || exit 0; grim -g "$area" "$file" ;;
   window)
     # 지금 보이는 창들 중에서 눌러서 고름
-    rects=$( { hyprctl monitors -j; echo '<split>'; hyprctl clients -j; } | python3 -c '
+    rects=$( { torii-wm monitors -j; echo '<split>'; torii-wm clients -j; } | python3 -c '
 import json, sys
 a, b = sys.stdin.read().split("<split>")
 shown = {m["activeWorkspace"]["id"] for m in json.loads(a)}

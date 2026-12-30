@@ -63,7 +63,7 @@ Singleton {
     }
     function spec(list) { return list.map(r => `${r.name}=${Math.round(r.x)}x${Math.round(r.y)}`).join(",") }
     function send(code) {
-        Quickshell.execDetached(["hyprctl", "eval", code])
+        Quickshell.execDetached(["torii-wm", "eval", code])
         later.restart()
     }
     function set(key, value, positions) {
@@ -114,7 +114,7 @@ Singleton {
 
     Process {
         id: detail
-        command: ["hyprctl", "monitors", "all", "-j"]
+        command: ["torii-wm", "monitors", "all", "-j"]
         stdout: StdioCollector {
             onStreamFinished: { try { root.monitors = JSON.parse(text) } catch (e) { root.monitors = [] }
                 // 아직 고른 화면이 없으면 1번 선택

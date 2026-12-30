@@ -15,7 +15,7 @@ Overlay {
     ]
     function pick(zone) {
         Ui.close()
-        Quickshell.execDetached(["sh", "-c", "sleep 0.15; exec hyprctl eval \"torii.snapmarked('$1')\"", "sh", zone])
+        Quickshell.execDetached(["sh", "-c", "sleep 0.15; exec torii-wm eval \"torii.snapmarked('$1')\"", "sh", zone])
     }
 
     Rectangle {

@@ -68,7 +68,7 @@ Singleton {
         const plain = saving || maxed   // 효과 끄기
         if (plain !== plainNow) {
             plainNow = plain
-            Quickshell.execDetached(["hyprctl", "eval", "torii.saver(" + plain + ")"])
+            Quickshell.execDetached(["torii-wm", "eval", "torii.saver(" + plain + ")"])
         }
         const low = saving
         if (low === lowered || !hasBattery) return

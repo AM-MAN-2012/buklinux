@@ -18,6 +18,14 @@ case "${1:-}" in
   calendar) exec qs -p "$shell" ipc call ui calendar ;;
   camera) exec qs -p "$shell" ipc call ui camera ;;
   activity) exec qs -p "$shell" ipc call ui activity ;;
-  minimize) exec hyprctl eval 'torii.minimize()' ;;
+  minimize) exec torii-wm minimize ;;
+  wm)
+    # 다음 로그인부터 쓸 창 관리자
+    case "${2:-}" in
+      wayfire|hyprland) mkdir -p "${XDG_CONFIG_HOME:-$HOME/.config}/torii-shell"
+        echo "$2" > "${XDG_CONFIG_HOME:-$HOME/.config}/torii-shell/wm"
+        echo "다음 로그인부터 $2 를 씁니다. 로그아웃하세요." ;;
+      *) echo "사용법: torii-ctl wm wayfire|hyprland" >&2; exit 2 ;;
+    esac ;;
   *) echo "사용법: torii-ctl start|restart|launcher|menu|control|capture|notify|clip|snap|pdf|disks|activity|camera|dictate|files|notes|view|settings|emoji|calc|calendar|minimize" >&2; exit 2 ;;
 esac

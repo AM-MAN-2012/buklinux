@@ -24,7 +24,7 @@ Singleton {
         onTriggered: {
             const code = Object.keys(root.pending).map(k => `torii.option("${k}", "${root.pending[k]}")`).join("; ")
             root.pending = ({})
-            Quickshell.execDetached(["hyprctl", "eval", code])
+            Quickshell.execDetached(["torii-wm", "eval", code])
         }
     }
     function refresh() { if (!read.running) read.running = true }

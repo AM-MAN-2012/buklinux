@@ -19,4 +19,11 @@ torii-files-setup || true
 
 export XMODIFIERS=@im=fcitx QT_IM_MODULE=fcitx
 export QT_QPA_PLATFORM="wayland;xcb" QS_ICON_THEME="${QS_ICON_THEME:-Papirus}"
+# 창 관리자는 torii-ctl wm 으로 고름 (시험하는 동안 기본은 Hyprland)
+if [ "$(cat "$conf/torii-shell/wm" 2>/dev/null)" = wayfire ]; then
+  export XDG_CURRENT_DESKTOP=wlroots XDG_SESSION_DESKTOP=torii
+  torii-wm config
+  exec wayfire -c "$conf/torii-shell/wayfire.ini"
+fi
+export XDG_CURRENT_DESKTOP=Hyprland
 exec start-hyprland -- --config "$conf/torii-shell/hyprland.lua"

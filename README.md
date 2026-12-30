@@ -101,6 +101,10 @@ PIN 입력이 필요한 장치(일부 키보드)는 `bluetoothctl` 로 페어링
 - 화면·영역 녹화 (`torii-record`, 캡처 막대에서)
 - 0.10.1: 설정 → 화면에서 제어센터 아이콘, 터미널 아이콘·글꼴 고르기 (`torii-term`)
 
+## 0.17.0 (Wayfire 시험판)
+- Hyprland 대신 Wayfire 로 쓸 수 있음: `torii-ctl wm wayfire` 후 로그아웃 (되돌리기: `torii-ctl wm hyprland`)
+- 창 열기·닫기·최소화 애니메이션, 창 버튼·붙이기는 Wayfire 기본 플러그인
+
 ## 0.16.1
 - 캘린더와 방송 현황 멤버에 아이리 칸나 추가
 
