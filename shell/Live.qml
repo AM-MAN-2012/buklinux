@@ -7,7 +7,7 @@ import "stellive.js" as Stel
 
 Singleton {
     id: live
-    readonly property var member: Stel.members.find(m => m[1] === Theme.liveMember) || Stel.members[6]
+    readonly property var member: Stel.members.find(m => m[1] === Theme.liveMember) || Stel.members.find(m => m[1] === "부키")
     readonly property string channelUrl: "https://chzzk.naver.com/" + member[3]
     readonly property string liveUrl: "https://chzzk.naver.com/live/" + member[3]
     property string status: ""      // "" 확인 전, "OPEN", "CLOSE", "FAIL"
