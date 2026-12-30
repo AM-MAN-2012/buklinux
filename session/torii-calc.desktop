@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Calculator
+Name[ko]=계산기
+Icon=accessories-calculator
+Exec=torii-ctl calc
+Categories=Utility;

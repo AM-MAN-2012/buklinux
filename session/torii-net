@@ -1,0 +1,87 @@
+#!/usr/bin/env python3
+"""VPN 과 핫스팟 (NetworkManager). torii-net status | import 파일 | up UUID | down UUID |
+delete UUID | hotspot-on 이름 (암호는 표준 입력) | hotspot-off"""
+import json
+import os
+import re
+import subprocess
+import sys
+
+HOTSPOT = "torii-hotspot"
+
+
+def nmcli(*args, stdin=None):
+    done = subprocess.run(["nmcli", *args], input=stdin, capture_output=True, text=True,
+                          env=dict(os.environ, LC_ALL="C.UTF-8"), timeout=60)
+    if done.returncode:
+        sys.exit((done.stderr.strip().splitlines() or ["nmcli 실패"])[-1])
+    return done.stdout
+
+
+def fields(line):
+    # nmcli -t 는 값 속의 : 를 \: 로 적음
+    return [f.replace("\\:", ":").replace("\\\\", "\\") for f in re.split(r"(?<!\\):", line)]
+
+
+def rows(*args):
+    return [fields(l) for l in nmcli("-t", *args).splitlines() if l]
+
+
+def wifi_device():
+    return next((r[0] for r in rows("-f", "DEVICE,TYPE", "device") if r[1] == "wifi"), None)
+
+
+def status():
+    vpns, hotspot = [], ""
+    for name, kind, uuid, active in rows("-f", "NAME,TYPE,UUID,ACTIVE", "connection", "show"):
+        if kind in ("vpn", "wireguard"):
+            vpns.append({"name": name, "kind": "WireGuard" if kind == "wireguard" else "OpenVPN 등", "uuid": uuid, "on": active == "yes"})
+        if name == HOTSPOT and active == "yes":
+            hotspot = nmcli("-g", "802-11-wireless.ssid", "connection", "show", uuid).strip()
+    return {"vpn": vpns, "wifi": wifi_device() or "", "hotspot": hotspot}
+
+
+def main(args):
+    if args == ["status"]:
+        print(json.dumps(status(), ensure_ascii=False))
+    elif len(args) == 2 and args[0] == "import":
+        kind = {".ovpn": "openvpn", ".conf": "wireguard"}.get(os.path.splitext(args[1])[1].lower())
+        if not kind:
+            sys.exit(".ovpn (OpenVPN) 또는 .conf (WireGuard) 파일을 골라 주세요.")
+        out = nmcli("connection", "import", "type", kind, "file", args[1])
+        uuid = re.search(r"\(([0-9a-f-]{36})\)", out)
+        if uuid:  # 가져오자마자 저절로 연결되지 않게
+            nmcli("connection", "modify", uuid.group(1), "connection.autoconnect", "no")
+            if kind == "wireguard":
+                nmcli("connection", "down", uuid.group(1))
+    elif len(args) in (2, 3) and args[0] == "up":
+        # OpenVPN 계정: 이름은 설정에 저장하고, 암호는 이번 연결에만 표준 입력으로 넘김
+        secret = sys.stdin.readline().rstrip("\n")
+        if len(args) == 3 and args[2]:
+            nmcli("connection", "modify", args[1], "+vpn.data", "username=" + args[2])
+        if secret:
+            nmcli("connection", "up", "uuid", args[1], "passwd-file", "/dev/stdin", stdin="vpn.secrets.password:" + secret + "\n")
+        else:
+            nmcli("connection", "up", "uuid", args[1])
+    elif len(args) == 2 and args[0] in ("down", "delete"):
+        nmcli("connection", args[0], "uuid", args[1])
+    elif len(args) == 2 and args[0] == "hotspot-on":
+        secret, device = sys.stdin.readline().rstrip("\n"), wifi_device()
+        if not device:
+            sys.exit("와이파이 장치가 없어요.")
+        if not 1 <= len(args[1].encode()) <= 32:
+            sys.exit("이름은 1~32바이트로 적어 주세요 (한글은 10자 안).")
+        if not re.fullmatch(r"[ -~]{8,63}", secret):
+            sys.exit("암호는 영어·숫자·기호 8~63자로 적어 주세요.")
+        subprocess.run(["nmcli", "connection", "delete", HOTSPOT], capture_output=True)
+        nmcli("device", "wifi", "hotspot", "ifname", device, "con-name", HOTSPOT, "ssid", args[1], "password", secret)
+        print(device)
+    elif args == ["hotspot-off"]:
+        device = wifi_device() or ""
+        nmcli("connection", "down", HOTSPOT)
+        print(device)
+    else:
+        sys.exit(__doc__)
+
+
+main(sys.argv[1:])

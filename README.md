@@ -101,6 +101,12 @@ PIN 입력이 필요한 장치(일부 키보드)는 `bluetoothctl` 로 페어링
 - 화면·영역 녹화 (`torii-record`, 캡처 막대에서)
 - 0.10.1: 설정 → 화면에서 제어센터 아이콘, 터미널 아이콘·글꼴 고르기 (`torii-term`)
 
+## 0.15.0
+- 계산기, 캘린더(일정과 알림, 시계를 누르면 버튼), 이모지 입력 (Super+.)
+- 설정 → VPN·핫스팟: OpenVPN(.ovpn)·WireGuard(.conf) 가져오기, 와이파이 핫스팟
+- 설정 → 사용자·지문: 계정 추가·삭제·암호, 관리자 권한, 지문 등록
+- LibreOffice 는 따로 설치: `sudo pacman -S libreoffice-fresh libreoffice-fresh-ko`
+
 ## 0.14.1
 - 테스트 인쇄가 출력되지 않던 문제 수정 (PDF로 보냄), ghostscript 필수 설치
 

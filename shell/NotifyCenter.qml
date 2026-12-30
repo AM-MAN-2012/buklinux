@@ -21,6 +21,7 @@ Overlay {
             Toggle { label: "업데이트 알림"; note: Updates.checking ? "확인 중…" : Updates.count > 0 ? Updates.count + "개 있어요" : "하루에 몇 번 확인해요"; checked: Theme.updateCheck; onChanged: v => { Theme.set("updateCheck", v); if (v) Updates.refresh() } }
             Row {
                 spacing: 8
+                PillButton { text: "캘린더"; onClicked: { Ui.close(); Quickshell.execDetached(["torii-ctl", "calendar"]) } }
                 PillButton { text: "지금 확인"; onClicked: Updates.refresh() }
                 PillButton { visible: Updates.count > 0; text: "업데이트 설치"; primary: true; onClicked: Updates.run() }
                 PillButton { visible: Notify.count > 0; text: "모두 지우기"; onClicked: Notify.clear() }

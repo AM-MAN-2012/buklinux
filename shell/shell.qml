@@ -35,12 +35,16 @@ ShellRoot {
     ClipPanel {}
     SnapPanel {}
     DictateBadge {}
+    Calculator { id: calculator }
+    Calendar { id: calendar }
+    EmojiPanel {}
 
     // 터미널 경고음 연결
     Component.onCompleted: {
         Quickshell.execDetached(["torii-bell", "--setup"])
         Quickshell.execDetached(["torii-files-setup"])
         Clip.objectName = "clip"   // 클립보드 기록 시작
+        Events.objectName = "events"   // 일정 알림 시작
     }
 
     // 터미널/단축키에서: torii-ctl launcher
@@ -54,6 +58,8 @@ ShellRoot {
         function view(path: string): void { Ui.close(); viewer.open(path) }
         function pdf(path: string): void { Ui.close(); pdfView.open(path) }
         function dictate(): void { Dictate.toggle() }
+        function calc(): void { Ui.close(); calculator.open() }
+        function calendar(): void { Ui.close(); calendar.open() }
         function camera(): void { Ui.close(); cameraApp.open() }
         function storage(): void { Ui.openSettings(13) }
         function disks(): void { Ui.close(); diskUtility.open() }

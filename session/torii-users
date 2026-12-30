@@ -1,0 +1,13 @@
+#!/usr/bin/env python3
+"""사람 계정 목록 (JSON)"""
+import grp
+import json
+import os
+import pwd
+
+try:
+    admins = set(grp.getgrnam("wheel").gr_mem)
+except KeyError:
+    admins = set()
+print(json.dumps([{"name": u.pw_name, "uid": u.pw_uid, "admin": u.pw_name in admins, "current": u.pw_uid == os.getuid()}
+                  for u in pwd.getpwall() if 1000 <= u.pw_uid < 60000 and not u.pw_shell.endswith("nologin")], ensure_ascii=False))

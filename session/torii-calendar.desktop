@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Calendar
+Name[ko]=캘린더
+Icon=office-calendar
+Exec=torii-ctl calendar
+Categories=Office;
