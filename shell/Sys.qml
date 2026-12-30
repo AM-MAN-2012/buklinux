@@ -7,6 +7,8 @@ import Quickshell.Io
 Singleton {
     id: root
     property string wifi: ""
+    property bool ethernet: false   // 유선 연결
+    property string vpn: ""         // 연결 중인 VPN 이름 (없으면 빈 칸)
     property real volume: 0
     property bool muted: false
     property real brightness: -1   // -1: 밝기 조절 장치 없음
@@ -24,11 +26,13 @@ Singleton {
         Quickshell.execDetached(["brightnessctl", "-q", "set", Math.round(brightness * 100) + "%"])
     }
     function parse(out) {
-        wifi = ""; brightness = -1; battery = -1; power = ""
+        wifi = ""; ethernet = false; vpn = ""; brightness = -1; battery = -1; power = ""
         for (const row of out.split("\n")) {
             const i = row.indexOf("=")
             const key = row.slice(0, i), value = row.slice(i + 1)
             if (key === "wifi") wifi = value
+            else if (key === "eth") ethernet = parseInt(value) > 0
+            else if (key === "vpn") vpn = value.replace(/\\:/g, ":")
             else if (key === "battery" && value) battery = parseInt(value)
             else if (key === "power") power = value
             else if (key === "light" && value) brightness = parseInt(value) / 100
@@ -43,6 +47,8 @@ Singleton {
         id: status
         command: ["sh", "-c",
             "echo \"wifi=$(LC_ALL=C nmcli -t -f ACTIVE,SSID device wifi list --rescan no 2>/dev/null | sed -n 's/^yes://p' | head -n1)\";" +
+            "echo \"eth=$(LC_ALL=C nmcli -t -f TYPE,STATE device 2>/dev/null | grep -cx 'ethernet:connected')\";" +
+            "echo \"vpn=$(LC_ALL=C nmcli -t -f TYPE,NAME connection show --active 2>/dev/null | sed -n -E 's/^(vpn|wireguard)://p' | paste -sd, -)\";" +
             "echo \"volume=$(LC_ALL=C wpctl get-volume @DEFAULT_AUDIO_SINK@ 2>/dev/null)\";" +
             "echo \"light=$(brightnessctl -m -c backlight 2>/dev/null | head -n1 | cut -d, -f4)\";" +
             // UPower 서비스 없이 커널에서 바로 읽음

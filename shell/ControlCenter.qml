@@ -23,12 +23,25 @@ Overlay {
                 color: wifiArea.containsMouse ? Theme.line : Theme.raised
                 Rectangle {
                     x: 12; y: 12; width: 36; height: 36; radius: 18
-                    color: Sys.wifi ? Theme.accent : Theme.line
-                    Image { anchors.centerIn: parent; width: 20; height: 20; sourceSize: Qt.size(40, 40); source: "icons/wifi.svg" }
+                    color: Sys.ethernet || Sys.wifi ? Theme.accent : Theme.line
+                    Image { anchors.centerIn: parent; width: 20; height: 20; sourceSize: Qt.size(40, 40); source: Sys.ethernet ? "icons/ethernet.svg" : "icons/wifi.svg" }
                 }
-                Label { x: 60; y: 11; text: "Wi-Fi"; font.weight: Font.Bold }
-                Label { x: 60; y: 31; width: parent.width - 72; text: Sys.wifi || "연결 안 됨"; color: Theme.textDim; font.pixelSize: 12 }
+                Label { x: 60; y: 11; text: Sys.ethernet ? "이더넷" : "Wi-Fi"; font.weight: Font.Bold }
+                Label { x: 60; y: 31; width: parent.width - 72; text: Sys.ethernet ? (Sys.wifi ? "연결됨 · Wi-Fi: " + Sys.wifi : "연결됨") : Sys.wifi || "연결 안 됨"; elide: Text.ElideRight; color: Theme.textDim; font.pixelSize: 12 }
                 MouseArea { id: wifiArea; anchors.fill: parent; hoverEnabled: true; onClicked: Ui.openSettings(3) }
+            }
+            Rectangle {
+                visible: Sys.vpn !== ""
+                width: parent.width; height: 60; radius: 12
+                color: vpnArea.containsMouse ? Theme.line : Theme.raised
+                Rectangle {
+                    x: 12; y: 12; width: 36; height: 36; radius: 18
+                    color: Theme.accent
+                    Label { anchors.centerIn: parent; text: "VPN"; font.pixelSize: 11; font.weight: Font.Bold }
+                }
+                Label { x: 60; y: 11; text: "VPN"; font.weight: Font.Bold }
+                Label { x: 60; y: 31; width: parent.width - 72; elide: Text.ElideRight; text: "연결 중 · " + Sys.vpn; color: Theme.textDim; font.pixelSize: 12 }
+                MouseArea { id: vpnArea; anchors.fill: parent; hoverEnabled: true; onClicked: Ui.openSettings(18) }
             }
             Rectangle {
                 id: bt

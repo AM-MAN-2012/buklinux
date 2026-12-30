@@ -124,7 +124,8 @@ PanelWindow {
         BarButton {
             active: Ui.panel === "control"
             onClicked: Ui.toggle("control")
-            Image { source: "icons/wifi.svg"; width: 17; height: 17; sourceSize: Qt.size(34, 34); opacity: Sys.wifi ? 1 : 0.4 }
+            Label { visible: Sys.vpn !== ""; text: "VPN"; font.pixelSize: 11; font.weight: Font.Bold }
+            Image { source: Sys.ethernet ? "icons/ethernet.svg" : "icons/wifi.svg"; width: 17; height: 17; sourceSize: Qt.size(34, 34); opacity: Sys.ethernet || Sys.wifi ? 1 : 0.4 }
             Image { source: "icons/control-" + Theme.controlIcon + ".svg"; width: 17; height: 17; sourceSize: Qt.size(34, 34) }
         }
         BarButton {
