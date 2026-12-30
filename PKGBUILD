@@ -1,5 +1,5 @@
 pkgname=buklinux
-pkgver=1.0.2
+pkgver=1.1.0
 pkgrel=1
 pkgdesc="A macOS-like desktop shell written from scratch with Quickshell"
 arch=('x86_64')
@@ -22,6 +22,7 @@ depends=('hyprland' 'quickshell' 'qt6-svg' 'qt6-wayland' 'qt6-imageformats' 'web
          'cups' 'cups-filters' 'avahi' 'nss-mdns' 'ipp-usb' 'ufw'
          'whisper-cpp' 'wtype' 'git' 'less'
          'noto-fonts-emoji' 'networkmanager-openvpn' 'wireguard-tools' 'curl'
+         'gnome-disk-utility' 'exfatprogs' 'dosfstools' 'ntfs-3g'
          'wayfire' 'wlr-randr' 'wlopm' 'wlsunset' 'xdg-desktop-portal-wlr' 'gtk4')
 # Wayfire 둥근 창 모서리 플러그인 (MIT). 시험한 커밋으로 고정
 makedepends=('git' 'meson' 'ninja' 'cmake' 'glm' 'vulkan-headers')
@@ -51,7 +52,7 @@ package() {
   install -Dm755 "$startdir/session/buk-session" "$pkgdir/usr/bin/buk-session"
   install -Dm755 "$startdir/session/buk-ctl" "$pkgdir/usr/bin/buk-ctl"
   local tool
-  for tool in buk-shot buk-archive buk-files-setup buk-stats buk-system buk-fs buk-text buk-pkg buk-perf buk-bell buk-record buk-term buk-greeter buk-admin buk-backup buk-dictate buk-cast buk-print buk-net buk-users buk-wm; do
+  for tool in buk-shot buk-archive buk-files-setup buk-stats buk-system buk-fs buk-text buk-pkg buk-perf buk-bell buk-record buk-term buk-greeter buk-admin buk-backup buk-dictate buk-cast buk-print buk-net buk-users buk-wm buk-format; do
     install -Dm755 "$startdir/session/$tool" "$pkgdir/usr/bin/$tool"
   done
   for tool in settings screenshot disks archive activity files notes viewer camera pdf calc calendar; do

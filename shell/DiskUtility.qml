@@ -1,4 +1,4 @@
-// 디스크 유틸리티: 용량 확인, 마운트, 꺼내기 (지우기·포맷은 하지 않음)
+// 디스크 유틸리티: 용량 확인, 마운트, 꺼내기 USB·SD 카드 포맷. 파티션 편집은 GNOME 디스크에 맡김
 import QtQuick
 import Quickshell
 import Quickshell.Io
@@ -13,8 +13,11 @@ FloatingWindow {
 
     property var disks: []
     property string message: ""
+    property string formatting: ""      // 포맷 화면을 연 장치 (열려 있는 동안은 목록을 새로 안 읽음)
+    property string kind: "exfat"
+    readonly property var kinds: [["exfat", "exFAT", "윈도우·맥·리눅스 모두"], ["vfat", "FAT32", "옛 기기용, 파일당 4GB까지"], ["ext4", "ext4", "리눅스 전용"], ["ntfs", "NTFS", "윈도우용"]]
 
-    function open() { visible = false; message = ""; Qt.callLater(() => { visible = true; refresh() }) }
+    function open() { visible = false; message = ""; formatting = ""; Qt.callLater(() => { visible = true; refresh() }) }
     function refresh() { if (!list.running) list.running = true }
     function size(b) {
         if (!(b > 0)) return "0 B"
@@ -26,7 +29,12 @@ FloatingWindow {
     // 시스템이 쓰는 곳은 해제할 수 없음
     function system(p) { return mounts(p).some(m => m === "/" || m === "[SWAP]" || /^\/(boot|efi|home|var|usr)(\/|$)/.test(m)) }
     function mountable(p) { return p.fstype && !["swap", "crypto_LUKS", "LVM2_member", "linux_raid_member"].includes(p.fstype) }
-    function volumes(d) { return d.children && d.children.length ? d.children : (d.fstype ? [d] : []) }
+    function external(d) {
+        return (d.tran === "usb" || d.rm || (d.tran === "mmc" && d.hotplug))
+            && !volumes(d).some(p => system(p) || (p.children || []).some(c => system(c)))
+    }
+    // 비어 있는 USB 도 포맷할 수 있게 디스크 자체를 보여줌
+    function volumes(d) { return d.children && d.children.length ? d.children : (d.fstype || d.tran === "usb" || d.rm ? [d] : []) }
 
     function run(command) {
         if (action.running) return
@@ -44,7 +52,7 @@ FloatingWindow {
             .concat(volumes(d).filter(p => mounts(p).length).map(p => p.path)))
     }
 
-    Timer { interval: 3000; running: win.visible; repeat: true; onTriggered: win.refresh() }
+    Timer { interval: 3000; running: win.visible && win.formatting === ""; repeat: true; onTriggered: win.refresh() }
     Process {
         id: list
         command: ["lsblk", "-J", "-b", "-o", "PATH,TYPE,SIZE,MODEL,LABEL,FSTYPE,FSUSED,FSSIZE,MOUNTPOINTS,RM,HOTPLUG,TRAN"]
@@ -61,11 +69,13 @@ FloatingWindow {
         stderr: StdioCollector { id: errors }
         onExited: code => {
             win.message = code === 0 ? "완료했어요." : "실패: " + errors.text.trim().split("\n").pop()
+            win.formatting = ""
             win.refresh()
         }
     }
 
-    Label { id: status; x: 20; y: 10; width: parent.width - 40; height: 24; color: Theme.textDim; text: win.message }
+    Label { id: status; x: 20; y: 10; width: parent.width - 170; height: 24; color: Theme.textDim; text: win.message; elide: Text.ElideRight }
+    PillButton { anchors.right: parent.right; anchors.rightMargin: 20; y: 8; text: "파티션 편집…"; onClicked: Quickshell.execDetached(["gnome-disks"]) }
     Flickable {
         anchors { fill: parent; topMargin: 40; leftMargin: 20; rightMargin: 20; bottomMargin: 12 }
         contentHeight: column.height; clip: true
@@ -96,13 +106,14 @@ FloatingWindow {
                             required property var modelData
                             readonly property var at: win.mounts(modelData)
                             readonly property real used: modelData.fssize > 0 ? modelData.fsused / modelData.fssize : 0
-                            width: disk.width; height: 66; radius: 10; color: Theme.raised
+                            width: disk.width; height: open ? 176 : 66; radius: 10; color: Theme.raised
+                            readonly property bool open: win.formatting === modelData.path
                             Label {
-                                x: 12; y: 6; height: 22; width: parent.width - 220
+                                x: 12; y: 6; height: 22; width: parent.width - 290
                                 text: (part.modelData.label || part.modelData.path) + "  (" + (part.modelData.fstype || "알 수 없음") + ")"
                             }
                             Label {
-                                x: 12; y: 28; height: 18; width: parent.width - 220; color: Theme.textDim; font.pixelSize: 12
+                                x: 12; y: 28; height: 18; width: parent.width - 290; color: Theme.textDim; font.pixelSize: 12
                                 text: part.at.length ? win.size(part.modelData.fssize - part.modelData.fsused) + " 남음 / " + win.size(part.modelData.size) + " · " + part.at[0]
                                                      : win.size(part.modelData.size) + " · 마운트 안 됨"
                             }
@@ -115,6 +126,33 @@ FloatingWindow {
                                 PillButton { visible: part.at.length > 0 && part.at[0] !== "[SWAP]"; text: "열기"; onClicked: Quickshell.execDetached(["thunar", part.at[0]]) }
                                 PillButton { visible: part.at.length > 0 && !win.system(part.modelData); text: "마운트 해제"; onClicked: win.run(["udisksctl", "unmount", "-b", part.modelData.path]) }
                                 PillButton { visible: part.at.length === 0 && win.mountable(part.modelData); text: "마운트"; primary: true; onClicked: win.mount(part.modelData) }
+                                PillButton {
+                                    visible: win.external(disk.modelData) && !part.open
+                                    text: "포맷…"
+                                    onClicked: { win.message = ""; win.kind = "exfat"; name.text = ""; win.formatting = part.modelData.path }
+                                }
+                            }
+                            Column {
+                                visible: part.open
+                                x: 12; y: 66; width: parent.width - 24; spacing: 8
+                                Row {
+                                    spacing: 6
+                                    Repeater {
+                                        model: win.kinds
+                                        PillButton { required property var modelData; text: modelData[1]; primary: win.kind === modelData[0]; onClicked: win.kind = modelData[0] }
+                                    }
+                                    Label { height: 28; color: Theme.textDim; font.pixelSize: 12; text: (win.kinds.find(k => k[0] === win.kind) || ["", "", ""])[2] }
+                                }
+                                Row {
+                                    spacing: 6
+                                    Field { id: name; width: 180; hint: "이름 (비워도 됨)" }
+                                    PillButton {
+                                        y: 2; text: "지우고 포맷"; primary: true
+                                        onClicked: win.run(["buk-format", part.modelData.path, String(part.modelData.size), win.kind, name.text])
+                                    }
+                                    PillButton { y: 2; text: "취소"; onClicked: if (!action.running) win.formatting = "" }
+                                }
+                                Label { width: parent.width; font.pixelSize: 12; color: "#ff7a85"; text: part.modelData.path + " (" + win.size(part.modelData.size) + ") 의 파일이 모두 지워지고 되돌릴 수 없어요." }
                             }
                         }
                     }
