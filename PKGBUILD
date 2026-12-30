@@ -1,5 +1,5 @@
 pkgname=torii-shell
-pkgver=0.11.2
+pkgver=0.12.0
 pkgrel=1
 pkgdesc="A macOS-like desktop shell written from scratch with Quickshell"
 arch=('x86_64')
@@ -14,7 +14,8 @@ depends=('hyprland' 'quickshell' 'qt6-svg' 'qt6-wayland' 'qt6-imageformats' 'foo
          'qt6-multimedia' 'qt6-multimedia-ffmpeg' 'pciutils'
          'cliphist' 'wf-recorder' 'poppler' 'libnotify'
          'ttf-jetbrains-mono' 'ttf-fira-code' 'ttf-cascadia-code' 'ttf-hack'
-         'greetd' 'greetd-agreety' 'cage' 'pacman-contrib')
+         'greetd' 'greetd-agreety' 'cage' 'pacman-contrib'
+         'cups' 'cups-filters' 'avahi' 'nss-mdns' 'ipp-usb' 'ufw')
 makedepends=('git' 'gcc' 'make' 'pkgconf')
 # 창 버튼용 공식 플러그인. Hyprland 0.57.2에 맞춘 커밋으로 고정
 source=("hyprland-plugins::git+https://github.com/hyprwm/hyprland-plugins.git#commit=2e03a09a92ba8b0adcd2840a69d84ffc2174b886")
@@ -46,7 +47,7 @@ package() {
   install -Dm755 "$startdir/session/torii-session" "$pkgdir/usr/bin/torii-session"
   install -Dm755 "$startdir/session/torii-ctl" "$pkgdir/usr/bin/torii-ctl"
   local tool
-  for tool in torii-shot torii-archive torii-files-setup torii-stats torii-system torii-fs torii-text torii-pkg torii-perf torii-bell torii-record torii-term torii-greeter; do
+  for tool in torii-shot torii-archive torii-files-setup torii-stats torii-system torii-fs torii-text torii-pkg torii-perf torii-bell torii-record torii-term torii-greeter torii-admin torii-backup; do
     install -Dm755 "$startdir/session/$tool" "$pkgdir/usr/bin/$tool"
   done
   for tool in settings screenshot disks archive activity files notes viewer camera pdf; do

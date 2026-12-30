@@ -1,0 +1,129 @@
+#!/usr/bin/env python3
+"""torii-backup list|create [이름]|restore ID|delete ID|files 폴더  (모두 내 계정 권한)"""
+import io
+import json
+import os
+import subprocess
+import sys
+import tarfile
+import time
+
+HOME = os.path.expanduser("~")
+STORE = os.path.join(HOME, ".local/share/torii-shell/points")
+KEEP = [".config/torii-shell", ".config/foot", ".config/fcitx5", ".config/gtk-3.0", ".config/gtk-4.0",
+        ".config/mimeapps.list", ".config/hypr", ".config/user-dirs.dirs"]
+
+
+def out(*cmd):
+    return subprocess.run(cmd, capture_output=True, text=True).stdout.split()
+
+
+def add_bytes(tar, name, data):
+    info = tarfile.TarInfo(name)
+    info.size, info.mtime = len(data), int(time.time())
+    tar.addfile(info, io.BytesIO(data))
+
+
+def create(label):
+    os.makedirs(STORE, mode=0o700, exist_ok=True)
+    ident = time.strftime("%Y%m%d-%H%M%S")
+    n = 1
+    while os.path.exists(os.path.join(STORE, ident + ".tar.gz")):
+        n += 1
+        ident = time.strftime("%Y%m%d-%H%M%S") + "-%d" % n
+    path = os.path.join(STORE, ident + ".tar.gz")
+    meta = {"label": label, "date": time.strftime("%Y-%m-%d %H:%M"), "packages": out("pacman", "-Qqe")}
+    with tarfile.open(path + ".part", "w:gz") as tar:
+        add_bytes(tar, "torii-point.json", json.dumps(meta).encode())
+        for rel in KEEP:
+            full = os.path.join(HOME, rel)
+            if os.path.exists(full):
+                tar.add(full, arcname="home/" + rel)
+    os.replace(path + ".part", path)
+    return ident
+
+
+def point(ident):
+    if not ident or any(c not in "0123456789-" for c in ident):
+        sys.exit("없는 복원 지점이에요.")
+    return os.path.join(STORE, ident + ".tar.gz")
+
+
+def meta_of(tar):
+    return json.load(tar.extractfile("torii-point.json"))
+
+
+def points():
+    found = []
+    for name in sorted(os.listdir(STORE) if os.path.isdir(STORE) else [], reverse=True):
+        if not name.endswith(".tar.gz"):
+            continue
+        try:
+            with tarfile.open(os.path.join(STORE, name)) as tar:
+                m = meta_of(tar)
+        except (OSError, KeyError, ValueError, tarfile.TarError):
+            continue
+        found.append({"id": name[:-7], "label": m.get("label", ""), "date": m.get("date", "")})
+    return found
+
+
+def restore(ident):
+    path = point(ident)
+    with tarfile.open(path) as tar:
+        meta = meta_of(tar)
+        create("복원하기 전")
+        for member in tar.getmembers():
+            rel = member.name[5:] if member.name.startswith("home/") else ""
+            inside = any(rel == k or rel.startswith(k + "/") for k in KEEP)
+            if not inside or ".." in rel.split("/"):
+                continue
+            member.name = rel
+            tar.extract(member, HOME, filter="tar")
+    have, repo = set(out("pacman", "-Qq")), set(out("pacman", "-Slq"))
+    return [p for p in meta.get("packages", []) if p not in have and p in repo]
+
+
+def files(dest):
+    dest = os.path.realpath(dest)
+    dirs = []
+    for kind in ("DOCUMENTS", "PICTURES", "MUSIC", "VIDEOS", "DESKTOP", "DOWNLOAD"):
+        d = subprocess.run(["xdg-user-dir", kind], capture_output=True, text=True).stdout.strip()
+        d = os.path.realpath(d) if d else ""
+        if d and d != os.path.realpath(HOME) and os.path.isdir(d) and d not in dirs:
+            dirs.append(d)
+    if os.path.isdir(STORE):
+        dirs.append(STORE)
+    if not dirs:
+        sys.exit("백업할 폴더가 없어요.")
+    if any(dest == d or dest.startswith(d + os.sep) for d in dirs):
+        sys.exit("백업하는 폴더 안에는 저장할 수 없어요. USB 같은 다른 곳을 골라 주세요.")
+    path = os.path.join(dest, "torii-backup-" + time.strftime("%Y%m%d-%H%M%S") + ".tar.gz")
+    try:
+        with tarfile.open(path + ".part", "w:gz", compresslevel=3) as tar:
+            for d in dirs:
+                tar.add(d, arcname=os.path.relpath(d, os.path.realpath(HOME)) if d.startswith(os.path.realpath(HOME)) else os.path.basename(d))
+        os.replace(path + ".part", path)
+    except OSError as error:
+        if os.path.exists(path + ".part"):
+            os.remove(path + ".part")
+        sys.exit("저장하지 못했어요 (남은 공간을 확인해 주세요): " + (error.strerror or ""))
+    return path
+
+
+def main(args):
+    if args == ["list"]:
+        print(json.dumps(points()))
+    elif args[:1] == ["create"]:
+        create(" ".join(args[1:]) or "직접 만듦")
+    elif len(args) == 2 and args[0] == "restore":
+        print(json.dumps(restore(args[1])))
+    elif len(args) == 2 and args[0] == "delete":
+        os.remove(point(args[1]))
+    elif len(args) == 2 and args[0] == "files":
+        print(files(args[1]))
+    else:
+        sys.exit(__doc__)
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

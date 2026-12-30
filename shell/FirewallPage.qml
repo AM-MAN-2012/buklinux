@@ -1,0 +1,38 @@
+// 설정 > 방화벽 (ufw)
+import QtQuick
+import Quickshell.Io
+
+Column {
+    id: page
+    spacing: 10
+    property bool active: false
+    property bool on: false
+    property bool ssh: false
+    property string message: ""
+    onActiveChanged: if (active) { message = ""; read.running = true }
+
+    Process {
+        id: read
+        command: ["sh", "-c", "grep -q '^ENABLED=yes' /etc/ufw/ufw.conf 2>/dev/null && systemctl is-active -q ufw && echo on || echo off; cat /var/lib/torii/firewall-ssh 2>/dev/null"]
+        stdout: StdioCollector {
+            onStreamFinished: { const l = text.split("\n"); page.on = l[0] === "on"; page.ssh = l[1] === "on" }
+        }
+    }
+    Process {
+        id: act
+        onExited: code => { page.message = code === 0 ? "" : "바꾸지 못했어요. 암호 확인을 취소했는지 확인해 주세요."; read.running = true }
+    }
+    function run(args) { if (act.running) return; page.message = ""; act.command = ["pkexec", "/usr/bin/torii-admin"].concat(args); act.running = true }
+
+    Heading { text: "방화벽" }
+    Toggle {
+        label: "방화벽"; note: "밖에서 들어오는 연결을 막아요. 인터넷 사용은 그대로예요 (암호 필요)"
+        checked: page.on; onChanged: v => page.run([v ? "firewall-on" : "firewall-off"])
+    }
+    Toggle {
+        visible: page.on
+        label: "SSH 접속 허용"; note: "다른 컴퓨터에서 ssh 로 이 컴퓨터에 들어올 때만 켜세요"
+        checked: page.ssh; onChanged: v => page.run(["firewall-ssh", v ? "on" : "off"])
+    }
+    Label { visible: page.message !== ""; width: parent.width; wrapMode: Text.WordWrap; text: page.message; font.pixelSize: 11 }
+}

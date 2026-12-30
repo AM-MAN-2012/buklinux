@@ -15,9 +15,10 @@ FloatingWindow {
     property var pictures: []
     property var info: []
     readonly property var pages: ["화면", "Dock", "소리·밝기", "와이파이", "블루투스", "디스플레이", "정보",
-        "입력", "전원·잠자기", "앱", "화면 효과", "접근성", "언어 및 시간", "저장 공간"]
+        "입력", "전원·잠자기", "앱", "화면 효과", "접근성", "언어 및 시간", "저장 공간",
+        "프린터", "방화벽", "백업·복원"]
     // 메뉴에 보이는 순서 (번호는 pages 의 위치)
-    readonly property var order: [0, 1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12, 13, 6]
+    readonly property var order: [0, 1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 6]
     readonly property var accents: ["#a78bfa", "#60a5fa", "#34d399", "#fbbf24", "#fb7185", "#f472b6", "#e5e7eb"]
     readonly property var gradients: [
         ["#2b2350", "#b79af0"], ["#0f172a", "#38bdf8"], ["#3b0d2e", "#fb7185"],
@@ -224,6 +225,9 @@ FloatingWindow {
             AccessPage { visible: win.page === 11; width: parent.width; active: win.visible && win.page === 11 }
             TimePage { visible: win.page === 12; width: parent.width; active: win.visible && win.page === 12 }
             StoragePage { visible: win.page === 13; width: parent.width; active: win.visible && win.page === 13 }
+            PrinterPage { visible: win.page === 14; width: parent.width; active: win.visible && win.page === 14 }
+            FirewallPage { visible: win.page === 15; width: parent.width; active: win.visible && win.page === 15 }
+            BackupPage { visible: win.page === 16; width: parent.width; active: win.visible && win.page === 16 }
 
             Column {
                 visible: win.page === 6

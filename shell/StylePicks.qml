@@ -36,7 +36,7 @@ Column {
     Label { text: "제어센터 아이콘"; font.weight: Font.Bold }
     Tiles {
         prefix: "control-"
-        options: [["star", "반짝임"], ["flower", "꽃"], ["grid", "네모"], ["classic", "원래"]]
+        options: [["star", "반짝임"], ["flower", "꽃"], ["grid", "네모"], ["classic", "토글"]]
         value: Theme.controlIcon
         onChosen: v => Theme.set("controlIcon", v)
     }
