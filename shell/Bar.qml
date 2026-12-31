@@ -146,7 +146,12 @@ PanelWindow {
             onClicked: Ui.toggle("control")
             Label { visible: Sys.vpn !== ""; text: "VPN"; font.pixelSize: 11; font.weight: Font.Bold }
             Image { source: Sys.ethernet ? "icons/ethernet.svg" : "icons/wifi.svg"; width: 17; height: 17; sourceSize: Qt.size(34, 34); opacity: Sys.ethernet || Sys.wifi ? 1 : 0.4 }
-            Image { source: "icons/control-" + Theme.controlIcon + ".svg"; width: 17; height: 17; sourceSize: Qt.size(34, 34) }
+            Image {
+                width: 17; height: 17; sourceSize: Qt.size(34, 34); fillMode: Image.PreserveAspectFit
+                // 고른 로고 파일이 없어졌으면 별로 대신함
+                readonly property bool stell: Theme.controlIcon === "stella" && Theme.stellLogo !== ""
+                source: stell && status !== Image.Error ? Theme.stellLogoUrl : "icons/control-" + (Theme.controlIcon === "stella" ? "star" : Theme.controlIcon) + ".svg"
+            }
         }
         BarButton {
             active: Ui.panel === "notify"

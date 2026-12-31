@@ -34,6 +34,9 @@ Singleton {
     readonly property string dictateModel: conf.dictateModel
     readonly property string dictateLang: conf.dictateLang
     readonly property string controlIcon: conf.controlIcon
+    // 커스텀 로고: 내가 고른 그림 파일을 씀
+    readonly property string stellLogo: conf.stellLogo
+    readonly property string stellLogoUrl: stellLogo ? "file://" + encodeURIComponent(stellLogo).replace(/%2F/g, "/") : ""
     readonly property string termIcon: conf.termIcon
     readonly property string termFont: conf.termFont
     readonly property int termSize: conf.termSize
@@ -91,6 +94,7 @@ Singleton {
             property string dictateModel: "base"
             property string dictateLang: "ko"
             property string controlIcon: "star"
+            property string stellLogo: ""
             property string termIcon: "buk"
             property string termFont: ""
             property int termSize: 11

@@ -1,6 +1,7 @@
 // 설정 → 화면: 제어센터 아이콘, 터미널 아이콘·글꼴
 import QtQuick
 import Quickshell
+import Quickshell.Io
 
 Column {
     id: picks
@@ -34,11 +35,33 @@ Column {
     }
 
     Label { text: "제어센터 아이콘"; font.weight: Font.Bold }
-    Tiles {
-        prefix: "control-"
-        options: [["star", "반짝임"], ["flower", "꽃"], ["grid", "네모"], ["classic", "토글"]]
-        value: Theme.controlIcon
-        onChosen: v => Theme.set("controlIcon", v)
+    Row {
+        spacing: 8
+        Tiles {
+            prefix: "control-"
+            options: [["star", "별"], ["flower", "꽃"], ["grid", "네모"], ["classic", "토글"]]
+            value: Theme.controlIcon
+            onChosen: v => Theme.set("controlIcon", v)
+        }
+        Rectangle {
+            width: 72; height: 62; radius: 10; color: Theme.raised
+            border.width: Theme.controlIcon === "stella" ? 3 : 0; border.color: Theme.accent
+            Image {
+                anchors.horizontalCenter: parent.horizontalCenter; y: 8; width: 28; height: 28
+                sourceSize: Qt.size(56, 56); fillMode: Image.PreserveAspectFit; source: Theme.stellLogoUrl
+            }
+            Label { anchors.horizontalCenter: parent.horizontalCenter; y: 8; height: 28; visible: !Theme.stellLogo; text: "+"; font.pixelSize: 22 }
+            Label { anchors.horizontalCenter: parent.horizontalCenter; y: 40; text: "커스텀 로고"; font.pixelSize: 11 }
+            MouseArea { anchors.fill: parent; onClicked: Theme.stellLogo ? Theme.set("controlIcon", "stella") : pickLogo.running = true }
+        }
+        PillButton { anchors.verticalCenter: parent.verticalCenter; visible: Theme.stellLogo !== ""; text: "로고 바꾸기…"; onClicked: pickLogo.running = true }
+    }
+    Process {
+        id: pickLogo
+        command: ["sh", "-c", "exec zenity --file-selection --title='커스텀 로고 그림 선택' --filename=\"$HOME/\" --file-filter='그림 | *.svg *.png *.webp *.jpg *.jpeg *.SVG *.PNG'"]
+        stdout: StdioCollector {
+            onStreamFinished: { const path = text.replace(/\n$/, ""); if (path) { Theme.set("stellLogo", path); Theme.set("controlIcon", "stella") } }
+        }
     }
     Label { text: "터미널 아이콘"; font.weight: Font.Bold }
     Tiles {
