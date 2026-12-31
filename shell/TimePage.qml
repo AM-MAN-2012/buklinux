@@ -14,7 +14,7 @@ Column {
 
     Process {
         id: read
-        command: ["sh", "-c", "echo \"$(timedatectl show -p Timezone --value)\"; echo \"$(timedatectl show -p NTP --value)\"; echo \"$LANG\"; timedatectl list-timezones"]
+        command: ["sh", "-c", "echo \"$(timedatectl show -p Timezone --value)\"; echo \"$(timedatectl show -p NTP --value)\"; echo \"$(sed -n 's/^LANG=//p' /etc/locale.conf 2>/dev/null | tr -d '\\\"')\"; timedatectl list-timezones"]
         stdout: StdioCollector {
             onStreamFinished: {
                 const l = text.split("\n")
@@ -25,6 +25,20 @@ Column {
     Process {
         id: change
         onExited: code => { message.text = code === 0 ? "" : "바꾸지 못했어요."; read.running = true }
+    }
+    property string langMessage: ""
+    Process {
+        id: lang
+        onExited: code => {
+            page.langMessage = code === 0 ? "바꿨어요. 로그아웃했다가 다시 들어오면 적용돼요."
+                : code === 126 || code === 127 ? "암호 확인이 안 돼서 바꾸지 않았어요." : "바꾸지 못했어요."
+            read.running = true
+        }
+    }
+    function setLanguage(name) {
+        if (lang.running) return
+        langMessage = ""
+        lang.command = ["pkexec", "/usr/bin/buk-admin", "locale-set", name]; lang.running = true
     }
     function run(command) { if (change.running) return; change.command = command; change.running = true }
 
@@ -53,7 +67,15 @@ Column {
     }
     Label { id: message; color: Theme.textDim }
     Heading { text: "언어" }
-    Label { text: "시스템 언어: " + page.locale }
+    Choice {
+        width: parent.width; label: "시스템 언어"
+        options: [["ko_KR", "한국어"], ["en_US", "English (US)"], ["en_GB", "English (UK)"], ["ja_JP", "日本語"], ["zh_CN", "中文 (简体)"],
+                  ["zh_TW", "中文 (繁體)"], ["de_DE", "Deutsch"], ["fr_FR", "Français"], ["es_ES", "Español"], ["ru_RU", "Русский"]]
+        value: page.locale.split(".")[0]
+        onChosen: v => page.setLanguage(v)
+    }
+    Label { text: lang.running ? "언어를 준비하는 중…" : page.langMessage; visible: text !== ""; color: Theme.textDim; width: parent.width; wrapMode: Text.Wrap }
+    Label { text: "부키 화면은 한국어 그대로고, 파이어폭스 같은 앱과 터미널 메시지에 적용돼요."; color: Theme.textDim; width: parent.width; wrapMode: Text.Wrap }
     Label { text: "한글 입력: 오른쪽 Alt (한/영)"; color: Theme.textDim }
     PillButton { text: "입력기 설정 열기"; onClicked: Quickshell.execDetached(["fcitx5-configtool"]) }
 }

@@ -106,6 +106,11 @@ PanelWindow {
             Label { text: "● " + Math.floor(Rec.seconds / 60) + ":" + String(Rec.seconds % 60).padStart(2, "0") + "  정지"; color: "#ff7a85"; font.weight: Font.Bold }
         }
         BarButton {
+            visible: Sys.layouts.length > 1
+            onClicked: Sys.nextLayout()
+            Label { text: (Sys.layouts[Sys.layout] || Sys.layouts[0] || "").split(":")[0].toUpperCase(); font.weight: Font.Bold }
+        }
+        BarButton {
             onClicked: Quickshell.execDetached(["fcitx5-remote", "-t"])
             Label { width: 16; horizontalAlignment: Text.AlignHCenter; font.weight: Font.Bold; text: Sys.hangul ? "한" : "A" }
         }

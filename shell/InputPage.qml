@@ -1,7 +1,9 @@
 import QtQuick
 
 Column {
+    id: page
     spacing: 10
+    property bool active: false
     Heading { text: "마우스" }
     SliderRow {
         width: parent.width; label: "포인터 속도"
@@ -16,6 +18,7 @@ Column {
     Toggle { label: "자연스러운 스크롤"; checked: Options.on("touch_natural", true); onChanged: v => Options.set("touch_natural", v) }
     Toggle { label: "두드려서 클릭"; checked: Options.on("tap", true); onChanged: v => Options.set("tap", v) }
     Heading { text: "키보드" }
+    LayoutSettings { width: parent.width; active: page.active }
     SliderRow {
         width: parent.width; label: "키 반복 속도"
         value: (Options.num("repeat_rate", 25) - 5) / 55

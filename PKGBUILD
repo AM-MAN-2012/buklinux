@@ -1,5 +1,5 @@
 pkgname=buklinux
-pkgver=1.2.0
+pkgver=1.3.0
 pkgrel=1
 pkgdesc="A macOS-like desktop shell written from scratch with Quickshell"
 arch=('x86_64')
@@ -11,7 +11,7 @@ conflicts=('torii-shell')
 install=buklinux.install
 depends=('hyprland' 'quickshell' 'qt6-svg' 'qt6-wayland' 'qt6-imageformats' 'webp-pixbuf-loader' 'ghostscript' 'foot' 'thunar' 'nano'
          'networkmanager' 'bluez' 'bluez-utils' 'pipewire-audio' 'util-linux' 'zenity' 'upower' 'brightnessctl' 'wireplumber' 'pipewire-pulse'
-         'fcitx5' 'fcitx5-hangul' 'fcitx5-gtk' 'fcitx5-qt'
+         'fcitx5' 'fcitx5-hangul' 'fcitx5-gtk' 'fcitx5-qt' 'fcitx5-configtool' 'xkeyboard-config'
          'noto-fonts-cjk' 'papirus-icon-theme' 'xdg-desktop-portal-hyprland'
          'grim' 'slurp' 'wl-clipboard' 'xdg-utils' 'xdg-user-dirs' 'python' 'libarchive' '7zip' 'udisks2' 'hyprpolkitagent'
          'hypridle' 'hyprlock' 'hyprsunset' 'power-profiles-daemon' 'python-gobject' 'pipewire-audio' 'glib2' 'gtk3' 'gsettings-desktop-schemas' 'polkit'
@@ -28,8 +28,7 @@ depends=('hyprland' 'quickshell' 'qt6-svg' 'qt6-wayland' 'qt6-imageformats' 'web
 makedepends=('git' 'meson' 'ninja' 'cmake' 'glm' 'vulkan-headers')
 source=("pixdecor::git+https://github.com/soreau/pixdecor.git#commit=bbe05b472d7b81537ebadc594f0b6fe70b94c20d")
 sha256sums=('SKIP')
-optdepends=('firefox: web browser pinned to the dock'
-            'fcitx5-configtool: input method settings')
+optdepends=('firefox: web browser pinned to the dock')
 
 build() {
   meson setup --wipe "$srcdir/build-pixdecor" "$srcdir/pixdecor" --prefix=/usr

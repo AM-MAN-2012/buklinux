@@ -107,6 +107,35 @@ def users(args):
         run("userdel", name)  # 홈 폴더의 파일은 지우지 않음
 
 
+LOCALES = ["ko_KR", "en_US", "en_GB", "ja_JP", "zh_CN", "zh_TW", "de_DE", "fr_FR", "es_ES", "ru_RU"]
+
+
+def locale_set(name, gen="/etc/locale.gen", conf="/etc/locale.conf"):
+    """시스템 언어: locale.gen 에서 켜고 만든 뒤 locale.conf 의 LANG 만 바꿈"""
+    if name not in LOCALES:
+        sys.exit("고를 수 없는 언어예요.")
+    want = name + ".UTF-8 UTF-8"
+    with open(gen) as f:
+        lines = f.read().splitlines()
+    if want not in [l.strip() for l in lines]:
+        for i, line in enumerate(lines):
+            if line.lstrip("#").strip() == want:
+                lines[i] = want
+                break
+        else:
+            lines.append(want)
+        with open(gen, "w") as f:
+            f.write("\n".join(lines) + "\n")
+    run("locale-gen")
+    try:
+        with open(conf) as f:
+            keep = [l for l in f.read().splitlines() if not l.startswith(("LANG=", "LANGUAGE="))]
+    except OSError:
+        keep = []
+    with open(conf, "w") as f:
+        f.write("\n".join(["LANG=" + name + ".UTF-8"] + keep) + "\n")
+
+
 def main(args):
     if args == ["printer-on"]:
         mdns()
@@ -124,10 +153,12 @@ def main(args):
         run("systemctl", "disable", "ufw.service")
     elif args in (["firewall-ssh", "on"], ["firewall-ssh", "off"]):
         ssh(args[1] == "on")
+    elif len(args) == 2 and args[0] == "locale-set":
+        locale_set(args[1])
     elif len(args) >= 2 and args[0].startswith("user-"):
         users(args)
     else:
-        sys.exit("사용법: buk-admin printer-on|printer-off|firewall-on|firewall-off|firewall-ssh on|off|user-*")
+        sys.exit("사용법: buk-admin printer-on|printer-off|firewall-on|firewall-off|firewall-ssh on|off|locale-set|user-*")
 
 
 if __name__ == "__main__":

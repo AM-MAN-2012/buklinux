@@ -200,7 +200,7 @@ FloatingWindow {
 
             MonitorPage { visible: win.page === 5; width: parent.width; active: win.visible && win.page === 5 }
 
-            InputPage { visible: win.page === 7; width: parent.width }
+            InputPage { visible: win.page === 7; width: parent.width; active: win.visible && win.page === 7 }
             PowerPage { visible: win.page === 8; width: parent.width; active: win.visible && win.page === 8 }
             AppsPage { visible: win.page === 9; width: parent.width; active: win.visible && win.page === 9 }
             EffectsPage { visible: win.page === 10; width: parent.width }

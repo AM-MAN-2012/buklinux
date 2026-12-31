@@ -183,6 +183,26 @@ def outputs():
     return plan
 
 
+# ---------- 키보드 ----------
+def keyboard_layouts(o):
+    found = []
+    for item in o.get("layouts", "us").split(","):
+        m = re.fullmatch(r"([a-z0-9_]+)(?::([A-Za-z0-9_-]+))?", item)
+        if m and (m[1], m[2] or "") not in found:
+            found.append((m[1], m[2] or ""))
+    return found[:4] or [("us", "")]
+
+
+def keyboard(step):
+    """지금 레이아웃 번호를 출력. step 이 1 이면 다음 레이아웃으로 넘김"""
+    state = ipc("wayfire/get-keyboard-state")
+    index, total = state.get("layout-index", 0), len(state.get("possible-layouts", [])) or 1
+    if step:
+        index = (index + step) % total
+        ipc("wayfire/set-keyboard-state", {"layout-index": index})
+    print(index)
+
+
 # ---------- 설정 파일 ----------
 def build():
     ini = configparser.RawConfigParser(strict=False, delimiters=("=",), comment_prefixes=("#",), inline_comment_prefixes=None)
@@ -203,6 +223,13 @@ def build():
     if o.get("animations") == "false" or os.path.exists(os.path.join(RUN, "buk-saver")):
         for k in ("open_animation", "close_animation", "minimize_animation"):
             put("animate", k, "none")
+    # 키보드 레이아웃: "us,kr:kr104" (최대 4개, XKB 한계). 한/영 키는 항상 유지
+    layouts = keyboard_layouts(o)
+    put("input", "xkb_layout", ",".join(l for l, _ in layouts))
+    put("input", "xkb_variant", ",".join(v for _, v in layouts))
+    key = o.get("layout_key", "grp:alt_shift_toggle")
+    extra = "," + key if len(layouts) > 1 and re.fullmatch(r"grp:[a-z_]+", key) else ""
+    put("input", "xkb_options", "korean:ralt_hangul" + extra)
     off = int(o.get("screen_off", "0") or 0)
     put("idle", "dpms_timeout", off * 60 if off > 0 else -1)
     for name, section in outputs().items():
@@ -436,6 +463,8 @@ def main(argv):
         thumbs(words[1:])
     elif cmd == "activate":
         activate(int(words[1]))
+    elif cmd in ("kbstate", "kbnext"):
+        keyboard(1 if cmd == "kbnext" else 0)
     elif cmd == "reload":
         build()
     elif cmd == "watch":

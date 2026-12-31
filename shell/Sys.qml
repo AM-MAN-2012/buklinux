@@ -55,6 +55,19 @@ Singleton {
             "for b in /sys/class/power_supply/BAT*; do [ -r $b/capacity ] || continue; echo \"battery=$(cat $b/capacity)\"; echo \"power=$(cat $b/status)\"; break; done"]
         stdout: StdioCollector { onStreamFinished: root.parse(text) }
     }
+    // 레이아웃이 둘 이상일 때만 지금 어느 것인지 확인
+    readonly property var layouts: Options.get("layouts", "us").split(",").filter(v => v)
+    property int layout: 0
+    Process {
+        id: keyboard
+        command: ["buk-wm", "kbstate"]
+        stdout: StdioCollector { onStreamFinished: root.layout = parseInt(text) || 0 }
+    }
+    function nextLayout() { if (!keyboard.running) { keyboard.command = ["buk-wm", "kbnext"]; keyboard.running = true } }
+    Timer {
+        interval: 1000; running: root.layouts.length > 1; repeat: true; triggeredOnStart: true
+        onTriggered: if (!keyboard.running) { keyboard.command = ["buk-wm", "kbstate"]; keyboard.running = true }
+    }
     Process {
         id: ime
         command: ["fcitx5-remote"]

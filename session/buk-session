@@ -36,6 +36,11 @@ grep -q 'titlebar.lua' "$conf/buklinux/hyprland.lua" ||
 # 파일 관리자의 압축 메뉴 (실패해도 로그인은 계속)
 buk-files-setup || true
 
+# 설정에서 고른 시스템 언어 (직접 만든 ~/.config/locale.conf 가 있으면 그쪽을 따름)
+if [ ! -e "$conf/locale.conf" ] && [ -r /etc/locale.conf ]; then
+  lang=$(sed -n 's/^LANG=//p' /etc/locale.conf | tr -d '"')
+  [ -z "$lang" ] || export LANG="$lang"
+fi
 export XMODIFIERS=@im=fcitx QT_IM_MODULE=fcitx
 export QT_QPA_PLATFORM="wayland;xcb" QS_ICON_THEME="${QS_ICON_THEME:-Papirus}"
 # 창 관리자는 buk-ctl wm 으로 고름 (기본은 Wayfire)
