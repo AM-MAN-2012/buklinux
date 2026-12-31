@@ -11,11 +11,11 @@ Item {
     height: note ? 44 : 30
     Label { height: toggle.note ? 24 : 30; width: parent.width - 60; text: toggle.label }
     Label { y: 22; height: 18; width: parent.width - 60; text: toggle.note; color: Theme.textDim; font.pixelSize: 11 }
-    Rectangle {
+    Item {
         anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
-        width: 44; height: 24; radius: 12
-        color: toggle.checked ? Theme.accent : Theme.line
-        Rectangle { y: 2; x: toggle.checked ? 22 : 2; width: 20; height: 20; radius: 10; color: "white"; Behavior on x { NumberAnimation { duration: 120 } } }
+        width: 44; height: 24
+        Image { anchors.fill: parent; sourceSize: Qt.size(88, 48); mipmap: true; source: "icons/toggle-off.png"; opacity: toggle.checked ? 0 : 1; Behavior on opacity { NumberAnimation { duration: 120 } } }
+        Image { anchors.fill: parent; sourceSize: Qt.size(88, 48); mipmap: true; source: "icons/toggle-on.png"; opacity: toggle.checked ? 1 : 0; Behavior on opacity { NumberAnimation { duration: 120 } } }
         MouseArea { anchors.fill: parent; onClicked: toggle.changed(!toggle.checked) }
     }
 }

@@ -21,7 +21,7 @@ Column {
                 border.width: tiles.value === modelData[0] ? 3 : 0; border.color: Theme.accent
                 Image {
                     anchors.horizontalCenter: parent.horizontalCenter; y: 8; width: 28; height: 28; sourceSize: Qt.size(56, 56)
-                    source: parent.modelData[0] === "system" ? Quickshell.iconPath("foot", "utilities-terminal") : "icons/" + tiles.prefix + parent.modelData[0] + (tiles.prefix === "term-" ? ".png" : ".svg")
+                    source: parent.modelData[0] === "system" ? Quickshell.iconPath("foot", "utilities-terminal") : "icons/" + tiles.prefix + parent.modelData[0] + (tiles.prefix === "term-" || parent.modelData[0] === "star" ? ".png" : ".svg")
                 }
                 Label { anchors.horizontalCenter: parent.horizontalCenter; y: 40; text: parent.modelData[1]; font.pixelSize: 11 }
                 MouseArea { anchors.fill: parent; onClicked: tiles.chosen(parent.modelData[0]) }
@@ -39,7 +39,7 @@ Column {
         spacing: 8
         Tiles {
             prefix: "control-"
-            options: [["star", "별"], ["flower", "꽃"], ["grid", "네모"], ["classic", "토글"]]
+            options: [["star", "별"]]
             value: Theme.controlIcon
             onChosen: v => Theme.set("controlIcon", v)
         }

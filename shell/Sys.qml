@@ -7,6 +7,8 @@ import Quickshell.Io
 Singleton {
     id: root
     property string wifi: ""
+    property int signal: 0        // 와이파이 신호 0~100
+    readonly property string wifiIcon: "icons/wifi-" + (!wifi ? "off" : signal >= 67 ? "3" : signal >= 34 ? "2" : "1") + ".png"
     property bool ethernet: false   // 유선 연결
     property string vpn: ""         // 연결 중인 VPN 이름 (없으면 빈 칸)
     property real volume: 0
@@ -30,7 +32,11 @@ Singleton {
         for (const row of out.split("\n")) {
             const i = row.indexOf("=")
             const key = row.slice(0, i), value = row.slice(i + 1)
-            if (key === "wifi") wifi = value
+            if (key === "wifi") {
+                const c = value.indexOf(":")   // "신호:이름"
+                signal = c > 0 ? parseInt(value.slice(0, c)) : 0
+                wifi = value.slice(c + 1)
+            }
             else if (key === "eth") ethernet = parseInt(value) > 0
             else if (key === "vpn") vpn = value.replace(/\\:/g, ":")
             else if (key === "battery" && value) battery = parseInt(value)
@@ -46,7 +52,7 @@ Singleton {
     Process {
         id: status
         command: ["sh", "-c",
-            "echo \"wifi=$(LC_ALL=C nmcli -t -f ACTIVE,SSID device wifi list --rescan no 2>/dev/null | sed -n 's/^yes://p' | head -n1)\";" +
+            "echo \"wifi=$(LC_ALL=C nmcli -t -f ACTIVE,SIGNAL,SSID device wifi list --rescan no 2>/dev/null | sed -n 's/^yes://p' | head -n1)\";" +
             "echo \"eth=$(LC_ALL=C nmcli -t -f TYPE,STATE device 2>/dev/null | grep -cx 'ethernet:connected')\";" +
             "echo \"vpn=$(LC_ALL=C nmcli -t -f TYPE,NAME connection show --active 2>/dev/null | sed -n -E 's/^(vpn|wireguard)://p' | paste -sd, -)\";" +
             "echo \"volume=$(LC_ALL=C wpctl get-volume @DEFAULT_AUDIO_SINK@ 2>/dev/null)\";" +

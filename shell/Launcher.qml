@@ -39,7 +39,7 @@ Overlay {
         y: 70; width: 360; height: 42; radius: 12
         color: Theme.raised; border.color: Theme.line
         MouseArea { anchors.fill: parent }
-        Image { x: 14; y: 12; width: 18; height: 18; sourceSize: Qt.size(36, 36); source: "icons/search.svg" }
+        Image { x: 14; y: 12; width: 18; height: 18; sourceSize: Qt.size(36, 36); source: "icons/search.png"; mipmap: true }
         TextInput {
             id: input
             x: 42; width: parent.width - 54; height: parent.height

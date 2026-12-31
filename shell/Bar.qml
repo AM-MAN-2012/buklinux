@@ -139,18 +139,18 @@ PanelWindow {
         }
         BarButton {
             onClicked: Ui.toggle("launcher")
-            Image { source: "icons/search.svg"; width: 16; height: 16; sourceSize: Qt.size(32, 32) }
+            Image { source: "icons/search.png"; mipmap: true; width: 16; height: 16; sourceSize: Qt.size(32, 32) }
         }
         BarButton {
             active: Ui.panel === "control"
             onClicked: Ui.toggle("control")
             Label { visible: Sys.vpn !== ""; text: "VPN"; font.pixelSize: 11; font.weight: Font.Bold }
-            Image { source: Sys.ethernet ? "icons/ethernet.svg" : "icons/wifi.svg"; width: 17; height: 17; sourceSize: Qt.size(34, 34); opacity: Sys.ethernet || Sys.wifi ? 1 : 0.4 }
+            Image { source: Sys.ethernet ? "icons/ethernet.png" : Sys.wifiIcon; width: Sys.ethernet ? 17 : 20; height: width; sourceSize: Qt.size(40, 40); mipmap: true }
             Image {
                 width: 17; height: 17; sourceSize: Qt.size(34, 34); fillMode: Image.PreserveAspectFit
                 // 고른 로고 파일이 없어졌으면 별로 대신함
                 readonly property bool stell: Theme.controlIcon === "stella" && Theme.stellLogo !== ""
-                source: stell && status !== Image.Error ? Theme.stellLogoUrl : "icons/control-" + (Theme.controlIcon === "stella" ? "star" : Theme.controlIcon) + ".svg"
+                source: stell && status !== Image.Error ? Theme.stellLogoUrl : "icons/control-star.png"
             }
         }
         BarButton {

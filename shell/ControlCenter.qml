@@ -24,8 +24,8 @@ Overlay {
                 color: wifiArea.containsMouse ? Theme.line : Theme.raised
                 Rectangle {
                     x: 12; y: 12; width: 36; height: 36; radius: 18
-                    color: Sys.ethernet || Sys.wifi ? Theme.accent : Theme.line
-                    Image { anchors.centerIn: parent; width: 20; height: 20; sourceSize: Qt.size(40, 40); source: Sys.ethernet ? "icons/ethernet.svg" : "icons/wifi.svg" }
+                    color: Sys.ethernet ? Theme.accent : Theme.line
+                    Image { anchors.centerIn: parent; width: Sys.ethernet ? 20 : 28; height: width; sourceSize: Qt.size(56, 56); mipmap: true; source: Sys.ethernet ? "icons/ethernet.png" : Sys.wifiIcon }
                 }
                 Label { x: 60; y: 11; text: Sys.ethernet ? "이더넷" : "Wi-Fi"; font.weight: Font.Bold }
                 Label { x: 60; y: 31; width: parent.width - 72; text: Sys.ethernet ? (Sys.wifi ? "연결됨 · Wi-Fi: " + Sys.wifi : "연결됨") : Sys.wifi || "연결 안 됨"; elide: Text.ElideRight; color: Theme.textDim; font.pixelSize: 12 }
@@ -54,8 +54,8 @@ Overlay {
                 MouseArea { id: btArea; anchors.fill: parent; hoverEnabled: true; onClicked: Ui.openSettings(4) }
                 Rectangle {
                     x: 12; y: 12; width: 36; height: 36; radius: 18
-                    color: bt.on ? Theme.accent : Theme.line
-                    Image { anchors.centerIn: parent; width: 20; height: 20; sourceSize: Qt.size(40, 40); source: "icons/bluetooth.svg" }
+                    color: Theme.line
+                    Image { anchors.centerIn: parent; width: 28; height: 28; sourceSize: Qt.size(56, 56); mipmap: true; source: "icons/bluetooth.png"; opacity: bt.on ? 1 : 0.35 }
                     // 동그라미를 누르면 켜고 끔
                     MouseArea {
                         anchors.fill: parent

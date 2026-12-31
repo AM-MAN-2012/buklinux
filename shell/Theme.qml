@@ -33,7 +33,7 @@ Singleton {
     readonly property string liveMember: conf.liveMember
     readonly property string dictateModel: conf.dictateModel
     readonly property string dictateLang: conf.dictateLang
-    readonly property string controlIcon: conf.controlIcon
+    readonly property string controlIcon: conf.controlIcon === "stella" ? "stella" : "star"
     // 커스텀 로고: 내가 고른 그림 파일을 씀
     readonly property string stellLogo: conf.stellLogo
     readonly property string stellLogoUrl: stellLogo ? "file://" + encodeURIComponent(stellLogo).replace(/%2F/g, "/") : ""
