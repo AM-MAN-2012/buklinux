@@ -40,6 +40,7 @@ ShellRoot {
     Calendar { id: calendar }
     EmojiPanel {}
     LivePanel {}
+    AuthDialog {}
 
     // 터미널 경고음 연결
     Component.onCompleted: {

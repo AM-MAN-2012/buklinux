@@ -1,5 +1,5 @@
 pkgname=buklinux
-pkgver=1.3.0
+pkgver=1.3.1
 pkgrel=1
 pkgdesc="A macOS-like desktop shell written from scratch with Quickshell"
 arch=('x86_64')
@@ -13,7 +13,7 @@ depends=('hyprland' 'quickshell' 'qt6-svg' 'qt6-wayland' 'qt6-imageformats' 'web
          'networkmanager' 'bluez' 'bluez-utils' 'pipewire-audio' 'util-linux' 'zenity' 'upower' 'brightnessctl' 'wireplumber' 'pipewire-pulse'
          'fcitx5' 'fcitx5-hangul' 'fcitx5-gtk' 'fcitx5-qt' 'fcitx5-configtool' 'xkeyboard-config'
          'noto-fonts-cjk' 'papirus-icon-theme' 'xdg-desktop-portal-hyprland'
-         'grim' 'slurp' 'wl-clipboard' 'xdg-utils' 'xdg-user-dirs' 'python' 'libarchive' '7zip' 'udisks2' 'hyprpolkitagent'
+         'grim' 'slurp' 'wl-clipboard' 'xdg-utils' 'xdg-user-dirs' 'python' 'libarchive' '7zip' 'udisks2'
          'hypridle' 'hyprlock' 'hyprsunset' 'power-profiles-daemon' 'python-gobject' 'pipewire-audio' 'glib2' 'gtk3' 'gsettings-desktop-schemas' 'polkit'
          'qt6-multimedia' 'qt6-multimedia-ffmpeg' 'pciutils'
          'cliphist' 'wf-recorder' 'poppler' 'libnotify'
