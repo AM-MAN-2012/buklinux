@@ -11,7 +11,7 @@ Singleton {
     }
     function icon(entry) {
         // 터미널 아이콘은 설정에서 고른 것
-        if (entry && entry.id === "foot" && Theme.termIcon !== "system") return Qt.resolvedUrl("icons/term-" + Theme.termIcon + ".svg")
+        if (entry && entry.id === "foot" && Theme.termIcon !== "system") return Qt.resolvedUrl("icons/term-buk.png")
         return Quickshell.iconPath(entry && entry.icon ? entry.icon : "application-x-executable", "application-x-executable")
     }
     function launch(entry) {

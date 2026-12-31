@@ -21,7 +21,7 @@ Column {
                 border.width: tiles.value === modelData[0] ? 3 : 0; border.color: Theme.accent
                 Image {
                     anchors.horizontalCenter: parent.horizontalCenter; y: 8; width: 28; height: 28; sourceSize: Qt.size(56, 56)
-                    source: parent.modelData[0] === "system" ? Quickshell.iconPath("foot", "utilities-terminal") : "icons/" + tiles.prefix + parent.modelData[0] + ".svg"
+                    source: parent.modelData[0] === "system" ? Quickshell.iconPath("foot", "utilities-terminal") : "icons/" + tiles.prefix + parent.modelData[0] + (tiles.prefix === "term-" ? ".png" : ".svg")
                 }
                 Label { anchors.horizontalCenter: parent.horizontalCenter; y: 40; text: parent.modelData[1]; font.pixelSize: 11 }
                 MouseArea { anchors.fill: parent; onClicked: tiles.chosen(parent.modelData[0]) }
@@ -66,7 +66,7 @@ Column {
     Label { text: "터미널 아이콘"; font.weight: Font.Bold }
     Tiles {
         prefix: "term-"
-        options: [["buk", "부키"], ["black", "검정"], ["violet", "보라"], ["system", "원래"]]
+        options: [["buk", "부키"], ["system", "기본"]]
         value: Theme.termIcon
         onChosen: v => Theme.set("termIcon", v)
     }

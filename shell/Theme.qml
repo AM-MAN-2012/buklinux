@@ -37,7 +37,7 @@ Singleton {
     // 커스텀 로고: 내가 고른 그림 파일을 씀
     readonly property string stellLogo: conf.stellLogo
     readonly property string stellLogoUrl: stellLogo ? "file://" + encodeURIComponent(stellLogo).replace(/%2F/g, "/") : ""
-    readonly property string termIcon: conf.termIcon
+    readonly property string termIcon: conf.termIcon === "system" ? "system" : "buk"
     readonly property string termFont: conf.termFont
     readonly property int termSize: conf.termSize
     readonly property bool clipHistory: conf.clipHistory
