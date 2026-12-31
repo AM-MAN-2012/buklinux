@@ -1,5 +1,5 @@
 #!/usr/bin/python3 -I
-"""터미널 경고음. buk-bell [소리] | buk-bell --setup (foot 터미널에 연결)"""
+"""터미널 경고음. buk-bell | buk-bell --setup (foot 터미널에 연결)"""
 import fcntl, json, os, subprocess, sys
 
 conf = os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config")
@@ -22,19 +22,14 @@ def setup():
         f.write("# buklinux: 터미널 경고음\n" + LINE + "\n" + old)
 
 
-def play(name):
-    if not name:
-        try:
-            with open(os.path.join(conf, "buklinux", "config.json"), encoding="utf-8") as f:
-                name = json.load(f).get("bellSound")
-        except (OSError, ValueError):
-            pass
-    name = name or "soft"
-    if name == "none":
-        return
-    path = name if name.startswith("/") else os.path.join(SOUNDS, os.path.basename(name) + ".wav")
-    if not os.path.isfile(path):
-        path = os.path.join(SOUNDS, "soft.wav")
+def play():
+    try:
+        with open(os.path.join(conf, "buklinux", "config.json"), encoding="utf-8") as f:
+            if json.load(f).get("bellSound") == "none":
+                return
+    except (OSError, ValueError):
+        pass
+    path = os.path.join(SOUNDS, "bell.wav")
     # 키를 누르고 있어도 소리가 겹치지 않게
     lock = open(os.path.join(os.environ.get("XDG_RUNTIME_DIR") or "/tmp", "buk-bell.lock"), "w")
     try:
@@ -50,4 +45,4 @@ def play(name):
 if sys.argv[1:] == ["--setup"]:
     setup()
 else:
-    play(sys.argv[1] if len(sys.argv) > 1 else "")
+    play()
