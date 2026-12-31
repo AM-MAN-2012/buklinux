@@ -67,6 +67,21 @@ PanelWindow {
     Row {
         anchors { right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
         spacing: 2
+        // 지금 듣는 것. 제어 센터가 열려 있으면 거기 큰 위젯이 있으므로 숨김
+        Row {
+            visible: Media.player !== null && Ui.panel !== "control"
+            spacing: 2
+            rightPadding: 8
+            BarButton {
+                onClicked: Ui.toggle("control")
+                Label {
+                    width: Math.min(implicitWidth, Math.max(80, Math.min(240, bar.width - 1040)))
+                    elide: Text.ElideRight; textFormat: Text.PlainText
+                    text: "♪ " + (Media.player?.trackTitle ?? "")
+                }
+            }
+            MediaControls { player: Media.player }
+        }
         // 방송 현황: 왼쪽 클릭은 방송 중이면 바로 열기, 오른쪽 클릭은 메뉴
         BarButton {
             visible: Theme.liveShow

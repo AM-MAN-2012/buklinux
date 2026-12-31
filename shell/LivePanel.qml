@@ -22,13 +22,20 @@ Overlay {
                 width: parent.width; spacing: 8
                 Label { text: Live.member[0]; font.weight: Font.Bold; font.pixelSize: 16 }
                 Label {
+                    visible: !Live.graduated
                     width: parent.width; wrapMode: Text.WordWrap; textFormat: Text.PlainText
                     color: Live.status === "OPEN" ? "#ff6b7a" : Theme.textDim
                     text: Live.status === "OPEN" ? "● 방송 중: " + Live.title : Live.status === "CLOSE" ? "오프라인" : Live.status === "FAIL" ? "상태를 확인하지 못했어요" : "확인 중…"
                 }
-                PillButton { width: parent.width; text: "방송 페이지 열기"; primary: Live.status === "OPEN"; onClicked: { Ui.close(); Live.open(Live.liveUrl) } }
-                PillButton { width: parent.width; text: "채널 페이지 열기"; onClicked: { Ui.close(); Live.open(Live.channelUrl) } }
-                PillButton { width: parent.width; text: "지금 확인"; onClicked: Live.check() }
+                PillButton { visible: !Live.graduated; width: parent.width; text: "방송 페이지 열기"; primary: Live.status === "OPEN"; onClicked: { Ui.close(); Live.open(Live.liveUrl) } }
+                PillButton { visible: !Live.graduated; width: parent.width; text: "채널 페이지 열기"; onClicked: { Ui.close(); Live.open(Live.channelUrl) } }
+                PillButton { visible: !Live.graduated; width: parent.width; text: "지금 확인"; onClicked: Live.check() }
+                Column {
+                    visible: Live.graduated
+                    width: parent.width; spacing: 6; topPadding: 10; bottomPadding: 14
+                    Label { anchors.horizontalCenter: parent.horizontalCenter; text: "🐉💎"; font.pixelSize: 40 }
+                    Label { anchors.horizontalCenter: parent.horizontalCenter; text: "그립습니다"; font.pixelSize: 15 }
+                }
                 Toggle { label: "방송 시작하면 자동으로 열기"; checked: Theme.liveAutoOpen; onChanged: v => Theme.set("liveAutoOpen", v) }
                 Label { text: "다른 멤버 보기"; color: Theme.textDim; font.pixelSize: 11 }
                 Flow {

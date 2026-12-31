@@ -8,6 +8,7 @@ import "stellive.js" as Stel
 Singleton {
     id: live
     readonly property var member: Stel.members.find(m => m[1] === Theme.liveMember) || Stel.members.find(m => m[1] === "부키")
+    readonly property bool graduated: member[1] === "칸나"   // 2024-12-02 졸업, 방송 확인 안 함
     readonly property string channelUrl: "https://chzzk.naver.com/" + member[3]
     readonly property string liveUrl: "https://chzzk.naver.com/live/" + member[3]
     property string status: ""      // "" 확인 전, "OPEN", "CLOSE", "FAIL"
@@ -17,6 +18,7 @@ Singleton {
     function open(url) { Quickshell.execDetached(["xdg-open", url]) }
     function check() {
         check_.running = false
+        if (graduated) return
         check_.who = member[3]
         check_.command = ["curl", "-sS", "-m", "10", "-A", "Mozilla/5.0", "https://api.chzzk.naver.com/polling/v2/channels/" + member[3] + "/live-status"]
         Qt.callLater(() => check_.running = true)
