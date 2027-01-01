@@ -12,13 +12,13 @@ Column {
         { key: "extend", name: "확장", a: true, b: true },
         { key: "second", name: "두 번째 화면만", a: false, b: true }
     ]
-    // 노트북 화면이 없는 PC 에서는 복제와 확장만
+    // 노트북 화면이 없는 PC 에서는 "두 번째 화면만" 을 뺌
     function allowed(key) {
         if (!Display.external) return key === "internal"
-        return Display.hasBuiltin || key === "mirror" || key === "extend"
+        return Display.hasBuiltin || key !== "second"
     }
     readonly property string active: !Display.external ? "internal"
-        : Display.hasBuiltin || Display.mode === "mirror" ? Display.mode : "extend"
+        : Display.hasBuiltin || Display.mode === "mirror" || Display.mode === "internal" ? Display.mode : "extend"
     function pick(i) {
         if (!allowed(modes[i].key)) return
         Display.set("mode", modes[i].key); chosen()

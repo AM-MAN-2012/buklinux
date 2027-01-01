@@ -175,6 +175,12 @@ def outputs():
         add(inner, "in", (0, 0))
         for n in outer:
             plan[n] = {"mode": "off"}
+    elif not inner and mode == "internal":  # 데스크톱의 "PC 화면만": DP 모니터 하나만
+        keep = next((n for n in outer if n.startswith("DP-")), main)
+        add(keep, "in", (0, 0))
+        for n in outer:
+            if n != keep:
+                plan[n] = {"mode": "off"}
     else:
         home = re.match(r"(-?\d+)x(-?\d+)", s.get("pos." + main, ""))
         add(main, "in", (int(home[1]), int(home[2])) if home and mode == "extend" else (0, 0))

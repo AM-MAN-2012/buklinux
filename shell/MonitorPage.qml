@@ -31,10 +31,10 @@ Column {
             PillButton { height: 32; width: 100; text: "식별"; onClicked: Display.identify() }
             Select {
                 id: modes
-                value: !Display.external ? "internal" : Display.hasBuiltin || Display.mode === "mirror" ? Display.mode : "extend"
+                value: !Display.external ? "internal" : Display.hasBuiltin || Display.mode === "mirror" || Display.mode === "internal" ? Display.mode : "extend"
                 options: !Display.external ? [["internal", "1에만 표시"]]
-                    : [["mirror", "디스플레이 복제"], ["extend", "디스플레이 확장"]]
-                        .concat(Display.hasBuiltin ? [["internal", "1에만 표시"], ["second", "2에만 표시"]] : [])
+                    : [["mirror", "디스플레이 복제"], ["extend", "디스플레이 확장"], ["internal", "1에만 표시"]]
+                        .concat(Display.hasBuiltin ? [["second", "2에만 표시"]] : [])
                 onChosen: v => { if (Display.external) Display.set("mode", v) }
             }
         }
