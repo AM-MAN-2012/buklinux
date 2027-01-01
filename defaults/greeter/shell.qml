@@ -14,6 +14,8 @@ ShellRoot {
         property string message: ""
         property bool busy: false
         readonly property string user: users.length ? users[at] : ""
+        // 로그인 창을 띄울 모니터. 화면은 끄지 않고 위치만 맞춤
+        readonly property var main: Quickshell.screens.find(s => s.name.startsWith(Quickshell.env("BUK_MAIN") || "DP-")) || null
 
         function login() {
             if (busy || !user || password.text === "") return
@@ -44,51 +46,58 @@ ShellRoot {
                 GradientStop { position: 1; color: "#b79af0" }
             }
         }
-        Column {
-            anchors.horizontalCenter: parent.horizontalCenter
-            y: Math.max(16, parent.height * 0.08)
-            spacing: 4
-            Text { anchors.horizontalCenter: parent.horizontalCenter; text: clock.date.toLocaleString(Qt.locale("ko_KR"), "M월 d일 dddd"); color: "#ddd2ff"; font.pixelSize: 18 }
-            Text { anchors.horizontalCenter: parent.horizontalCenter; text: Qt.formatTime(clock.date, "HH:mm"); color: "white"; font.pixelSize: 72; font.weight: Font.Bold }
-        }
-        Column {
-            anchors.centerIn: parent
-            anchors.verticalCenterOffset: 60
-            spacing: 14
-            Image { anchors.horizontalCenter: parent.horizontalCenter; source: "file:///usr/share/buklinux/shell/icons/emblem.png"; width: 140; height: 100; fillMode: Image.PreserveAspectFit; mipmap: true }
-            Text {
+        Item {
+            x: win.main ? win.main.x : 0
+            y: win.main ? win.main.y : 0
+            width: win.main ? win.main.width : parent.width
+            height: win.main ? win.main.height : parent.height
+
+            Column {
                 anchors.horizontalCenter: parent.horizontalCenter
-                text: win.users.length > 1 ? "‹  " + win.user + "  ›" : win.user
-                color: "white"; font.pixelSize: 18; font.weight: Font.Bold
-                MouseArea { anchors.fill: parent; onClicked: { if (!win.busy && win.users.length) { win.at = (win.at + 1) % win.users.length; password.text = "" } } }
+                y: Math.max(16, parent.height * 0.08)
+                spacing: 4
+                Text { anchors.horizontalCenter: parent.horizontalCenter; text: clock.date.toLocaleString(Qt.locale("ko_KR"), "M월 d일 dddd"); color: "#ddd2ff"; font.pixelSize: 18 }
+                Text { anchors.horizontalCenter: parent.horizontalCenter; text: Qt.formatTime(clock.date, "HH:mm"); color: "white"; font.pixelSize: 72; font.weight: Font.Bold }
             }
-            Rectangle {
-                anchors.horizontalCenter: parent.horizontalCenter
-                width: 280; height: 40; radius: 20; color: "#40ffffff"; border.color: "#80ffffff"
-                TextInput {
-                    id: password
-                    anchors { fill: parent; leftMargin: 18; rightMargin: 18 }
-                    verticalAlignment: TextInput.AlignVCenter
-                    echoMode: TextInput.Password; color: "white"; clip: true; focus: true
-                    font.pixelSize: 16
-                    readOnly: win.busy
-                    onAccepted: win.login()
-                    Component.onCompleted: forceActiveFocus()
-                    Text { anchors.fill: parent; verticalAlignment: Text.AlignVCenter; visible: password.text === ""; text: "암호를 입력하고 Enter"; color: "#ccffffff"; font.pixelSize: 14 }
+            Column {
+                anchors.centerIn: parent
+                anchors.verticalCenterOffset: 60
+                spacing: 14
+                Image { anchors.horizontalCenter: parent.horizontalCenter; source: "file:///usr/share/buklinux/shell/icons/emblem.png"; width: 140; height: 100; fillMode: Image.PreserveAspectFit; mipmap: true }
+                Text {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    text: win.users.length > 1 ? "‹  " + win.user + "  ›" : win.user
+                    color: "white"; font.pixelSize: 18; font.weight: Font.Bold
+                    MouseArea { anchors.fill: parent; onClicked: { if (!win.busy && win.users.length) { win.at = (win.at + 1) % win.users.length; password.text = "" } } }
                 }
-            }
-            Text { anchors.horizontalCenter: parent.horizontalCenter; text: win.busy ? "로그인 중…" : win.message; color: "white"; font.pixelSize: 13 }
-        }
-        Row {
-            anchors { right: parent.right; bottom: parent.bottom; margins: 20 }
-            spacing: 10
-            Repeater {
-                model: [["다시 시작", "reboot"], ["종료", "poweroff"]]
                 Rectangle {
-                    required property var modelData
-                    width: 90; height: 32; radius: 16; color: "#40ffffff"
-                    Text { anchors.centerIn: parent; text: parent.modelData[0]; color: "white" }
-                    MouseArea { anchors.fill: parent; onClicked: Quickshell.execDetached(["systemctl", parent.modelData[1]]) }
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    width: 280; height: 40; radius: 20; color: "#40ffffff"; border.color: "#80ffffff"
+                    TextInput {
+                        id: password
+                        anchors { fill: parent; leftMargin: 18; rightMargin: 18 }
+                        verticalAlignment: TextInput.AlignVCenter
+                        echoMode: TextInput.Password; color: "white"; clip: true; focus: true
+                        font.pixelSize: 16
+                        readOnly: win.busy
+                        onAccepted: win.login()
+                        Component.onCompleted: forceActiveFocus()
+                        Text { anchors.fill: parent; verticalAlignment: Text.AlignVCenter; visible: password.text === ""; text: "암호를 입력하고 Enter"; color: "#ccffffff"; font.pixelSize: 14 }
+                    }
+                }
+                Text { anchors.horizontalCenter: parent.horizontalCenter; text: win.busy ? "로그인 중…" : win.message; color: "white"; font.pixelSize: 13 }
+            }
+            Row {
+                anchors { right: parent.right; bottom: parent.bottom; margins: 20 }
+                spacing: 10
+                Repeater {
+                    model: [["다시 시작", "reboot"], ["종료", "poweroff"]]
+                    Rectangle {
+                        required property var modelData
+                        width: 90; height: 32; radius: 16; color: "#40ffffff"
+                        Text { anchors.centerIn: parent; text: parent.modelData[0]; color: "white" }
+                        MouseArea { anchors.fill: parent; onClicked: Quickshell.execDetached(["systemctl", parent.modelData[1]]) }
+                    }
                 }
             }
         }
