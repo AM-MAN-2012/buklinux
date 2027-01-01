@@ -11,7 +11,7 @@ audio=${2:-}
 
 set -- -f "$file" -x yuv420p -F "pad=ceil(iw/2)*2:ceil(ih/2)*2"
 if [ "$mode" = area ]; then
-  area=$(slurp) || exit 3
+  area=$(slurp </dev/null) || exit 3
   set -- "$@" -g "$area"
 else
   out=$(buk-wm monitors -j 2>/dev/null | python3 -c 'import json,sys; print(next(m["name"] for m in json.load(sys.stdin) if m["focused"]))' 2>/dev/null)
