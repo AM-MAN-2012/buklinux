@@ -1,7 +1,7 @@
 pkgname=buklinux
 pkgver=1.3.10
 pkgrel=1
-pkgdesc="A macOS-like desktop shell written from scratch with Quickshell"
+pkgdesc="A desktop environment for Arch Linux"
 arch=('x86_64')
 license=('MIT')
 options=('!debug')
