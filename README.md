@@ -63,7 +63,7 @@ Arch Linux(x86_64)를 Minimal로 설치하고 일반 사용자로 로그인한 �
 - Wayfire 업데이트 뒤 창 제목줄이나 미리보기가 사라지면: `makepkg -sif`
 - Hyprland로 쓰기(선택): `buk-ctl wm hyprland` 후 다시 로그인
 
-블루투스는 `sudo systemctl enable --now bluetooth`, 전원 모드는 `sudo systemctl enable --now power-profiles-daemon` 이 한 번 필요합니다. 블루투스 활성화 시, `sudo systemctl enable --now bluetooth` 이 명령을 쳤는데도 불구, 블루투스가 동작하지 않는다면 `sudo pacman -S bluez`를 실행 한뒤 `sudo systemctl enable --now bluetooth`를 실행하시고 재부팅 하시길 바랍니다. 
+블루투스는 `sudo systemctl enable --now bluetooth`, 전원 모드는 `sudo systemctl enable --now power-profiles-daemon` 이 한 번 필요합니다. 블루투스 활성화 시, `sudo systemctl enable --now bluetooth` 이 명령을 쳤는데도 불구, 블루투스가 동작하지 않는다면 `sudo pacman -S bluez`를 실행 한 뒤 `sudo systemctl enable --now bluetooth`를 실행하시고 재부팅 하시길 바랍니다. 
 
 ## 기본 앱
 
