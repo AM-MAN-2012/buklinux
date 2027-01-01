@@ -14,6 +14,9 @@ Singleton {
     property real volume: 0
     property bool muted: false
     property real brightness: -1   // -1: 밝기 조절 장치 없음
+    // 노트북 화면이 없으면(데스크톱) 외부 모니터를 DDC/CI 로 조절
+    property real ddc: -1
+    property bool external: false
     property bool hangul: false
     property int battery: -1      // -1: 배터리 없음
     property string power: ""     // Charging, Discharging, Full, Not charging
@@ -25,7 +28,15 @@ Singleton {
     }
     function setBrightness(v) {
         brightness = Math.max(0.05, v)
-        Quickshell.execDetached(["brightnessctl", "-q", "set", Math.round(brightness * 100) + "%"])
+        if (external) { ddc = brightness; ddcSend.restart() }
+        else Quickshell.execDetached(["brightnessctl", "-q", "set", Math.round(brightness * 100) + "%"])
+    }
+    // 모니터는 반응이 느려서 손을 멈췄을 때 한 번만 보냄
+    Timer { id: ddcSend; interval: 300; onTriggered: Quickshell.execDetached(["buk-ddc", "set", String(Math.round(root.ddc * 100))]) }
+    Process {
+        running: true
+        command: ["buk-ddc", "get"]
+        stdout: StdioCollector { onStreamFinished: if (text.trim() !== "") { root.ddc = parseInt(text) / 100; root.refresh() } }
     }
     function parse(out) {
         wifi = ""; ethernet = false; vpn = ""; brightness = -1; battery = -1; power = ""
@@ -47,6 +58,8 @@ Singleton {
                 volume = parseFloat(value.replace("Volume: ", "")) || 0
             }
         }
+        external = brightness < 0 && ddc >= 0
+        if (external) brightness = ddc
     }
 
     Process {

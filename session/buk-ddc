@@ -1,0 +1,28 @@
+#!/bin/sh
+# 외부 모니터 밝기 (DDC/CI). buk-ddc get | buk-ddc set 0~100
+command -v ddcutil >/dev/null || exit 0
+list=${XDG_RUNTIME_DIR:-/tmp}/buk-ddc   # 밝기 조절이 되는 모니터: "버스 지금값 최댓값"
+
+scan() {
+  : > "$list"
+  for bus in $(ddcutil detect --brief 2>/dev/null | sed -n 's|.*/dev/i2c-\([0-9]*\).*|\1|p'); do
+    ddcutil --bus "$bus" getvcp 10 --brief 2>/dev/null |
+      awk -v b="$bus" '$1 == "VCP" && $3 == "C" && $5 > 0 { print b, $4, $5 }' >> "$list"
+  done
+}
+
+case "${1:-}" in
+  get)
+    scan
+    awk 'NR == 1 { printf "%d\n", $2 * 100 / $3 }' "$list" ;;
+  set)
+    case "${2:-}" in ''|*[!0-9]*) exit 2 ;; esac
+    [ "$2" -le 100 ] || exit 2
+    exec 9>"$list.lock"; flock 9   # 한 번에 하나씩만 명령을 보냄
+    [ -s "$list" ] || scan
+    while read -r bus _ max; do
+      ddcutil --bus "$bus" setvcp 10 $(($2 * max / 100)) 9>&- </dev/null >/dev/null 2>&1 &
+    done < "$list"
+    wait ;;
+  *) echo "사용법: buk-ddc get|set 0~100" >&2; exit 2 ;;
+esac

@@ -1,5 +1,5 @@
 pkgname=buklinux
-pkgver=1.3.8
+pkgver=1.3.9
 pkgrel=1
 pkgdesc="A macOS-like desktop shell written from scratch with Quickshell"
 arch=('x86_64')
@@ -10,7 +10,7 @@ replaces=('torii-shell')
 conflicts=('torii-shell')
 install=buklinux.install
 depends=('hyprland' 'quickshell' 'qt6-svg' 'qt6-wayland' 'qt6-imageformats' 'webp-pixbuf-loader' 'ghostscript' 'foot' 'thunar' 'nano'
-         'networkmanager' 'bluez' 'bluez-utils' 'pipewire-audio' 'util-linux' 'zenity' 'upower' 'brightnessctl' 'wireplumber' 'pipewire-pulse'
+         'networkmanager' 'bluez' 'bluez-utils' 'pipewire-audio' 'util-linux' 'zenity' 'upower' 'brightnessctl' 'ddcutil' 'wireplumber' 'pipewire-pulse'
          'fcitx5' 'fcitx5-hangul' 'fcitx5-gtk' 'fcitx5-qt' 'fcitx5-configtool' 'xkeyboard-config'
          'noto-fonts-cjk' 'papirus-icon-theme' 'xdg-desktop-portal-hyprland'
          'grim' 'slurp' 'wl-clipboard' 'xdg-utils' 'xdg-user-dirs' 'python' 'libarchive' '7zip' 'udisks2'
@@ -51,7 +51,7 @@ package() {
   install -Dm755 "$startdir/session/buk-session" "$pkgdir/usr/bin/buk-session"
   install -Dm755 "$startdir/session/buk-ctl" "$pkgdir/usr/bin/buk-ctl"
   local tool
-  for tool in buk-shot buk-archive buk-files-setup buk-stats buk-system buk-fs buk-text buk-pkg buk-perf buk-bell buk-record buk-term buk-greeter buk-admin buk-backup buk-dictate buk-cast buk-print buk-net buk-users buk-wm buk-format; do
+  for tool in buk-shot buk-archive buk-files-setup buk-stats buk-system buk-fs buk-text buk-pkg buk-perf buk-bell buk-record buk-term buk-greeter buk-admin buk-backup buk-dictate buk-cast buk-print buk-net buk-users buk-wm buk-format buk-ddc; do
     install -Dm755 "$startdir/session/$tool" "$pkgdir/usr/bin/$tool"
   done
   for tool in settings screenshot disks archive activity files notes viewer camera pdf calc calendar; do
