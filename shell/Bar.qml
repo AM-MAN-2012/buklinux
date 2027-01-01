@@ -17,9 +17,13 @@ PanelWindow {
     // Hyprland 에서는 선택한 창의 버튼을 상단바에 둠 (Wayfire 는 창마다 버튼이 있음)
     readonly property bool windowButtons: !Quickshell.env("WAYFIRE_SOCKET")
 
+    // 세로로 세운 작은 보조 모니터처럼 좁으면 덜 급한 글자를 숨겨 겹치지 않게 함
+    readonly property bool narrow: width < 900
+
     SystemClock { id: clock; precision: Theme.clockSeconds ? SystemClock.Seconds : SystemClock.Minutes }
 
     Row {
+        id: leftRow
         anchors { left: parent.left; leftMargin: 8; verticalCenter: parent.verticalCenter }
         spacing: 4
         BarButton {
@@ -58,13 +62,18 @@ PanelWindow {
         }
         Label {
             height: 24
-            width: Math.min(implicitWidth, 420)
+            // 오른쪽 아이콘들이 쓰고 남은 만큼만
+            readonly property real room: bar.width - rightRow.width - x - 24
+            width: Math.max(0, Math.min(implicitWidth, 420, room))
+            visible: room > 40
+            elide: Text.ElideRight
             font.weight: Font.Bold
             text: !bar.active ? "데스크탑" : bar.activeEntry ? bar.activeEntry.name : (bar.active.appId || bar.active.title)
         }
     }
 
     Row {
+        id: rightRow
         anchors { right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
         spacing: 2
         // 지금 듣는 것. 제어 센터가 열려 있으면 거기 큰 위젯이 있으므로 숨김
@@ -73,6 +82,7 @@ PanelWindow {
             spacing: 2
             rightPadding: 8
             BarButton {
+                visible: !bar.narrow
                 onClicked: Ui.toggle("control")
                 Label {
                     width: Math.min(implicitWidth, Math.max(80, Math.min(240, bar.width - 1040)))
@@ -115,7 +125,7 @@ PanelWindow {
             Label { width: 16; horizontalAlignment: Text.AlignHCenter; font.weight: Font.Bold; text: Sys.hangul ? "한" : "A" }
         }
         BarButton {
-            visible: Theme.powerOn && Power.mode !== "" && Power.mode !== "balanced"
+            visible: !bar.narrow && Theme.powerOn && Power.mode !== "" && Power.mode !== "balanced"
             onClicked: Ui.openSettings(8)
             Label { text: Power.names[Power.mode] || ""; color: Power.mode === "power-saver" ? "#6ee7a0" : Power.mode === "max" ? "#ff7a85" : "#fbbf24"; font.weight: Font.Bold }
         }
