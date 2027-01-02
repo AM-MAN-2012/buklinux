@@ -40,7 +40,7 @@ Arch Linux(x86_64)를 Minimal로 설치하고 일반 사용자로 로그인한 �
 | Super+↑ / ↓ | 최대화 / 원래 크기 |
 | Super+Z | 창 배치 고르기 |
 | Super+D | 바탕화면 보기 |
-| Super+P | 다중 모니터사용 시 모니터 모드 전환 |
+| Super+P | 다중 모니터 사용 시 모니터 모드 전환 |
 | Super+왼쪽/오른쪽 드래그 | 창 이동 / 크기 조절 |
 | Super+1~5 | 작업 공간 이동 (Shift: 창 보내기) |
 | Super+V / Super+. | 클립보드 기록 / 이모지 |
@@ -65,7 +65,7 @@ Arch Linux(x86_64)를 Minimal로 설치하고 일반 사용자로 로그인한 �
 - Wayfire 업데이트 뒤 창 제목줄이나 미리보기가 사라지면: `makepkg -sif`
 - Hyprland로 쓰기(선택): `buk-ctl wm hyprland` 후 다시 로그인
 
-블루투스는 `sudo systemctl enable --now bluetooth`, 전원 모드는 `sudo systemctl enable --now power-profiles-daemon` 이 한 번 필요합니다. 블루투스 활성화 시, `sudo systemctl enable --now bluetooth` 이 명령을 쳤는데도 불구, 블루투스가 동작하지 않는다면 `sudo pacman -S bluez`를 실행 한 뒤 `sudo systemctl enable --now bluetooth`를 실행하시고 재부팅 하시길 바랍니다. 
+블루투스는 sudo systemctl enable --now bluetooth, 전원 모드는 sudo systemctl enable --now power-profiles-daemon 을 한 번 실행해야 합니다. 그래도 블루투스가 동작하지 않으면 sudo pacman -S bluez 후 sudo systemctl enable --now bluetooth 를 실행하고 재부팅하세요.
 
 ## 기본 앱
 
