@@ -40,7 +40,7 @@ Arch Linux(x86_64)를 Minimal로 설치하고 일반 사용자로 로그인한 �
 | Super+↑ / ↓ | 최대화 / 원래 크기 |
 | Super+Z | 창 배치 고르기 |
 | Super+D | 바탕화면 보기 |
-| Super+P | 화면 전환 |
+| Super+P | 다중 모니터사용 시 모니터 모드 전환 |
 | Super+왼쪽/오른쪽 드래그 | 창 이동 / 크기 조절 |
 | Super+1~5 | 작업 공간 이동 (Shift: 창 보내기) |
 | Super+V / Super+. | 클립보드 기록 / 이모지 |
